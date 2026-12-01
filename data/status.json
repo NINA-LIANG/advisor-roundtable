@@ -1,5 +1,5 @@
 {
- "checked": "2026-11-28 03:43",
+ "checked": "2026-12-01 08:04",
  "ok": true,
  "datasets": [
   {
@@ -9,18 +9,18 @@
    "page": "理專圓桌、模擬倉、考場",
    "asof": "2026-11-27",
    "count": 328,
-   "age": 1,
-   "state": "ok",
-   "note": "",
-   "step": "success"
+   "age": 4,
+   "state": "warn",
+   "note": "今天抓取失敗，沿用上一份資料",
+   "step": "failure"
   },
   {
    "key": "universe",
    "file": "data/universe.json",
    "name": "上市櫃全部股票與 ETF",
    "page": "台股全覽",
-   "asof": "2026-11-27",
-   "count": 2366,
+   "asof": "2026-11-30",
+   "count": 2367,
    "age": 1,
    "state": "ok",
    "note": "",
@@ -31,8 +31,8 @@
    "file": "data/dividends.json",
    "name": "除權息與殖利率",
    "page": "除權息行事曆",
-   "asof": "2026-11-27",
-   "count": 2005,
+   "asof": "2026-11-30",
+   "count": 2004,
    "age": 1,
    "state": "ok",
    "note": "",
@@ -43,7 +43,7 @@
    "file": "data/rates.json",
    "name": "銀行牌告利率",
    "page": "存款利率",
-   "asof": "2026-11-27",
+   "asof": "2026-11-30",
    "count": 37,
    "age": 1,
    "state": "ok",
@@ -55,9 +55,9 @@
    "file": "data/etf_holdings.json",
    "name": "ETF 持股明細",
    "page": "台股全覽",
-   "asof": "2026-11-24",
+   "asof": "2026-12-01",
    "count": 321,
-   "age": 4,
+   "age": 0,
    "state": "ok",
    "note": "",
    "step": "success"
@@ -67,9 +67,9 @@
    "file": "data/financials.json",
    "name": "上市櫃財報與月營收",
    "page": "台股全覽",
-   "asof": "2026-11-27",
+   "asof": "2026-12-01",
    "count": 1987,
-   "age": 1,
+   "age": 0,
    "state": "ok",
    "note": "",
    "step": "success"
@@ -81,7 +81,7 @@
    "page": "人氣小報",
    "asof": "2026-10-22",
    "count": 20,
-   "age": 37,
+   "age": 40,
    "state": "ok",
    "note": "",
    "step": ""
@@ -92,9 +92,11 @@
  ],
  "crosscheck": "328 檔和證交所 2026-11-27 的公告一致",
  "errors": [],
- "warnings": [],
+ "warnings": [
+  "tw.json：今天抓取失敗，沿用上一份資料"
+ ],
  "steps": {
-  "twse": "success",
+  "twse": "failure",
   "crosscheck": "success",
   "rates": "success",
   "universe": "success",
@@ -102,5 +104,5 @@
   "holdings": "success",
   "financials": "success"
  },
- "run": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/46058248836"
+ "run": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/46539115105"
 }
