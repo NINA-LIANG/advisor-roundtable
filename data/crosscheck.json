@@ -1,6 +1,6 @@
 {
  "asof": "2026-11-27",
- "checked_at": "2026-12-01 07:46",
+ "checked_at": "2026-12-01 12:04",
  "source": [
   "https://www.twse.com.tw/exchangeReport/MI_INDEX",
   "https://www.twse.com.tw/exchangeReport/BWIBBU_d"
@@ -11,6 +11,7 @@
   "dy": 0.01,
   "pb": 0.01
  },
- "checked": 328,
+ "skipped": "抓不到證交所網站：<urlopen error [Errno 111] Connection refused>",
+ "checked": 0,
  "mismatches": []
 }

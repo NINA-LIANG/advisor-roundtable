@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-01 08:04",
+ "checked": "2026-12-01 12:11",
  "ok": true,
  "datasets": [
   {
@@ -31,9 +31,9 @@
    "file": "data/dividends.json",
    "name": "除權息與殖利率",
    "page": "除權息行事曆",
-   "asof": "2026-11-30",
-   "count": 2004,
-   "age": 1,
+   "asof": "2026-12-01",
+   "count": 2005,
+   "age": 0,
    "state": "ok",
    "note": "",
    "step": "success"
@@ -43,9 +43,9 @@
    "file": "data/rates.json",
    "name": "銀行牌告利率",
    "page": "存款利率",
-   "asof": "2026-11-30",
+   "asof": "2026-12-01",
    "count": 37,
-   "age": 1,
+   "age": 0,
    "state": "ok",
    "note": "",
    "step": "success"
@@ -90,7 +90,7 @@
  "knowledge": [
   "全部通過"
  ],
- "crosscheck": "328 檔和證交所 2026-11-27 的公告一致",
+ "crosscheck": "2026-11-27 沒有比對（抓不到證交所網站：<urlopen error [Errno 111] Connection refused>）",
  "errors": [],
  "warnings": [
   "tw.json：今天抓取失敗，沿用上一份資料"
@@ -104,5 +104,5 @@
   "holdings": "success",
   "financials": "success"
  },
- "run": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/46539115105"
+ "run": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/46572413453"
 }

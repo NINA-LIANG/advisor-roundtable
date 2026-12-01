@@ -12,7 +12,7 @@
       "fields": "✓",
       "range": "✓",
       "words": "✓",
-      "data": "✓",
+      "data": "✗ 當天沒有和證交所比對的紀錄",
       "repeat": "✓",
       "logged": "✓"
      },
@@ -126,7 +126,7 @@
       "fields": "✓",
       "range": "✓",
       "words": "✓",
-      "data": "✓",
+      "data": "✗ 當天沒有和證交所比對的紀錄",
       "repeat": "✓",
       "logged": "✓"
      },
@@ -258,7 +258,7 @@
       "fields": "✓",
       "range": "✓",
       "words": "✓",
-      "data": "✓",
+      "data": "✗ 當天沒有和證交所比對的紀錄",
       "repeat": "✓",
       "logged": "✓"
      },
@@ -376,7 +376,7 @@
       "fields": "✓",
       "range": "✓",
       "words": "✓",
-      "data": "✓",
+      "data": "✗ 當天沒有和證交所比對的紀錄",
       "repeat": "✓",
       "logged": "✓"
      },
@@ -480,7 +480,7 @@
       "fields": "✓",
       "range": "✓",
       "words": "✓",
-      "data": "✓",
+      "data": "✗ 當天沒有和證交所比對的紀錄",
       "repeat": "✓",
       "logged": "✓"
      },
@@ -584,7 +584,7 @@
       "fields": "✓",
       "range": "✓",
       "words": "✓",
-      "data": "✓",
+      "data": "✗ 當天沒有和證交所比對的紀錄",
       "repeat": "✓",
       "logged": "✓"
      },
