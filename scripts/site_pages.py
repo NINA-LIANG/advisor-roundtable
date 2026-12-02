@@ -101,7 +101,7 @@ def stock_pages():
         f = dict(zip(cols, fin["fin"].get(code, []))) if code in fin["fin"] else {}
         y = yld.get(code)
         prev = (close or 0) - (chg or 0)
-        pc = f"{chg / prev * 100:+.2f}%" if close and prev else "—"
+        pc = f"{chg / prev * 100:+.2f}%" if close and chg is not None and prev else "—"  # CR-027：漲跌是空的就不算
         m = mrev.get(code)
         held = sorted(own.get(code, []), key=lambda x: -x[1])
         title = f"{code} {name}｜股價、殖利率、財報與 ETF 持有｜理專圓桌"
@@ -137,7 +137,7 @@ def stock_pages():
         h = hold.get(code, {})
         d = etfdiv.get(code)
         prev = (close or 0) - (chg or 0)
-        pc = f"{chg / prev * 100:+.2f}%" if close and prev else "—"
+        pc = f"{chg / prev * 100:+.2f}%" if close and chg is not None and prev else "—"  # CR-027：漲跌是空的就不算
         title = f"{code} {name}｜ETF 持股、配息與產業分布｜理專圓桌"
         desc = (f"{name}（{code}，{kind} ETF）{asof} 收盤 {num(close)} 元"
                 + (f"，近一年配息 {d[3]} 元" if d and d[3] else "") + "。前幾大持股、產業分布與除權息紀錄，依公開資料更新。")
