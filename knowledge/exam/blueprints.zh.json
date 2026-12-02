@@ -1,5 +1,5 @@
 {
- "_note": "理專週考題型檔（CR-017）。考官 scripts/weekly_exam.mjs 只讀這份檔與每日資料，不讀理專的規則程式碼。每個題型寫明：考哪位理專、依據的知識庫代號（source）、情境條件（given：考官自己算的特徵值範圍）、標準答案（expect）。標準答案依理專背景檔（knowledge/advisors.zh.json 的評判標準）與概念卡寫成，需求者定稿後凍結；凍結後要改題型須升版並記錄在 changelog，舊成績不回頭改。",
+ "_note": "理專週考題型檔（CR-018）。考官 scripts/weekly_exam.mjs 只讀這份檔與每日資料，不讀理專的規則程式碼。每個題型寫明：考哪位理專、依據的知識庫代號（source）、情境條件（given：考官自己算的特徵值範圍）、標準答案（expect）。標準答案依理專背景檔（knowledge/advisors.zh.json 的評判標準）與概念卡寫成，需求者定稿後凍結；凍結後要改題型須升版並記錄在 changelog，舊成績不回頭改。",
  "version": "v1",
  "status": "草稿（待需求者定稿）",
  "changelog": [

@@ -42,7 +42,7 @@ ARTIFACT_URLS[SITE_URL + "report.html"] = "report.html"
 ARTIFACT_URLS[SITE_URL + "kb.html"] = "kb.html"
 # 理專辦公室（CR-010）讀每日更新產生的日誌與帳戶，只在 GitHub Pages 上
 ARTIFACT_URLS[SITE_URL + "desk.html"] = "desk.html"
-# 理專週考（CR-017）讀每週考試產生的成績，只在 GitHub Pages 上
+# 理專週考（CR-018）讀每週考試產生的成績，只在 GitHub Pages 上
 ARTIFACT_URLS[SITE_URL + "exam.html"] = "exam.html"
 PAGE_URL = {rel: url for url, rel in ARTIFACT_URLS.items()}
 # 全站導覽：依使用者要做的事分三組
@@ -257,7 +257,7 @@ def pages():
     about = (read(WEB / "about.template.html").replace("/*PROFILES*/", profiles).replace("<!--ANALYTICS-NOTE-->", note)
              .replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False)))
     basics = json.loads(read(ROOT / "knowledge" / "basics.zh.json"))
-    # 理專週考（CR-017）：最新一週的考卷與歷次成績；還沒考過時是 null
+    # 理專週考（CR-018）：最新一週的考卷與歷次成績；還沒考過時是 null
     exam_idx = json.loads(read(ROOT / "data" / "exam" / "index.json")) if (ROOT / "data" / "exam" / "index.json").exists() else None
     exam = json.loads(read(ROOT / "data" / "exam" / f"{exam_idx['latest']}.json")) if exam_idx else None
     st = status()
