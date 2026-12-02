@@ -31,6 +31,7 @@
     const names=[t.k.replace(/\s*\(.*\)$/,"")];
     t.k.split("／").forEach(x=>names.push(x));
     if(/淨值比/.test(t.k))names.push("淨值比");
+    if(/^月均價/.test(t.k))names.push("月平均價");
     for(const n of new Set(names))if(n.length>=2)T.push([n,t]);
   }
   T.sort((a,b)=>b[0].length-a[0].length);
@@ -42,14 +43,19 @@
     if(el.dataset.gld)return;el.dataset.gld=1;
     const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const nodes=[];
     while(walker.nextNode())nodes.push(walker.currentNode);
-    for(const node of nodes){
+    // 一段文字裡可能有好幾個名詞：每次找最前面的一個（同位置取最長），切開後繼續處理後半段；同一個名詞在同一區塊只標第一次
+    const seen=new Set();
+    for(let node of nodes){
       if(node.parentElement.closest("button,a,.gl-term,input,select,option"))continue;
-      const s=node.nodeValue;let hit=null;
-      for(const [n,t] of T){const i=s.indexOf(n);if(i>=0){hit=[i,n,t];break}}
-      if(!hit)continue;
-      const [i,n,t]=hit,span=document.createElement("span");
-      span.className="gl-term";span.tabIndex=0;span.setAttribute("role","button");span.dataset.k=t.k;span.textContent=n;
-      const after=node.splitText(i);after.nodeValue=after.nodeValue.slice(n.length);node.parentNode.insertBefore(span,after);
+      while(node){
+        const s=node.nodeValue;let hit=null;
+        for(const [n,t] of T){if(seen.has(t.k))continue;const i=s.indexOf(n);if(i>=0&&(!hit||i<hit[0]))hit=[i,n,t]}
+        if(!hit)break;
+        const [i,n,t]=hit,span=document.createElement("span");seen.add(t.k);
+        span.className="gl-term";span.tabIndex=0;span.setAttribute("role","button");span.dataset.k=t.k;span.textContent=n;
+        const after=node.splitText(i);after.nodeValue=after.nodeValue.slice(n.length);node.parentNode.insertBefore(span,after);
+        node=after;
+      }
     }
   }
   const scan=()=>document.querySelectorAll(SEL).forEach(wrap);
