@@ -1,0 +1,36 @@
+/* CR-019 起新增頁面共用的底層樣式（與勘誤紀錄頁相同的配色與卡片），由 build_site.py 換進新頁面模板 */
+:root{
+  color-scheme:light;
+  --bg:#fff7ef; --card:#fffdfa; --ink:#4a3b32; --ink-soft:#7a675a; --line:#f1e2d6;
+  --pink:#f7b7c5; --apricot:#ffd9a0; --matcha:#c5ddb0; --sky:#b5d8f2; --sky-deep:#3d6f94; --lilac:#d9cdf2;
+  --shadow:0 6px 0 rgba(74,59,50,.06),0 12px 28px rgba(217,112,138,.12);
+  --f-display:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-body:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:linear-gradient(175deg,var(--bg) 0%,#f4f0ff 70%,#fff4e4 100%);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 56px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,40px)}
+h2{font-size:22px;margin-bottom:8px}
+p{margin:0 0 8px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:20px}
+.muted{color:var(--ink-soft)}
+a{color:var(--sky-deep)}
+.lead{font-size:17px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:7px 8px;text-align:left;border-bottom:1.5px dashed var(--line);vertical-align:top}
+.tbl th{font-size:12.5px;color:var(--ink-soft)}
+.scroll{overflow-x:auto}
+ul{margin:0;padding-left:1.3em}
+li{margin-bottom:4px}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;background:#f6efe8}
+.pill.ok{background:#eef6e6;color:#3f6a2c}.pill.bad{background:#ffe1e1;color:#a12b2b}.pill.run{background:#e8f3fc;color:#2d5f86}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:2px solid var(--line);border-radius:999px;padding:6px 16px;background:#fff;color:var(--ink);font:inherit;text-decoration:none;cursor:pointer}
+.btn.main{background:var(--apricot);border-color:#f3c47e;font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{border:2px solid var(--line);border-radius:20px;padding:12px 14px;background:#fff}
+.card h3{font-size:18px}
+details>summary{cursor:pointer;font-weight:700}

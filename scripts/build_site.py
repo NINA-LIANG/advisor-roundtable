@@ -8,6 +8,9 @@ import json
 import os
 import re
 import shutil
+from datetime import datetime, timedelta, timezone
+from html import escape as html_escape
+from urllib.parse import quote
 import sys
 from pathlib import Path
 
@@ -44,6 +47,9 @@ ARTIFACT_URLS[SITE_URL + "kb.html"] = "kb.html"
 ARTIFACT_URLS[SITE_URL + "desk.html"] = "desk.html"
 # 理專週考（CR-018）讀每週考試產生的成績，只在 GitHub Pages 上
 ARTIFACT_URLS[SITE_URL + "exam.html"] = "exam.html"
+# CR-019：值勤紀錄、求助專線、意見箱只在 GitHub Pages 上
+for _p in ("duty.html", "help.html", "feedback.html"):
+    ARTIFACT_URLS[SITE_URL + _p] = _p
 PAGE_URL = {rel: url for url, rel in ARTIFACT_URLS.items()}
 # 全站導覽：依使用者要做的事分三組
 NAV = [("學", [("learn.html", "入門教室"), ("news.html", "人氣小報")]),
@@ -57,7 +63,8 @@ DRAWER = [("學", "打好基本功", [("learn.html", "🌱", "入門教室"), ("
           ("做", "練習自己判斷", [("index.html", "✨", "理專圓桌"), ("desk.html", "🗂️", "理專辦公室"), ("sim.html", "🐷", "百萬模擬倉"),
                              ("lab.html", "🧪", "理專考場"), ("exam.html", "📝", "理專週考")]),
           ("站", "認識這個網站", [("about.html", "📖", "關於本站"), ("charter.html", "📜", "理專憲章"), ("corrections.html", "🔍", "勘誤紀錄"), ("kb.html", "📚", "文件庫"), ("report.html", "📋", "理專晨報"),
-                                 ("status.html", "🩺", "資料狀態")])]
+                                 ("duty.html", "🕯️", "理專值勤"), ("status.html", "🩺", "資料狀態"),
+                                 ("help.html", "☎️", "求助專線"), ("feedback.html", "💌", "意見箱")])]
 DISCLAIMER = ("示範與教育用途，非投資建議。資料來自證交所、櫃買中心等公開資料（盤後快照，非即時）。"
               "理專皆為虛構角色，選股是固定規則的計算結果，不保證準確。本站不收費、不收廣告、不提供個人化推介；"
               "依證券投資信託及顧問法，提供有價證券推介建議並收取報酬須取得投顧執照。實際投資請自行判斷並諮詢合格專業人員。")
@@ -82,6 +89,9 @@ META = {
     "lab.html": ("理專考場｜理專圓桌", "參考 AIOpsLab 的故障注入評測：在台股資料裡埋入 48 種錯誤，看 AI 理專與看門狗能不能抓出來。"),
     "status.html": ("資料狀態｜理專圓桌", "理專圓桌每份資料的日期、筆數與更新狀態，以及公開資料下載與歷史快照。"),
     "404.html": ("找不到這一頁｜理專圓桌", "這個網址沒有內容，從這裡回到理專圓桌的各個頁面。"),
+    "duty.html": ("理專今天做了什麼｜理專圓桌", "理專圓桌每一個自動排程的值勤紀錄：每日更新、上線巡檢、理專週考幾點開始、做了什麼、成功或失敗，最近 14 天全部公開。"),
+    "help.html": ("求助專線｜理專圓桌", "遇到投資詐騙、借錢投資或心裡很苦時的固定提醒與專線：165 反詐騙、金融消費評議中心、法律扶助、安心專線 1925。"),
+    "feedback.html": ("意見箱｜理專圓桌", "給理專圓桌的匿名意見：數字不對、說法看不懂、想要的新功能。不公開、不需要留名字。"),
     "study.html": ("理專圓桌研究｜投資判斷實驗", "論文使用者實驗：用歷史股市資料判斷要不要買，研究人如何使用 AI 理專的建議。"),
 }
 # 不放進 sitemap、不給搜尋引擎收錄的頁面；實驗頁只透過研究者發的連結進入
@@ -91,6 +101,9 @@ DATAPIPE = "https://pipe.jspsych.org"
 EXP = ROOT / "knowledge" / "experiment"
 # 選用：GoatCounter 流量分析（不設 cookie）。在 repo 的 Actions 變數設定 GOATCOUNTER_CODE 才會啟用
 GOATCOUNTER = os.environ.get("GOATCOUNTER_CODE", "").strip()
+# CR-019 意見箱：Google 表單（或其他免費表單）的網址，在 repo 的 Actions 變數設定 FEEDBACK_FORM_URL 才會出現按鈕
+FEEDBACK_URL = os.environ.get("FEEDBACK_FORM_URL", "").strip()
+FEED = "feed.xml"
 SHELL = '<!doctype html>\n<html lang="zh-Hant">\n<head>\n{head}\n</head>\n<body>\n{body}\n</body>\n</html>\n'
 
 
@@ -141,6 +154,7 @@ def head(name, top):
         '<link rel="icon" href="favicon.svg" type="image/svg+xml">',
         '<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">',
         '<link rel="apple-touch-icon" href="apple-touch-icon.png">',
+        f'<link rel="alternate" type="application/atom+xml" title="{SITE_NAME}更新" href="{SITE_URL}{FEED}">',
         '<meta name="theme-color" content="#fff7ef">',
         '<meta property="og:type" content="website">',
         f'<meta property="og:site_name" content="{SITE_NAME}">',
@@ -193,6 +207,21 @@ def drawer(cur, counts):
             f'{"".join(groups)}<p class="dnote">示範與教育用途，非投資建議</p></aside>')
 
 
+def sharebar(cur, url=None, title=None):
+    """CR-019 分享列：LINE、Threads、Facebook、複製連結；網址帶 ?s= 標記來源（有開 GoatCounter 時看得到從哪裡分享來）"""
+    if cur in UNLISTED:
+        return ""
+    url = url or SITE_URL + ("" if cur == "index.html" else cur)
+    title = title or META[cur][0]
+    q = lambda s: quote(f"{url}?s={s}", safe="")
+    links = [("LINE", f"https://social-plugins.line.me/lineit/share?url={q('line')}"),
+             ("Threads", f"https://www.threads.net/intent/post?text={quote(title + ' ', safe='')}{q('threads')}"),
+             ("Facebook", f"https://www.facebook.com/sharer/sharer.php?u={q('fb')}")]
+    a = "".join(f'<a href="{h}" target="_blank" rel="noopener">{t}</a>' for t, h in links)
+    return (f'<div class="sharebar" data-url="{url}" data-title="{html_escape(title)}"><span>分享這一頁</span>{a}'
+            '<button type="button" class="copy">複製連結</button></div>')
+
+
 def chrome(html, cur, asof, basics, counts):
     """把共用導覽列、樣式、頁尾聲明與名詞提示放進頁面"""
     css = read(WEB / "_shared.css")
@@ -204,8 +233,10 @@ def chrome(html, cur, asof, basics, counts):
            f'<a class="brand" href="{PAGE_URL["index.html"]}" target="_blank" rel="noopener"{' aria-current="page"' if cur == "index.html" else ""}>✨ 理專圓桌</a>'
            f'{groups}{link("about.html", "關於本站", cur)}{badge}</nav>')
     gl = {"terms": basics["terms"], "url": PAGE_URL["learn.html"]}
-    foot = (f'<footer class="sitefoot">{DISCLAIMER} <a href="{PAGE_URL["about.html"]}" target="_blank" rel="noopener">關於本站與資料來源</a>・<a href="{PAGE_URL["charter.html"]}" target="_blank" rel="noopener">理專憲章</a>・<a href="{PAGE_URL["corrections.html"]}" target="_blank" rel="noopener">勘誤紀錄</a></footer>\n'
-            f"<script>window.__GL__={json.dumps(gl, ensure_ascii=False, separators=(',', ':'))};\n{read(WEB / '_shared.js')}</script>")
+    crisis = {**json.loads(read(ROOT / "knowledge" / "crisis.zh.json")), "url": PAGE_URL["help.html"]}
+    crisis.pop("_note", None)
+    foot = (f'{sharebar(cur)}\n<footer class="sitefoot">{DISCLAIMER} <a href="{PAGE_URL["about.html"]}" target="_blank" rel="noopener">關於本站與資料來源</a>・<a href="{PAGE_URL["charter.html"]}" target="_blank" rel="noopener">理專憲章</a>・<a href="{PAGE_URL["corrections.html"]}" target="_blank" rel="noopener">勘誤紀錄</a>・<a href="{PAGE_URL["help.html"]}" target="_blank" rel="noopener">求助專線</a>・<a href="{PAGE_URL["feedback.html"]}" target="_blank" rel="noopener">意見箱</a>・<a href="{SITE_URL}{FEED}">RSS 訂閱</a></footer>\n'
+            f"<script>window.__GL__={json.dumps(gl, ensure_ascii=False, separators=(',', ':'))};window.__CRISIS__={json.dumps(crisis, ensure_ascii=False, separators=(',', ':'))};\n{read(WEB / '_shared.js')}</script>")
     assert "<!--SITE-NAV-->" in html and "<!--SITE-FOOT-->" in html, cur
     # 主內容地標：導覽列之後到外層容器結束（模板第一個頂層 </div>）
     i = html.index("<!--SITE-NAV-->")
@@ -286,14 +317,63 @@ def pages():
            "exam.html": read(WEB / "exam.template.html").replace("/*EXAM*/", json.dumps(exam, ensure_ascii=False, separators=(",", ":")))
                         .replace("/*EXAMINDEX*/", json.dumps(exam_idx, ensure_ascii=False, separators=(",", ":")))
                         .replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False))}
+    out.update(new_pages(st))
+    for k in ("duty.html", "help.html", "feedback.html"):
+        asof[k] = json.loads(optional_json("duty.json", {})).get("asof", "") if k == "duty.html" else ""
     div = json.loads(read(ROOT / "data" / "dividends.json"))
-    counts = {"learn.html": len(basics["terms"]), "news.html": "月刊",
+    counts = {"duty.html": "每日", "help.html": "", "feedback.html": "","learn.html": len(basics["terms"]), "news.html": "月刊",
               "market.html": f'{len(uni["stock"]) + len(uni["etf"]):,}',
               "dividend.html": sum(1 for e in div["up"] if e[0] >= div["asof"]),
               "rates.html": len(json.loads(read(ROOT / "data" / "rates.json"))["banks"]), "index.html": 6, "sim.html": "100萬", "lab.html": "48 題", "study.html": "30 分鐘", "charter.html": "v1.1", "kb.html": json.loads(read(ROOT / "knowledge" / "governance" / "catalog.json"))["count"], "report.html": "每日", "desk.html": "每日", "exam.html": "每週", "corrections.html": len(json.loads(read(ROOT / "knowledge" / "corrections.zh.json"))["items"]),
               "status.html": {"ok": "✅", "warn": "⚠️", "error": "❌"}[worst(st)]}
     # 實驗頁不套導覽列與頁尾：受試者不該在作答中跑去看理專圓桌的其他頁面
     return {k: v if k == "study.html" else chrome(v, k, asof[k], basics, counts) for k, v in out.items()}, asof
+
+
+def tpl(name):
+    """CR-019 起的新頁面：模板裡的 /*BASECSS*/ 換成共用底層樣式"""
+    return read(WEB / name).replace("/*BASECSS*/", read(WEB / "_base.css"))
+
+
+def new_pages(st):
+    btn = (f'<a class="btn main" href="{html_escape(FEEDBACK_URL)}" target="_blank" rel="noopener">打開匿名意見表 ✍️</a>' if FEEDBACK_URL else
+           '<span class="pill">意見表準備中</span> 在那之前，也可以到 <a href="https://github.com/NINA-LIANG/advisor-roundtable/issues" target="_blank" rel="noopener">GitHub</a> 留言（需要 GitHub 帳號，留言會公開）。')
+    return {"duty.html": tpl("duty.template.html").replace("/*DUTY*/", optional_json("duty.json", None))
+                         .replace("/*STATUS*/", json.dumps(st, ensure_ascii=False, separators=(",", ":"))),
+            "help.html": tpl("help.template.html"),
+            "feedback.html": tpl("feedback.template.html").replace("<!--FEEDBACK-BUTTON-->", btn)}
+
+
+def feed(limit=40):
+    """CR-019 RSS（Atom）：每天的晨報與辦公室日誌、每週週考、每一筆勘誤，最新的在前"""
+    def js(name, default):
+        return json.loads(optional_json(name, default))
+    items = []
+    rep_days = {d["asof"]: d for d in js("morning_report.json", {"days": []})["days"]}
+    for d in js("desk.json", {"days": []})["days"]:
+        r = rep_days.get(d["asof"])
+        bad = sum(1 for a in (r or {}).get("advisors", {}).values() for v in a.get("checks", {}).values() if str(v).startswith("✗"))
+        summary = f"六位理專今天看了 {d.get('n', 0)} 檔，寫了工作日誌與圓桌對話。" + (f"晨報檢查有 {bad} 個 ✗。" if r and bad else "晨報檢查全部通過。" if r else "")
+        items.append((d["asof"], f"{d['asof']} 理專晨報與辦公室日誌", page_link(d["asof"]), summary))
+    idx = js("exam/index.json", {"weeks": []}) if (ROOT / "data" / "exam" / "index.json").exists() else {"weeks": []}
+    for w in idx.get("weeks", []):
+        items.append((w.get("asof", ""), f"理專週考 {w['week']}", SITE_URL + "exam.html", "六位理專本週的專業考核成績與錯題檢討。"))
+    for e in json.loads(read(ROOT / "knowledge" / "corrections.zh.json"))["items"]:
+        items.append((e["fixed"], f"勘誤 {e['id']}：{e['page']}", SITE_URL + "corrections.html#" + e["id"], e["wrong"]))
+    items = sorted((i for i in items if i[0]), key=lambda i: i[0], reverse=True)[:limit]
+    now = items[0][0] if items else datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    ent = "".join(
+        f"<entry><title>{html_escape(t)}</title><link href=\"{html_escape(u)}\"/><id>{html_escape(u)}#{d}</id>"
+        f"<updated>{d}T20:00:00+08:00</updated><summary>{html_escape(s)}</summary></entry>\n" for d, t, u, s in items)
+    return ('<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n'
+            f"<title>{SITE_NAME}</title><subtitle>{html_escape(META['index.html'][1])}</subtitle>\n"
+            f'<link href="{SITE_URL}"/><link rel="self" href="{SITE_URL}{FEED}"/><id>{SITE_URL}</id>\n'
+            f"<updated>{now}T20:00:00+08:00</updated><author><name>{SITE_NAME}</name></author>\n{ent}</feed>\n")
+
+
+def page_link(day):
+    """某一天的晨報與日誌在哪裡看（CR-020 每日存檔上線前先連到晨報頁）"""
+    return SITE_URL + "report.html"
 
 
 def study():
@@ -334,7 +414,8 @@ def main():
     if len(sys.argv) == 3 and sys.argv[1] == "--bare":
         dest = Path(sys.argv[2])
         for name, html in out.items():
-            if name in ("404.html", "status.html", "study.html", "charter.html", "corrections.html", "report.html", "desk.html", "kb.html", "exam.html"):
+            if name in ("404.html", "status.html", "study.html", "charter.html", "corrections.html", "report.html", "desk.html", "kb.html", "exam.html",
+                        "duty.html", "help.html", "feedback.html"):
                 continue
             (dest / name).write_text(html, encoding="utf-8")
             print(f"ok  {dest / name}")
@@ -350,6 +431,8 @@ def main():
     (WEB / "sitemap.xml").write_text(sitemap(pub, asof), encoding="utf-8")
     (WEB / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8")
     print("ok  web/sitemap.xml, web/robots.txt")
+    (WEB / FEED).write_text(feed(), encoding="utf-8")
+    print(f"ok  web/{FEED}")
     publish_data()
     # 揭曉用的答案檔（真實股票、日期與答案）只在 config 的 reveal_key 打開後才放上網站；
     # 收資料期間放著，受試者從網址就能下載答案，正式題等於沒有遮蔽

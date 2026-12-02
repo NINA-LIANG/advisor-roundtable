@@ -69,4 +69,40 @@
   }
   document.addEventListener("click",e=>{const el=e.target.closest(".gl-term");if(el){e.stopPropagation();e.preventDefault();open(el)}else if(!e.target.closest(".gl-pop"))close()},true);
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close();const el=e.target.closest&&e.target.closest(".gl-term");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();open(el)}});
+
+  // CR-019 危機轉介（理專憲章第四條「守風險」）：搜尋框打到詐騙、借錢投資、輕生等字眼時，
+  // 不產生任何回答，只顯示 knowledge/crisis.zh.json 寫死的文字與專線
+  const CR=window.__CRISIS__;
+  if(CR&&CR.cards){
+    let shownKey="";
+    const card=c=>{
+      document.querySelectorAll(".crisis").forEach(x=>x.remove());
+      const box=document.createElement("aside");box.className="crisis";box.setAttribute("role","alert");box.dataset.key=c.key;
+      const h=document.createElement("b");h.textContent=c.title;
+      const p=document.createElement("p");p.textContent=c.body;
+      const tel=document.createElement("div");tel.className="crisis-tel";
+      for(const k of c.contacts){const t=CR.contacts[k];if(!t)continue;
+        const a=document.createElement("a");a.href="tel:"+t.tel.replace(/-/g,"");a.textContent=t.tel+" "+t.name;tel.append(a)}
+      const more=document.createElement("a");more.href=CR.url+"#"+c.key;more.textContent="看全部求助專線 →";more.className="crisis-more";
+      const x=document.createElement("button");x.type="button";x.className="crisis-x";x.setAttribute("aria-label","關閉");x.textContent="✕";
+      x.addEventListener("click",()=>box.remove());
+      box.append(x,h,p,tel,more);
+      (document.getElementById("main")||document.body).prepend(box);
+      box.scrollIntoView({block:"nearest"});
+    };
+    const hit=v=>CR.cards.find(c=>c.triggers.some(t=>v.includes(t)));
+    document.addEventListener("input",e=>{
+      const el=e.target;if(!el.matches||!el.matches('input[type="search"],input[type="text"],textarea'))return;
+      const c=hit(el.value||"");if(c&&c.key!==shownKey){shownKey=c.key;card(c)}else if(!c)shownKey="";
+    });
+  }
+
+  // CR-019 分享：複製連結；手機有系統分享時多一個「分享到…」
+  const sb=document.querySelector(".sharebar");
+  if(sb){
+    const cp=sb.querySelector(".copy"),url=sb.dataset.url;
+    cp&&cp.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(url);cp.textContent="已複製 ✓"}catch(_){prompt("複製這個網址：",url)}});
+    if(navigator.share){const b=document.createElement("button");b.type="button";b.textContent="分享到…";
+      b.addEventListener("click",()=>navigator.share({title:sb.dataset.title,url}).catch(()=>{}));sb.append(b)}
+  }
 })();
