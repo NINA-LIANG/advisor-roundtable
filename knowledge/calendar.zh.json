@@ -1,0 +1,23 @@
+{
+  "_note": "CR-021 投資行事曆的人工維護事件（央行理監事會、美國聯準會 FOMC）。每月 10 日月營收、財報期限由程式依法規日期自動產生；除權息來自 data/dividends.json。日期以官方公告為準，每年 12 月央行公布隔年日期後要補上。",
+  "checked": "2026-12-02",
+  "events": [
+    {"date": "2026-12-17", "kind": "總經", "title": "央行理監事會（會後記者會公布利率決策）", "src": "https://www.cbc.gov.tw/tw/cp-302-189514-82841-1.html"},
+    {"date": "2026-12-10", "kind": "總經", "title": "美國聯準會 FOMC 利率決策（台灣時間清晨 3 點公布，會議 12/8–9）", "src": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"},
+    {"date": "2027-01-28", "kind": "總經", "title": "美國聯準會 FOMC 利率決策（台灣時間清晨 3 點公布，會議 1/26–27）", "src": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"},
+    {"date": "2027-03-18", "kind": "總經", "title": "美國聯準會 FOMC 利率決策（台灣時間清晨 3 點公布，會議 3/16–17）", "src": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"},
+    {"date": "2027-04-29", "kind": "總經", "title": "美國聯準會 FOMC 利率決策（台灣時間清晨 3 點公布，會議 4/27–28）", "src": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"},
+    {"date": "2027-06-10", "kind": "總經", "title": "美國聯準會 FOMC 利率決策（台灣時間清晨 3 點公布，會議 6/8–9）", "src": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"},
+    {"date": "2027-07-29", "kind": "總經", "title": "美國聯準會 FOMC 利率決策（台灣時間清晨 3 點公布，會議 7/27–28）", "src": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"},
+    {"date": "2027-09-16", "kind": "總經", "title": "美國聯準會 FOMC 利率決策（台灣時間清晨 3 點公布，會議 9/14–15）", "src": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"},
+    {"date": "2027-10-27", "kind": "總經", "title": "美國聯準會 FOMC 策略會議（這次不決定利率，會議 10/26–27）", "src": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"},
+    {"date": "2027-11-18", "kind": "總經", "title": "美國聯準會 FOMC 利率決策（台灣時間清晨 3 點公布，會議 11/16–17）", "src": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"}
+  ],
+  "rules": [
+    {"month": null, "day": 10, "kind": "財報", "title": "上市櫃公司上個月營收公布期限", "src": "https://mops.twse.com.tw/"},
+    {"month": 3, "day": 31, "kind": "財報", "title": "上市櫃公司去年全年財報公布期限", "src": "https://mops.twse.com.tw/"},
+    {"month": 5, "day": 15, "kind": "財報", "title": "上市櫃公司第一季財報公布期限", "src": "https://mops.twse.com.tw/"},
+    {"month": 8, "day": 14, "kind": "財報", "title": "上市櫃公司第二季財報公布期限", "src": "https://mops.twse.com.tw/"},
+    {"month": 11, "day": 14, "kind": "財報", "title": "上市櫃公司第三季財報公布期限", "src": "https://mops.twse.com.tw/"}
+  ]
+}

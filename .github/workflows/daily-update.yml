@@ -140,7 +140,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           msg="data: $(date -u +%F) 證交所收盤與銀行牌告利率"
           save() {
-            git add data/*.json data/archive web/*.html web/sitemap.xml web/robots.txt web/feed.xml
+            git add data/*.json data/archive web/*.html web/sitemap.xml web/robots.txt web/feed.xml web/calendar.ics
             git diff --cached --quiet || git commit -qm "$msg"
           }
           base=$(git rev-parse HEAD)

@@ -1,0 +1,66 @@
+<title>投資行事曆</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+/* Layout: 投資行事曆（CR-021）。訂閱按鈕 → 篩選 → 依月份列出未來半年的日子。資料由 scripts/calendar_lessons.py 產生。 */
+/*BASECSS*/
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chip{min-height:40px;border:2px solid var(--line);border-radius:999px;background:#fff;padding:4px 14px;font:inherit;color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--apricot);border-color:#f3c47e;font-weight:700}
+.ev{display:grid;grid-template-columns:5.2em 4.6em 1fr;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1.5px dashed var(--line);font-size:14.5px}
+.ev time{font-variant-numeric:tabular-nums;font-weight:700}
+.ev .k{font-size:12.5px;border-radius:999px;padding:1px 8px;text-align:center;background:#f6efe8}
+.ev .k.總經{background:#e8f3fc}.ev .k.財報{background:#eef6e6}.ev .k.除權息{background:#fff1d6}
+.ev.today{background:#fff8ec}
+</style>
+
+<div class="wrap">
+  <!--SITE-NAV-->
+  <header>
+    <h1>投資行事曆 📅</h1>
+    <p class="muted">參考德原觀音堂「法界觀音行事曆」：把會影響台股的日子整理在一起，每天更新，<b>詳情以官方公告為準</b>。包含每月 10 日月營收、各季財報期限、央行理監事會、美國聯準會利率決策，以及 ETF 與觀察清單的除權息。全部個股的除權息請看<a href="dividend.html">除權息行事曆</a>。</p>
+  </header>
+
+  <section class="box">
+    <h2>加到你的日曆</h2>
+    <p>訂閱之後，新增的日子會自動出現在你的手機日曆（Google 日曆大約每天同步一次）。</p>
+    <p style="display:flex;flex-wrap:wrap;gap:8px">
+      <a class="btn main" id="gcal" target="_blank" rel="noopener">加到 Google 日曆</a>
+      <a class="btn" id="webcal">iPhone／Mac 訂閱</a>
+      <a class="btn" href="calendar.ics" download>下載 .ics 檔</a>
+    </p>
+    <p class="muted" style="font-size:13px">訂閱網址：<code id="icsurl"></code></p>
+  </section>
+
+  <section class="box">
+    <h2>未來半年</h2>
+    <div class="chips" role="group" aria-label="篩選"></div>
+    <div id="list"></div>
+    <p class="muted" style="font-size:13px;margin-top:10px">央行與聯準會的日期由人工整理，最後查核 <span id="checked"></span>；央行通常在 12 月理監事會公布隔年日期，公布後會補上。</p>
+  </section>
+</div>
+
+<script>
+const CAL=/*CALENDAR*/;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+const ics=CAL.ics, webcal=ics.replace(/^https:/,"webcal:");
+$("icsurl").textContent=ics;$("webcal").href=webcal;
+$("gcal").href="https://calendar.google.com/calendar/render?cid="+encodeURIComponent(webcal);
+$("checked").textContent=CAL.checked;
+const KINDS=["全部","總經","財報","除權息"];let kind="全部";
+const chips=document.querySelector(".chips");
+const today=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+function render(){
+  chips.innerHTML=KINDS.map(k=>`<button type="button" class="chip" aria-pressed="${k===kind}" data-k="${k}">${k}</button>`).join("");
+  const ev=CAL.events.filter(e=>kind==="全部"||e.kind===kind);let m="",h="";
+  for(const e of ev){const mm=e.date.slice(0,7);if(mm!==m){m=mm;h+=`<h3 style="margin-top:14px">${mm.slice(0,4)} 年 ${+mm.slice(5)} 月</h3>`}
+    const w="日一二三四五六"[new Date(e.date+"T00:00:00").getDay()];
+    h+=`<div class="ev${e.date===today?" today":""}"><time datetime="${e.date}">${+e.date.slice(5,7)}/${+e.date.slice(8)}（${w}）</time><span class="k ${esc(e.kind)}">${esc(e.kind)}</span><span>${/^https:\/\/nina-liang/.test(e.src)?`<a href="${esc(e.src)}">${esc(e.title)}</a>`:`${esc(e.title)} <a href="${esc(e.src)}" target="_blank" rel="noopener">出處</a>`}</span></div>`}
+  $("list").innerHTML=h||`<p class="muted">這段期間沒有這類日子。</p>`;
+}
+chips.addEventListener("click",e=>{const b=e.target.closest(".chip");if(b){kind=b.dataset.k;render()}});
+render();
+</script>
+<!--SITE-FOOT-->

@@ -14,7 +14,10 @@ from urllib.parse import quote
 import sys
 from pathlib import Path
 
+import calendar_lessons
 from validate_data import DATASETS, validate
+
+CAL_EVENTS = calendar_lessons.events
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
@@ -48,17 +51,17 @@ ARTIFACT_URLS[SITE_URL + "desk.html"] = "desk.html"
 # 理專週考（CR-018）讀每週考試產生的成績，只在 GitHub Pages 上
 ARTIFACT_URLS[SITE_URL + "exam.html"] = "exam.html"
 # CR-019：值勤紀錄、求助專線、意見箱只在 GitHub Pages 上
-for _p in ("duty.html", "help.html", "feedback.html"):
+for _p in ("duty.html", "help.html", "feedback.html", "calendar.html", "class.html"):
     ARTIFACT_URLS[SITE_URL + _p] = _p
 PAGE_URL = {rel: url for url, rel in ARTIFACT_URLS.items()}
 # 全站導覽：依使用者要做的事分三組
-NAV = [("學", [("learn.html", "入門教室"), ("news.html", "人氣小報")]),
-       ("查", [("market.html", "台股全覽"), ("dividend.html", "除權息"), ("rates.html", "存款利率")]),
+NAV = [("學", [("learn.html", "入門教室"), ("class.html", "每天一課"), ("news.html", "人氣小報")]),
+       ("查", [("market.html", "台股全覽"), ("calendar.html", "行事曆"), ("dividend.html", "除權息"), ("rates.html", "存款利率")]),
        ("做", [("desk.html", "理專辦公室"), ("sim.html", "百萬模擬倉"), ("lab.html", "理專考場"), ("exam.html", "理專週考")])]  # 理專圓桌（首頁）就是左邊的站名
 # 實驗頁不放導覽列與目錄：論文第七版不含使用者實驗，倫理審查也還沒辦，只能透過研究者發的連結進入（目前暫停收資料）
 # 左側目錄：分組標題、副標，每項的圖示（數字由 pages() 依資料算）
-DRAWER = [("學", "打好基本功", [("learn.html", "🌱", "入門教室"), ("news.html", "📰", "人氣小報")]),
-          ("查", "看懂市場資料", [("market.html", "📇", "台股全覽"), ("dividend.html", "💰", "除權息行事曆"),
+DRAWER = [("學", "打好基本功", [("learn.html", "🌱", "入門教室"), ("class.html", "📖", "每天一課"), ("news.html", "📰", "人氣小報")]),
+          ("查", "看懂市場資料", [("market.html", "📇", "台股全覽"), ("calendar.html", "📅", "投資行事曆"), ("dividend.html", "💰", "除權息行事曆"),
                              ("rates.html", "🏦", "存款利率")]),
           ("做", "練習自己判斷", [("index.html", "✨", "理專圓桌"), ("desk.html", "🗂️", "理專辦公室"), ("sim.html", "🐷", "百萬模擬倉"),
                              ("lab.html", "🧪", "理專考場"), ("exam.html", "📝", "理專週考")]),
@@ -90,6 +93,8 @@ META = {
     "status.html": ("資料狀態｜理專圓桌", "理專圓桌每份資料的日期、筆數與更新狀態，以及公開資料下載與歷史快照。"),
     "404.html": ("找不到這一頁｜理專圓桌", "這個網址沒有內容，從這裡回到理專圓桌的各個頁面。"),
     "duty.html": ("理專今天做了什麼｜理專圓桌", "理專圓桌每一個自動排程的值勤紀錄：每日更新、上線巡檢、理專週考幾點開始、做了什麼、成功或失敗，最近 14 天全部公開。"),
+    "calendar.html": ("投資行事曆｜理專圓桌", "月營收、財報期限、央行理監事會、美國聯準會利率決策與 ETF 除權息，一次整理，可訂閱到 Google 日曆或 iPhone 日曆。"),
+    "class.html": ("理專教室・每天一課｜理專圓桌", "四個單元、77 課的投資入門課表，每天一個小觀念三分鐘讀完：投資原則、開始步驟、費用與迷思、投資名詞。"),
     "help.html": ("求助專線｜理專圓桌", "遇到投資詐騙、借錢投資或心裡很苦時的固定提醒與專線：165 反詐騙、金融消費評議中心、法律扶助、安心專線 1925。"),
     "feedback.html": ("意見箱｜理專圓桌", "給理專圓桌的匿名意見：數字不對、說法看不懂、想要的新功能。不公開、不需要留名字。"),
     "study.html": ("理專圓桌研究｜投資判斷實驗", "論文使用者實驗：用歷史股市資料判斷要不要買，研究人如何使用 AI 理專的建議。"),
@@ -322,10 +327,10 @@ def pages():
                         .replace("/*EXAMINDEX*/", json.dumps(exam_idx, ensure_ascii=False, separators=(",", ":")))
                         .replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False))}
     out.update(new_pages(st))
-    for k in ("duty.html", "help.html", "feedback.html"):
+    for k in ("duty.html", "help.html", "feedback.html", "calendar.html", "class.html"):
         asof[k] = json.loads(optional_json("duty.json", {})).get("asof", "") if k == "duty.html" else ""
     div = json.loads(read(ROOT / "data" / "dividends.json"))
-    counts = {"duty.html": "每日", "help.html": "", "feedback.html": "","learn.html": len(basics["terms"]), "news.html": "月刊",
+    counts = {"duty.html": "每日", "help.html": "", "feedback.html": "", "calendar.html": len(CAL_EVENTS()), "class.html": calendar_lessons.lessons()["total"],"learn.html": len(basics["terms"]), "news.html": "月刊",
               "market.html": f'{len(uni["stock"]) + len(uni["etf"]):,}',
               "dividend.html": sum(1 for e in div["up"] if e[0] >= div["asof"]),
               "rates.html": len(json.loads(read(ROOT / "data" / "rates.json"))["banks"]), "index.html": 6, "sim.html": "100萬", "lab.html": "48 題", "study.html": "30 分鐘", "charter.html": "v1.1", "kb.html": json.loads(read(ROOT / "knowledge" / "governance" / "catalog.json"))["count"], "report.html": "每日", "desk.html": "每日", "exam.html": "每週", "corrections.html": len(json.loads(read(ROOT / "knowledge" / "corrections.zh.json"))["items"]),
@@ -346,6 +351,10 @@ def new_pages(st):
     return {"duty.html": tpl("duty.template.html").replace("/*DUTY*/", optional_json("duty.json", None))
                          .replace("/*STATUS*/", json.dumps(st, ensure_ascii=False, separators=(",", ":"))),
             "help.html": tpl("help.template.html"),
+            "calendar.html": tpl("calendar.template.html").replace("/*CALENDAR*/", json.dumps(
+                {"events": CAL_EVENTS(), "ics": SITE_URL + "calendar.ics", "checked": json.loads(read(ROOT / "knowledge" / "calendar.zh.json"))["checked"]},
+                ensure_ascii=False, separators=(",", ":"))),
+            "class.html": tpl("class.template.html").replace("/*LESSONS*/", json.dumps(calendar_lessons.lessons(), ensure_ascii=False, separators=(",", ":"))),
             "feedback.html": tpl("feedback.template.html").replace("<!--FEEDBACK-BUTTON-->", btn)}
 
 
@@ -420,7 +429,7 @@ def main():
         dest = Path(sys.argv[2])
         for name, html in out.items():
             if name in ("404.html", "status.html", "study.html", "charter.html", "corrections.html", "report.html", "desk.html", "kb.html", "exam.html",
-                        "duty.html", "help.html", "feedback.html"):
+                        "duty.html", "help.html", "feedback.html", "calendar.html", "class.html"):
                 continue
             (dest / name).write_text(html, encoding="utf-8")
             print(f"ok  {dest / name}")
@@ -470,6 +479,7 @@ def main():
     (WEB / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\nSitemap: {SITE_URL}sitemap-pages.xml\n", encoding="utf-8")
     print("ok  web/sitemap.xml, web/robots.txt")
     (WEB / FEED).write_text(feed(), encoding="utf-8")
+    (WEB / "calendar.ics").write_text(calendar_lessons.ics(CAL_EVENTS()), encoding="utf-8", newline="")
     print(f"ok  web/{FEED}")
     publish_data()
     # 揭曉用的答案檔（真實股票、日期與答案）只在 config 的 reveal_key 打開後才放上網站；

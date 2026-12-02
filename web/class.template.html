@@ -1,0 +1,72 @@
+<title>理專教室・每天一課</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+/* Layout: 理專教室・每天一課（CR-021）。今天這一課 → 我的進度 → 四個單元的課表。課程內容取自入門教室 knowledge/basics.zh.json；讀過的課只存在瀏覽器。 */
+/*BASECSS*/
+.today{border:3px solid var(--apricot);background:#fffaf0}
+.today .no{font-size:13px;color:var(--ink-soft)}
+.today h2{font-size:26px;margin:4px 0 8px}
+.say{border-left:4px solid var(--pink);padding-left:10px;color:var(--ink-soft);margin-top:8px}
+.prog{height:12px;border-radius:8px;background:#f6efe8;overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;background:var(--matcha)}
+.ls{list-style:none;padding:0;margin:6px 0 0}
+.ls li{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-bottom:1.5px dashed var(--line);font-size:14.5px}
+.ls li.done{color:var(--ink-soft)}
+.ls li.done::before{content:"✓"}
+.ls li:not(.done)::before{content:"○";color:var(--ink-soft)}
+.ls button{all:unset;cursor:pointer;color:var(--sky-deep);text-decoration:underline;text-underline-offset:3px}
+.ls b{font-variant-numeric:tabular-nums;min-width:2.4em}
+</style>
+
+<div class="wrap">
+  <!--SITE-NAV-->
+  <header>
+    <h1>理專教室・每天一課 📖</h1>
+    <p class="muted">參考德原觀音教室「四個單元、每天一課」：每天一個小觀念，三分鐘讀完。內容全部取自<a href="learn.html">入門教室</a>，讀過的課只記在你的瀏覽器，不會上傳。</p>
+  </header>
+
+  <section class="box today" id="today" aria-live="polite"></section>
+
+  <section class="box">
+    <h2>我的進度</h2>
+    <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+    <p class="muted" id="ptext"></p>
+  </section>
+
+  <div id="units"></div>
+</div>
+
+<script>
+const C=/*LESSONS*/;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+const NAMES={tech:"陳怡君",macro:"林思遠",value:"王建明",mom:"周以恆",quant:"張雅雯",div:"劉淑芬"};
+const all=C.units.flatMap(u=>u.items.map(x=>({...x,u:u.t})));
+const store={get(){try{return new Set(JSON.parse(localStorage.getItem("class-done"))||[])}catch(e){return new Set()}},set(s){try{localStorage.setItem("class-done",JSON.stringify([...s]))}catch(e){}}};
+let done=store.get();
+const day=new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+const todayN=((Math.round((Date.parse(day)-Date.parse(C.start))/864e5)%C.total)+C.total)%C.total+1;
+let cur=+(location.hash.match(/^#(\d+)$/)||[])[1]||todayN;
+function show(n){
+  cur=n;const x=all[n-1];
+  $("today").innerHTML=`<div class="no">${n===todayN?`今天（${day}）的一課・`:""}第 ${n} 課／共 ${C.total} 課・${esc(x.u)}</div>
+  <h2>${esc(x.t)}</h2><p>${esc(x.d)}</p>${x.say?`<p class="say">${esc(NAMES[x.who]||"")}：「${esc(x.say)}」</p>`:""}
+  <p style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+    <button type="button" class="btn main" id="mark">${done.has(x.code)?"已讀 ✓":"讀完了"}</button>
+    ${n>1?`<button type="button" class="btn" data-go="${n-1}">← 上一課</button>`:""}${n<C.total?`<button type="button" class="btn" data-go="${n+1}">下一課 →</button>`:""}
+    ${n!==todayN?`<button type="button" class="btn" data-go="${todayN}">回到今天這一課</button>`:""}</p>`;
+  $("mark").onclick=()=>{done.has(x.code)?done.delete(x.code):done.add(x.code);store.set(done);render()};
+}
+function render(){
+  show(cur);
+  $("bar").style.width=(done.size/C.total*100)+"%";
+  $("ptext").textContent=`讀過 ${done.size} 課，還有 ${C.total-done.size} 課。`+(done.size?"":"從今天這一課開始，或在下面挑一課。");
+  $("units").innerHTML=C.units.map(u=>`<section class="box" style="margin-top:18px"><h2>${esc(u.t)}</h2><p class="muted">${esc(u.d)}・${u.items.length} 課</p>
+    <ol class="ls">${u.items.map(x=>`<li class="${done.has(x.code)?"done":""}"><b>${x.n}</b><button type="button" data-go="${x.n}">${esc(x.t)}</button>${x.n===todayN?' <span class="pill">今天</span>':""}</li>`).join("")}</ol></section>`).join("");
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){cur=+b.dataset.go;history.replaceState(null,"","#"+cur);render();$("today").scrollIntoView({behavior:"smooth",block:"start"})}});
+render();
+</script>
+<!--SITE-FOOT-->

@@ -1,9 +1,9 @@
 {
  "_note": "文件庫目錄（自動產生，請勿手改；改原始檔案後執行 python scripts/build_catalog.py）。CR-016。",
  "asof": "2026-12-02",
- "count": 235,
+ "count": 237,
  "by_layer": {
-  "1": 72,
+  "1": 74,
   "2": 44,
   "3": 119
  },
@@ -648,6 +648,23 @@
    "file": "docs/變更紀錄.md"
   },
   {
+   "code": "GOV-CR-021",
+   "layer": "1",
+   "category": "營運治理：變更單與變更分級",
+   "title": "變更單 CR-021",
+   "text": "變更單 CR-021。提出日期：2026-12-02；提出者：梁瑜庭（需求者）。變更內容：(1) 投資行事曆頁與可訂閱的 calendar.ics（Google 日曆、iPhone 皆可）：每月 10 日月營收、各季財報期限（依規則產生）、央行理監事會與美國聯準會 FOMC（knowledge/calendar.zh.json 人工維護、附官方出處）、ETF 與觀察清單的除權息；(2) 理專教室・每天一課：四單元 77 課，內容全部取自入門教室 basics.zh.json，從 2026-12-01 起每天一課、讀過的課只存在瀏覽器；導覽列「學」加每天一課、「查」加行事曆。daily-update 一併提交 calendar.ics。憲章依據：第一條「有據」、透明、易讀。等級：功能變更（動到 workflow 一行）。決定者與決定：梁瑜庭；2026-12-02 在專案對話選定 12 項並要求全部裝進網站。狀態：待核准。對應 PR：待填。",
+   "source": "本站自撰",
+   "date": "2026-12-02",
+   "version": "",
+   "status": "待核准",
+   "roles": [
+    "staff",
+    "admin"
+   ],
+   "sensitivity": "內部限定",
+   "file": "docs/變更紀錄.md"
+  },
+  {
    "code": "GOV-LVL-A",
    "layer": "1",
    "category": "營運治理：變更單與變更分級",
@@ -1027,6 +1044,24 @@
   },
   {
    "code": "GOV-PIL-17",
+   "layer": "1",
+   "category": "營運治理：變更單與變更分級",
+   "title": "柱子地圖：柱：行事曆與每天一課（CR-021）",
+   "text": "柱子：柱：行事曆與每天一課（CR-021）。主要檔案：scripts/calendar_lessons.py、knowledge/calendar.zh.json、web/calendar.template.html、web/class.template.html。屬於：權（日期須有出處）。",
+   "source": "本站自撰",
+   "date": "2026-11-05",
+   "version": "初稿",
+   "status": "初稿",
+   "roles": [
+    "staff",
+    "admin"
+   ],
+   "sensitivity": "內部限定",
+   "file": "docs/變更分級與柱子地圖.md",
+   "date_note": "原始檔案未記載修改日期，取 git 紀錄之最後修改日"
+  },
+  {
+   "code": "GOV-PIL-18",
    "layer": "1",
    "category": "營運治理：變更單與變更分級",
    "title": "柱子地圖：樑：共用元件",

@@ -1,0 +1,357 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//advisor-roundtable//calendar//ZH-TW
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:理專圓桌投資行事曆
+X-WR-TIMEZONE:Asia/Taipei
+X-WR-CALDESC:月營收、財報期限、央行與聯準會利率決策、ET
+ F 除權息。日期以官方公告為準，非投資建議。
+BEGIN:VEVENT
+UID:20261202-7807579@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261202
+DTEND;VALUE=DATE:20261203
+SUMMARY:【除權息】00406A 主動中信台灣收益 除息，現金股
+ 利 0.138 元
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0040
+ 6A.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00406A.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261202-2579826@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261202
+DTEND;VALUE=DATE:20261203
+SUMMARY:【除權息】00950B 凱基A級公司債 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0095
+ 0B.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00950B.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261202-2811836@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261202
+DTEND;VALUE=DATE:20261203
+SUMMARY:【除權息】00966B 統一ESG投等債15+ 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0096
+ 6B.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00966B.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261203-3636299@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261203
+DTEND;VALUE=DATE:20261204
+SUMMARY:【除權息】00946 群益科技高息成長 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0094
+ 6.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00946.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261203-3795332@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261203
+DTEND;VALUE=DATE:20261204
+SUMMARY:【除權息】00953B 群益優選非投等債 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0095
+ 3B.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00953B.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261203-2977425@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261203
+DTEND;VALUE=DATE:20261204
+SUMMARY:【除權息】00959B 大華投等美債15Y+ 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0095
+ 9B.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00959B.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261203-3043305@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261203
+DTEND;VALUE=DATE:20261204
+SUMMARY:【除權息】00983B 大華優利美公債20 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
+ 3B.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00983B.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261203-2773248@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261203
+DTEND;VALUE=DATE:20261204
+SUMMARY:【除權息】00984B 大華優利美A債15 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
+ 4B.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00984B.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261203-2910349@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261203
+DTEND;VALUE=DATE:20261204
+SUMMARY:【除權息】00985B 群益ESG投等債0-5 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
+ 5B.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00985B.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261208-3590381@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261208
+DTEND;VALUE=DATE:20261209
+SUMMARY:【除權息】00400A 主動國泰動能高息 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0040
+ 0A.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00400A.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261210-15230707@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+SUMMARY:【總經】美國聯準會 FOMC 利率決策（台灣時間清晨 
+ 3 點公布，會議 12/8–9）
+DESCRIPTION:出處：https://www.federalreserve.gov/monetarypolicy/fomccale
+ ndars.htm（理專圓桌整理，日期以官方公告為準）
+URL:https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261210-2736726@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+SUMMARY:【財報】上市櫃公司上個月營收公布期限
+DESCRIPTION:出處：https://mops.twse.com.tw/（理專圓桌整理，日
+ 期以官方公告為準）
+URL:https://mops.twse.com.tw/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261210-3181858@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+SUMMARY:【除權息】00940 元大台灣價值高息 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0094
+ 0.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00940.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261210-4255598@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+SUMMARY:【除權息】2330 台積電 除息，現金股利 7 元
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/2330
+ .html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/2330.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261214-3554790@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261214
+DTEND;VALUE=DATE:20261215
+SUMMARY:【除權息】00401A 主動摩根台灣鑫收 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0040
+ 1A.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00401A.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261216-3646281@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20261217
+SUMMARY:【除權息】00919 群益台灣精選高息 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0091
+ 9.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00919.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261216-3539009@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20261217
+SUMMARY:【除權息】00944 野村趨勢動能高息 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0094
+ 4.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00944.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261216-3499340@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20261217
+SUMMARY:【除權息】00972 野村日本動能高息 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0097
+ 2.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00972.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261216-3814656@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261216
+DTEND;VALUE=DATE:20261217
+SUMMARY:【除權息】00999A 主動野村臺灣高息 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0099
+ 9A.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00999A.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261217-6158338@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261217
+DTEND;VALUE=DATE:20261218
+SUMMARY:【總經】央行理監事會（會後記者會公布利率決策
+ ）
+DESCRIPTION:出處：https://www.cbc.gov.tw/tw/cp-302-189514-82841-1.html
+ （理專圓桌整理，日期以官方公告為準）
+URL:https://www.cbc.gov.tw/tw/cp-302-189514-82841-1.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20261221-3232864@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20261221
+DTEND;VALUE=DATE:20261222
+SUMMARY:【除權息】00713 元大台灣高息低波 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0071
+ 3.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00713.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270110-2736726@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20270110
+DTEND;VALUE=DATE:20270111
+SUMMARY:【財報】上市櫃公司上個月營收公布期限
+DESCRIPTION:出處：https://mops.twse.com.tw/（理專圓桌整理，日
+ 期以官方公告為準）
+URL:https://mops.twse.com.tw/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270128-15297806@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:【總經】美國聯準會 FOMC 利率決策（台灣時間清晨 
+ 3 點公布，會議 1/26–27）
+DESCRIPTION:出處：https://www.federalreserve.gov/monetarypolicy/fomccale
+ ndars.htm（理專圓桌整理，日期以官方公告為準）
+URL:https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270210-2736726@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270211
+SUMMARY:【財報】上市櫃公司上個月營收公布期限
+DESCRIPTION:出處：https://mops.twse.com.tw/（理專圓桌整理，日
+ 期以官方公告為準）
+URL:https://mops.twse.com.tw/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270310-2736726@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270311
+SUMMARY:【財報】上市櫃公司上個月營收公布期限
+DESCRIPTION:出處：https://mops.twse.com.tw/（理專圓桌整理，日
+ 期以官方公告為準）
+URL:https://mops.twse.com.tw/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270318-15297799@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20270318
+DTEND;VALUE=DATE:20270319
+SUMMARY:【總經】美國聯準會 FOMC 利率決策（台灣時間清晨 
+ 3 點公布，會議 3/16–17）
+DESCRIPTION:出處：https://www.federalreserve.gov/monetarypolicy/fomccale
+ ndars.htm（理專圓桌整理，日期以官方公告為準）
+URL:https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270331-3141311@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20270331
+DTEND;VALUE=DATE:20270401
+SUMMARY:【財報】上市櫃公司去年全年財報公布期限
+DESCRIPTION:出處：https://mops.twse.com.tw/（理專圓桌整理，日
+ 期以官方公告為準）
+URL:https://mops.twse.com.tw/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270410-2736726@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20270410
+DTEND;VALUE=DATE:20270411
+SUMMARY:【財報】上市櫃公司上個月營收公布期限
+DESCRIPTION:出處：https://mops.twse.com.tw/（理專圓桌整理，日
+ 期以官方公告為準）
+URL:https://mops.twse.com.tw/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270429-15297980@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20270429
+DTEND;VALUE=DATE:20270430
+SUMMARY:【總經】美國聯準會 FOMC 利率決策（台灣時間清晨 
+ 3 點公布，會議 4/27–28）
+DESCRIPTION:出處：https://www.federalreserve.gov/monetarypolicy/fomccale
+ ndars.htm（理專圓桌整理，日期以官方公告為準）
+URL:https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270510-2736726@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20270510
+DTEND;VALUE=DATE:20270511
+SUMMARY:【財報】上市櫃公司上個月營收公布期限
+DESCRIPTION:出處：https://mops.twse.com.tw/（理專圓桌整理，日
+ 期以官方公告為準）
+URL:https://mops.twse.com.tw/
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270515-2806861@advisor-roundtable
+DTSTAMP:20261202T041328Z
+DTSTART;VALUE=DATE:20270515
+DTEND;VALUE=DATE:20270516
+SUMMARY:【財報】上市櫃公司第一季財報公布期限
+DESCRIPTION:出處：https://mops.twse.com.tw/（理專圓桌整理，日
+ 期以官方公告為準）
+URL:https://mops.twse.com.tw/
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
