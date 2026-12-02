@@ -98,12 +98,14 @@ def test_real_day_is_reproducible_and_clean(day):
 def test_lines_tag_every_stock_they_mention(day):
     """保守型使用者看不到個股內容：每句話提到的代號都要列在 c，頁面才擋得到"""
     d = day["day"]
-    codes = {r["c"] for r in d["report"]["rows"]}
+    names = {r["c"]: r.get("n", "") for r in d["report"]["rows"]}
+    codes = set(names)
     for j in d["journals"].values():
         for k, lines in j["lines"].items():
             for line in lines:
                 for c in re.findall(r"\b\d{4,6}[A-Z]?\b", line["t"]):
-                    if c in codes:
+                    # 只算「代號＋名稱」的寫法；價格剛好等於某檔代號（例如平均價 3673）不是提到那檔股票
+                    if c in codes and (not names[c] or f"{c} {names[c]}" in line["t"]):
                         assert c in line["c"], (j["key"], k, line["t"])
     for t in d["talks"]:
         assert "etf" in t and t["c"] in codes
