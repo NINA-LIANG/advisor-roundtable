@@ -81,21 +81,45 @@ details>summary{cursor:pointer;font-weight:700}
 <body>
 <div class="wrap">
   <style>/* 全站共用：導覽列、資料日期、名詞提示、表格、漲跌符號、觸控大小、頁尾聲明。由 build_site.py 嵌入每一頁。 */
-.sitenav{display:flex;align-items:center;gap:6px 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:#fffdfa;border:2px solid #f1e2d6;border-radius:22px;padding:8px 14px;
-  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:14px;line-height:1.4;color:#4a3b32;box-shadow:0 4px 0 rgba(74,59,50,.05)}
-.sitenav a{color:#4a3b32;text-decoration:none;border-radius:999px;padding:4px 8px;white-space:nowrap}
-.sitenav a:hover{background:#fff1e3}
-.sitenav a[aria-current="page"]{background:#ffd9a0;font-weight:700}
-.sitenav .brand{font-family:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;font-size:17px;padding-left:2px}
-.sitenav .grp{display:flex;align-items:center;gap:0;flex:none}
-.sitenav::-webkit-scrollbar{display:none}
-.sitenav .grp>span{font-size:11.5px;color:#7a675a;background:#f6efe8;border-radius:6px;padding:1px 6px;margin-right:2px}
+/* CR-028 頂端導覽列：滿版、捲動時固定在上方；內容對齊 1120 寬的主內容。桌機四個下拉選單，手機只留 ☰、站名、資料日期 */
+html{overflow-x:clip;scroll-padding-top:76px}
+body{padding-top:0}
+.wrap{max-width:1120px}
+.sitenav{position:sticky;top:env(safe-area-inset-top,0px);z-index:60;width:100vw;margin-left:calc(50% - 50vw);background:rgba(255,253,250,.96);border-bottom:2px solid #f1e2d6;
+  box-shadow:0 4px 14px rgba(74,59,50,.05);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:15px;line-height:1.4;color:#4a3b32}
+.sitenav .navin{max-width:1152px;margin:0 auto;padding:9px max(16px,env(safe-area-inset-right,0px)) 9px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:6px;min-height:58px}
+.sitenav a{color:#4a3b32;text-decoration:none}
+.sitenav .brand{font-family:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;font-size:19px;padding:4px 10px 4px 2px;margin-right:8px;white-space:nowrap;border-radius:999px}
+.sitenav .brand[aria-current="page"]{font-weight:700}
+.sitenav .menus{display:flex;align-items:center;gap:2px}
+.sitenav .dd{position:relative}
+.sitenav .dd>summary{list-style:none;cursor:pointer;padding:7px 13px;border-radius:999px;white-space:nowrap;user-select:none}
+.sitenav .dd>summary::-webkit-details-marker{display:none}
+.sitenav .dd>summary::after{content:"▾";font-size:.8em;color:#7a675a;margin-left:5px}
+.sitenav .dd>summary:hover,.sitenav .dd[open]>summary{background:#fff1e3}
+.sitenav .dd[data-here]>summary{background:#ffd9a0;font-weight:700}
+.sitenav .ddm{position:absolute;top:calc(100% + 8px);left:0;min-width:230px;background:#fffdfa;border:2px solid #f1e2d6;border-radius:20px;box-shadow:0 12px 30px rgba(74,59,50,.16);padding:8px;display:flex;flex-direction:column;z-index:61}
+.sitenav .ddm small{font-size:12px;color:#7a675a;padding:2px 10px 6px}
+.sitenav .ddm a{display:flex;align-items:center;gap:10px;min-height:42px;padding:6px 10px;border-radius:12px;white-space:nowrap}
+.sitenav .ddm a i{font-style:normal;width:22px;text-align:center}
+.sitenav .ddm a:hover{background:#fff1e3}
+.sitenav .ddm a[aria-current="page"]{background:#ffd9a0;font-weight:700}
 .sitenav .asofb{margin-left:auto;font-size:12.5px;color:#4c7439;background:#eef6e6;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .sitenav .asofb.stale{color:#9a5a00;background:#ffe8c4}
+.sitenav .navbtn{display:none}
 @media (max-width:760px){
-  .sitenav{border-radius:18px}
-  .sitenav .asofb{margin-left:0}
+  .sitenav .navin{min-height:54px}
+  .sitenav .menus{display:none}
+  .sitenav .navbtn{display:block;width:44px;height:44px}
+  .sitenav .brand{font-size:18px}
 }
+
+/* 人氣小報的報紙外框上緣有 22px 內距：導覽列往上貼齊視窗頂端 */
+.paper>.sitenav{margin-top:-22px;margin-bottom:14px}
+
+/* CR-028 每頁頁首一致：標題靠左、同一個字級 */
+main>header:not(.mast){text-align:left}
+main>header:not(.mast) h1{font-size:clamp(26px,3.4vw,34px);line-height:1.25;letter-spacing:.02em}
 
 /* 名詞提示 */
 .gl-term{text-decoration:underline dotted #7a675a;text-underline-offset:3px;cursor:help}
@@ -121,13 +145,12 @@ details>summary{cursor:pointer;font-weight:700}
 
 /* 觸控裝置：按鈕、晶片至少 44 像素高 */
 @media (pointer:coarse){
-  .chip,.tab,.pager button,.more,select,.sitenav a{min-height:44px;display:inline-flex;align-items:center}
+  .chip,.tab,.pager button,.more,select,.sitenav .brand,.sitenav .dd>summary{min-height:44px;display:inline-flex;align-items:center}
 }
 
 .sitefoot{max-width:1200px;margin:22px auto 0;font-size:12.5px;line-height:1.7;color:#7a675a;text-align:center;
   font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
 .sitefoot a{color:#3d6f94}
-.paper>.sitenav{margin-bottom:14px}
 
 /* 左側目錄：從左邊滑出，分組、圖示、右側數字 */
 .navbtn{border:none;background:#fff1e3;border-radius:12px;width:36px;height:36px;font-size:18px;line-height:1;color:#4a3b32;cursor:pointer;flex:none}
@@ -187,8 +210,8 @@ button,select,[role="button"],input[type="checkbox"],input[type="radio"]{min-hei
 .sharebar a:hover,.sharebar button:hover{background:#fff1e3}
 </style>
 <a class="skip" href="#main">跳到主要內容</a>
-<div class="drawer-bg" hidden></div><aside class="drawer" id="sitedrawer" aria-label="網站目錄" hidden><div class="dhead"><span class="dlogo" aria-hidden="true">✨</span><div><b>理專圓桌</b><small>Advisor Roundtable</small></div><button class="dclose" type="button" aria-label="關閉目錄">✕</button></div><div class="dgrp"><h4>學<small>打好基本功</small></h4><a href="learn.html"><i aria-hidden="true">🌱</i><span>入門教室</span><small>60</small></a><a href="class.html"><i aria-hidden="true">📖</i><span>每天一課</span><small>88</small></a><a href="mood.html" aria-current="page"><i aria-hidden="true">🎐</i><span>今天的心情</span><small>6 種</small></a><a href="news.html"><i aria-hidden="true">📰</i><span>人氣小報</span><small>月刊</small></a></div><div class="dgrp"><h4>查<small>看懂市場資料</small></h4><a href="market.html"><i aria-hidden="true">📇</i><span>台股全覽</span><small>2,367</small></a><a href="calendar.html"><i aria-hidden="true">📅</i><span>投資行事曆</span><small>101</small></a><a href="dividend.html"><i aria-hidden="true">💰</i><span>除權息行事曆</span><small>119</small></a><a href="rates.html"><i aria-hidden="true">🏦</i><span>存款利率</span><small>37</small></a></div><div class="dgrp"><h4>做<small>練習自己判斷</small></h4><a href="index.html"><i aria-hidden="true">✨</i><span>理專圓桌</span><small>6</small></a><a href="desk.html"><i aria-hidden="true">🗂️</i><span>理專辦公室</span><small>每日</small></a><a href="sim.html"><i aria-hidden="true">🐷</i><span>百萬模擬倉</span><small>100萬</small></a><a href="lab.html"><i aria-hidden="true">🧪</i><span>理專考場</span><small>48 題</small></a><a href="exam.html"><i aria-hidden="true">📝</i><span>理專週考</span><small>每週</small></a><a href="weekly.html"><i aria-hidden="true">🗒️</i><span>理專週觀察</span><small>每週</small></a><a href="discipline.html"><i aria-hidden="true">🧭</i><span>我的投資紀律</span><small></small></a></div><div class="dgrp"><h4>站<small>認識這個網站</small></h4><a href="about.html"><i aria-hidden="true">📖</i><span>關於本站</span><small></small></a><a href="academy.html"><i aria-hidden="true">🎓</i><span>研究室</span><small></small></a><a href="charter.html"><i aria-hidden="true">📜</i><span>理專憲章</span><small>v1.1</small></a><a href="corrections.html"><i aria-hidden="true">🔍</i><span>勘誤紀錄</span><small>3</small></a><a href="kb.html"><i aria-hidden="true">📚</i><span>文件庫</span><small>258</small></a><a href="report.html"><i aria-hidden="true">📋</i><span>理專晨報</span><small>每日</small></a><a href="duty.html"><i aria-hidden="true">🕯️</i><span>理專值勤</span><small>每日</small></a><a href="status.html"><i aria-hidden="true">🩺</i><span>資料狀態</span><small>⚠️</small></a><a href="help.html"><i aria-hidden="true">☎️</i><span>求助專線</span><small></small></a><a href="feedback.html"><i aria-hidden="true">💌</i><span>意見箱</span><small></small></a></div><p class="dnote">示範與教育用途，非投資建議</p></aside>
-<nav class="sitenav" aria-label="網站導覽"><button class="navbtn" type="button" aria-controls="sitedrawer" aria-expanded="false" aria-label="打開目錄">☰</button><a class="brand" href="index.html">✨ 理專圓桌</a><div class="grp"><span>學</span><a href="learn.html">入門教室</a><a href="class.html">每天一課</a><a href="news.html">人氣小報</a></div><div class="grp"><span>查</span><a href="market.html">台股全覽</a><a href="calendar.html">行事曆</a><a href="dividend.html">除權息</a><a href="rates.html">存款利率</a></div><div class="grp"><span>做</span><a href="desk.html">理專辦公室</a><a href="sim.html">百萬模擬倉</a><a href="lab.html">理專考場</a><a href="exam.html">理專週考</a></div><a href="about.html">關於本站</a></nav>
+<div class="drawer-bg" hidden></div><aside class="drawer" id="sitedrawer" aria-label="網站目錄" hidden><div class="dhead"><span class="dlogo" aria-hidden="true">✨</span><div><b>理專圓桌</b><small>Advisor Roundtable</small></div><button class="dclose" type="button" aria-label="關閉目錄">✕</button></div><div class="dgrp"><h4>學<small>打好基本功</small></h4><a href="learn.html"><i aria-hidden="true">🌱</i><span>入門教室</span><small>60</small></a><a href="class.html"><i aria-hidden="true">📖</i><span>每天一課</span><small>88</small></a><a href="mood.html" aria-current="page"><i aria-hidden="true">🎐</i><span>今天的心情</span><small>6 種</small></a><a href="news.html"><i aria-hidden="true">📰</i><span>人氣小報</span><small>月刊</small></a></div><div class="dgrp"><h4>查<small>看懂市場資料</small></h4><a href="market.html"><i aria-hidden="true">📇</i><span>台股全覽</span><small>2,367</small></a><a href="calendar.html"><i aria-hidden="true">📅</i><span>投資行事曆</span><small>101</small></a><a href="dividend.html"><i aria-hidden="true">💰</i><span>除權息行事曆</span><small>119</small></a><a href="rates.html"><i aria-hidden="true">🏦</i><span>存款利率</span><small>37</small></a></div><div class="dgrp"><h4>做<small>練習自己判斷</small></h4><a href="index.html"><i aria-hidden="true">✨</i><span>理專圓桌</span><small>6</small></a><a href="desk.html"><i aria-hidden="true">🗂️</i><span>理專辦公室</span><small>每日</small></a><a href="sim.html"><i aria-hidden="true">🐷</i><span>百萬模擬倉</span><small>100萬</small></a><a href="lab.html"><i aria-hidden="true">🧪</i><span>理專考場</span><small>48 題</small></a><a href="exam.html"><i aria-hidden="true">📝</i><span>理專週考</span><small>每週</small></a><a href="weekly.html"><i aria-hidden="true">🗒️</i><span>理專週觀察</span><small>每週</small></a><a href="discipline.html"><i aria-hidden="true">🧭</i><span>我的投資紀律</span><small></small></a></div><div class="dgrp"><h4>站<small>認識這個網站</small></h4><a href="about.html"><i aria-hidden="true">📖</i><span>關於本站</span><small></small></a><a href="academy.html"><i aria-hidden="true">🎓</i><span>研究室</span><small></small></a><a href="charter.html"><i aria-hidden="true">📜</i><span>理專憲章</span><small>v1.1</small></a><a href="corrections.html"><i aria-hidden="true">🔍</i><span>勘誤紀錄</span><small>3</small></a><a href="kb.html"><i aria-hidden="true">📚</i><span>文件庫</span><small>259</small></a><a href="report.html"><i aria-hidden="true">📋</i><span>理專晨報</span><small>每日</small></a><a href="duty.html"><i aria-hidden="true">🕯️</i><span>理專值勤</span><small>每日</small></a><a href="status.html"><i aria-hidden="true">🩺</i><span>資料狀態</span><small>⚠️</small></a><a href="help.html"><i aria-hidden="true">☎️</i><span>求助專線</span><small></small></a><a href="feedback.html"><i aria-hidden="true">💌</i><span>意見箱</span><small></small></a></div><p class="dnote">示範與教育用途，非投資建議</p></aside>
+<nav class="sitenav" aria-label="網站導覽"><div class="navin"><button class="navbtn" type="button" aria-controls="sitedrawer" aria-expanded="false" aria-label="打開目錄">☰</button><a class="brand" href="index.html">✨ 理專圓桌</a><div class="menus"><details class="dd" data-here><summary>學習</summary><div class="ddm"><small>打好基本功</small><a href="learn.html"><i aria-hidden="true">🌱</i>入門教室</a><a href="class.html"><i aria-hidden="true">📖</i>每天一課</a><a href="mood.html" aria-current="page"><i aria-hidden="true">🎐</i>今天的心情</a><a href="news.html"><i aria-hidden="true">📰</i>人氣小報</a></div></details><details class="dd"><summary>查資料</summary><div class="ddm"><small>看懂市場資料</small><a href="market.html"><i aria-hidden="true">📇</i>台股全覽</a><a href="calendar.html"><i aria-hidden="true">📅</i>投資行事曆</a><a href="dividend.html"><i aria-hidden="true">💰</i>除權息行事曆</a><a href="rates.html"><i aria-hidden="true">🏦</i>存款利率</a></div></details><details class="dd"><summary>練習</summary><div class="ddm"><small>練習自己判斷</small><a href="index.html"><i aria-hidden="true">✨</i>理專圓桌</a><a href="desk.html"><i aria-hidden="true">🗂️</i>理專辦公室</a><a href="sim.html"><i aria-hidden="true">🐷</i>百萬模擬倉</a><a href="lab.html"><i aria-hidden="true">🧪</i>理專考場</a><a href="exam.html"><i aria-hidden="true">📝</i>理專週考</a><a href="weekly.html"><i aria-hidden="true">🗒️</i>理專週觀察</a><a href="discipline.html"><i aria-hidden="true">🧭</i>我的投資紀律</a></div></details><details class="dd"><summary>關於</summary><div class="ddm"><small>認識這個網站</small><a href="about.html"><i aria-hidden="true">📖</i>關於本站</a><a href="academy.html"><i aria-hidden="true">🎓</i>研究室</a><a href="charter.html"><i aria-hidden="true">📜</i>理專憲章</a><a href="corrections.html"><i aria-hidden="true">🔍</i>勘誤紀錄</a><a href="kb.html"><i aria-hidden="true">📚</i>文件庫</a><a href="report.html"><i aria-hidden="true">📋</i>理專晨報</a><a href="duty.html"><i aria-hidden="true">🕯️</i>理專值勤</a><a href="status.html"><i aria-hidden="true">🩺</i>資料狀態</a><a href="help.html"><i aria-hidden="true">☎️</i>求助專線</a><a href="feedback.html"><i aria-hidden="true">💌</i>意見箱</a></div></details></div></div></nav>
 <main id="main" tabindex="-1">
   <header>
     <h1>今天的投資心情 🎐</h1>
@@ -243,9 +266,11 @@ render();
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!dr.hidden)show(false)});
   }
 
-  // 手機上導覽列可橫滑：把目前這一頁捲到看得見的位置
-  const nv=document.querySelector(".sitenav"),cur=nv&&nv.querySelector("[aria-current]");
-  if(cur&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=cur.offsetLeft-nv.clientWidth/2+cur.offsetWidth/2;
+  // CR-028 導覽列下拉選單：一次只開一個；點選單外面或按 Esc 關閉，Esc 後焦點回到選單標題
+  const dds=[...document.querySelectorAll(".sitenav .dd")];
+  dds.forEach(d=>d.addEventListener("toggle",()=>{if(d.open)dds.forEach(o=>{if(o!==d)o.open=false})}));
+  document.addEventListener("click",e=>{if(!e.target.closest(".sitenav .dd"))dds.forEach(d=>d.open=false)});
+  document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const d=dds.find(x=>x.open);if(d){d.open=false;d.querySelector("summary").focus()}});
 
   // 名詞提示：表頭、統計卡標題與 data-gl 元素裡出現的名詞加底線，點一下看白話解釋
   const GL=window.__GL__||{terms:[],url:""};
