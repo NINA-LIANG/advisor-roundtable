@@ -35,7 +35,7 @@ def test_three_layers_and_internal_docs():
 
 
 def test_every_knowledge_item_has_code():
-    for name, n in [("insider.zh.json", 44), ("basics.zh.json", 77), ("concepts.zh.json", 18), ("bookshelf.zh.json", 18)]:
+    for name, n in [("insider.zh.json", 44), ("basics.zh.json", 88), ("concepts.zh.json", 18), ("bookshelf.zh.json", 18)]:
         text = (ROOT / "knowledge" / name).read_text(encoding="utf-8")
         assert text.count('"code"') == n, name
 
