@@ -51,7 +51,8 @@ ARTIFACT_URLS[SITE_URL + "desk.html"] = "desk.html"
 # 理專週考（CR-018）讀每週考試產生的成績，只在 GitHub Pages 上
 ARTIFACT_URLS[SITE_URL + "exam.html"] = "exam.html"
 # CR-019：值勤紀錄、求助專線、意見箱只在 GitHub Pages 上
-for _p in ("duty.html", "help.html", "feedback.html", "calendar.html", "class.html", "mood.html", "weekly.html", "academy.html"):
+for _p in ("duty.html", "help.html", "feedback.html", "calendar.html", "class.html", "mood.html", "weekly.html", "academy.html",
+           "discipline.html"):
     ARTIFACT_URLS[SITE_URL + _p] = _p
 PAGE_URL = {rel: url for url, rel in ARTIFACT_URLS.items()}
 # 全站導覽：依使用者要做的事分三組
@@ -64,7 +65,8 @@ DRAWER = [("學", "打好基本功", [("learn.html", "🌱", "入門教室"), ("
           ("查", "看懂市場資料", [("market.html", "📇", "台股全覽"), ("calendar.html", "📅", "投資行事曆"), ("dividend.html", "💰", "除權息行事曆"),
                              ("rates.html", "🏦", "存款利率")]),
           ("做", "練習自己判斷", [("index.html", "✨", "理專圓桌"), ("desk.html", "🗂️", "理專辦公室"), ("sim.html", "🐷", "百萬模擬倉"),
-                             ("lab.html", "🧪", "理專考場"), ("exam.html", "📝", "理專週考"), ("weekly.html", "🗒️", "理專週觀察")]),
+                             ("lab.html", "🧪", "理專考場"), ("exam.html", "📝", "理專週考"), ("weekly.html", "🗒️", "理專週觀察"),
+                             ("discipline.html", "🧭", "我的投資紀律")]),
           ("站", "認識這個網站", [("about.html", "📖", "關於本站"), ("academy.html", "🎓", "研究室"), ("charter.html", "📜", "理專憲章"), ("corrections.html", "🔍", "勘誤紀錄"), ("kb.html", "📚", "文件庫"), ("report.html", "📋", "理專晨報"),
                                  ("duty.html", "🕯️", "理專值勤"), ("status.html", "🩺", "資料狀態"),
                                  ("help.html", "☎️", "求助專線"), ("feedback.html", "💌", "意見箱")])]
@@ -98,6 +100,7 @@ META = {
     "mood.html": ("今天的投資心情｜理專圓桌", "怕跌、想追高、套牢、踏空、想全押、賠錢很難受：選一種心情，看一本公有領域老書怎麼說，再聽六位 AI 理專各說一句。只談心態，不談個股。"),
     "weekly.html": ("理專週觀察｜理專圓桌", "每週替六位 AI 理專各寫一段：上班幾天、前三名換了幾次、和同事互相提醒幾次、週考幾分。不比報酬、不排名。"),
     "academy.html": ("研究室：依規則，不依理專｜理專圓桌", "一人加 AI 打造多代理理專網站的治理個案：快速迭代中出現的缺口、補上的四層機制，以及人在流程中的位置。"),
+    "discipline.html": ("我的投資紀律｜理專圓桌", "寫下自己的緊急預備金、比重上限與賣出條件，買賣前用六題自我檢查，再拿持股比重對照自己的規則。全部在瀏覽器裡計算，不上傳、不推薦標的。"),
     "help.html": ("求助專線｜理專圓桌", "遇到投資詐騙、借錢投資或心裡很苦時的固定提醒與專線：165 反詐騙、金融消費評議中心、法律扶助、安心專線 1925。"),
     "feedback.html": ("意見箱｜理專圓桌", "給理專圓桌的匿名意見：數字不對、說法看不懂、想要的新功能。不公開、不需要留名字。"),
     "study.html": ("理專圓桌研究｜投資判斷實驗", "論文使用者實驗：用歷史股市資料判斷要不要買，研究人如何使用 AI 理專的建議。"),
@@ -112,6 +115,16 @@ GOATCOUNTER = os.environ.get("GOATCOUNTER_CODE", "").strip()
 # CR-019 意見箱：Google 表單（或其他免費表單）的網址，在 repo 的 Actions 變數設定 FEEDBACK_FORM_URL 才會出現按鈕
 FEEDBACK_URL = os.environ.get("FEEDBACK_FORM_URL", "").strip()
 FEED = "feed.xml"
+# CR-023 英文版：只翻關於、憲章、週考三頁，放 web/en/；正本仍是中文（憲章英文頁寫明以中文為準）
+EN = {"about.html": ("About Advisor Roundtable | Six AI advisors on Taiwan stocks and ETFs",
+                     "A research prototype on human-in-the-loop design: six fictional AI advisors judge Taiwan-listed stocks and ETFs with fixed, transparent rules and public data. Not investment advice."),
+      "charter.html": ("The Roundtable Advisor Charter | Advisor Roundtable",
+                       "The purpose, six fundamental principles, order of priority and amendment procedure that the six AI advisors of Advisor Roundtable must follow. English translation; the Chinese text is authoritative."),
+      "exam.html": ("The advisors' weekly exam | Advisor Roundtable",
+                    "Every Saturday the six AI advisors sit a 20-question exam on whether they judged by their own school's professional standard. Model answers are fixed in advance; nobody is ranked.")}
+EN_DISCLAIMER = ("For demonstration and education only; not investment advice. Data from public sources such as the Taiwan Stock Exchange and Taipei Exchange "
+                 "(end-of-day snapshots, not live). The advisors are fictional; their picks are the output of fixed rules and are not guaranteed to be accurate. "
+                 "The site charges nothing, carries no ads and gives no personalised recommendations. Please make your own decisions and consult a qualified professional.")
 CTX = {}   # pages() 算好的名詞表與目錄數字，給 CR-020 子頁面共用
 SHELL = '<!doctype html>\n<html lang="zh-Hant">\n<head>\n{head}\n</head>\n<body>\n{body}\n</body>\n</html>\n'
 
@@ -167,16 +180,18 @@ def head(name, top, meta=None):
         '<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">',
         '<link rel="apple-touch-icon" href="apple-touch-icon.png">',
         f'<link rel="alternate" type="application/atom+xml" title="{SITE_NAME}更新" href="{SITE_URL}{FEED}">',
+        hreflang(name),
         '<meta name="theme-color" content="#fff7ef">',
         '<meta property="og:type" content="website">',
         f'<meta property="og:site_name" content="{SITE_NAME}">',
         f'<meta property="og:title" content="{title}">',
         f'<meta property="og:description" content="{desc}">',
         f'<meta property="og:url" content="{url}">',
-        f'<meta property="og:image" content="{SITE_URL}og.png">',
+        f'<meta property="og:image" content="{SITE_URL}{og_image(name, url)}">',
+        f'<meta name="twitter:image" content="{SITE_URL}{og_image(name, url)}">',
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
-        f'<meta property="og:image:alt" content="{SITE_NAME}：六位 AI 理專的台股 ETF 推薦">',
+        f'<meta property="og:image:alt" content="{title}">',
         '<meta property="og:locale" content="zh_TW">',
         '<meta name="twitter:card" content="summary_large_image">',
         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
@@ -187,6 +202,58 @@ def head(name, top, meta=None):
         re.sub(r"<title>.*?</title>\n?|<meta name=\"claude:[^>]*>\n?", "", top),
     ]
     return "\n".join(r for r in rows if r)
+
+
+def og_name(name):
+    """CR-023 每頁專屬分享卡的檔名（web/og/檔名.jpg）"""
+    return name.removesuffix(".html").replace("/", "-")
+
+
+def og_image(name, url):
+    """這一頁用哪張分享卡：有專屬卡用專屬卡，股票頁與存檔頁用共用卡，都沒有就用全站的 og.png"""
+    key = "s" if "/s/" in url else "day" if "/day/" in url else og_name(name)
+    return f"og/{key}.jpg" if (WEB / "og" / f"{key}.jpg").exists() else "og.png"
+
+
+def hreflang(name):
+    """CR-023：有英文版的三頁，中英互相標明另一個語言的網址"""
+    base = name.removeprefix("en/")
+    if base not in EN:
+        return ""
+    return (f'<link rel="alternate" hreflang="zh-Hant" href="{SITE_URL}{base}">'
+            f'<link rel="alternate" hreflang="en" href="{SITE_URL}en/{base}">'
+            f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}{base}">')
+
+
+def en_pages():
+    """CR-023 英文版三頁：英文導覽與頁尾，內容在 web/_en/；回傳 {相對路徑: 完整 HTML}"""
+    exam_idx = optional_json("exam/index.json", None) if (ROOT / "data" / "exam" / "index.json").exists() else "null"
+    nav = ('<nav class="ennav" aria-label="Site"><a class="brand" href="en/about.html">✨ Advisor Roundtable</a>'
+           + "".join(f'<a href="en/{n}"{{cur_{n[:-5]}}}>{t}</a>' for n, t in (("about.html", "About"), ("charter.html", "Charter"), ("exam.html", "Weekly exam")))
+           + '<a href="{zh}" lang="zh-Hant" hreflang="zh-Hant">中文版</a></nav>')
+    css = (".ennav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:8px 18px}"
+           ".ennav a{color:var(--ink);text-decoration:none;min-height:32px;display:inline-flex;align-items:center}.ennav a[aria-current]{font-weight:700;text-decoration:underline}"
+           ".ennav .brand{font-family:var(--f-display);font-size:18px;margin-right:auto}"
+           ".note{background:#fffaf0;border:2px dashed #f3c47e;border-radius:16px;padding:10px 14px}"
+           "main{display:flex;flex-direction:column;gap:18px}.box ol{margin:0;padding-left:1.4em}.box ol li{margin-bottom:8px}"
+           "footer.enfoot{font-size:13px;color:var(--ink-soft);border-top:2px dashed var(--line);padding-top:12px}")
+    out = {}
+    for name, (title, desc) in EN.items():
+        body = read(WEB / "_en" / name).replace("/*EXAMINDEX*/", exam_idx)
+        n = nav.replace("{zh}", name)
+        for k in EN:
+            n = n.replace(f"{{cur_{k[:-5]}}}", ' aria-current="page"' if k == name else "")
+        top = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+               '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">\n'
+               f'<style>\n{read(WEB / "_base.css")}\n{css}\n</style>')
+        page = (f'<div class="wrap">\n<a class="skip" href="{SITE_URL}en/{name}#main" style="position:absolute;left:-9999px">Skip to content</a>\n{n}\n'
+                f'<main id="main" tabindex="-1">\n{body}\n</main>\n'
+                f'<footer class="enfoot">{EN_DISCLAIMER} <span lang="zh-Hant">示範與教育用途，非投資建議。</span> <a href="en/charter.html">Charter</a> · <a href="corrections.html">Corrections (Chinese)</a> · '
+                f'<a href="https://github.com/NINA-LIANG/advisor-roundtable" target="_blank" rel="noopener">Source on GitHub</a></footer>\n</div>')
+        html = SHELL.format(head=head("en/" + name, top, (title, desc, f"{SITE_URL}en/{name}")), body=page)
+        out["en/" + name] = (html.replace('<html lang="zh-Hant">', '<html lang="en">', 1)
+                             .replace('content="zh_TW"', 'content="en_US"', 1))
+    return out
 
 
 def sitemap(names, asof):
@@ -247,7 +314,7 @@ def chrome(html, cur, asof, basics, counts, share=None):
     gl = {"terms": basics["terms"], "url": PAGE_URL["learn.html"]}
     crisis = {**json.loads(read(ROOT / "knowledge" / "crisis.zh.json")), "url": PAGE_URL["help.html"]}
     crisis.pop("_note", None)
-    foot = (f'{sharebar(cur, *(share or ()))}\n<footer class="sitefoot">{DISCLAIMER} <a href="{PAGE_URL["about.html"]}" target="_blank" rel="noopener">關於本站與資料來源</a>・<a href="{PAGE_URL["charter.html"]}" target="_blank" rel="noopener">理專憲章</a>・<a href="{PAGE_URL["corrections.html"]}" target="_blank" rel="noopener">勘誤紀錄</a>・<a href="{PAGE_URL["help.html"]}" target="_blank" rel="noopener">求助專線</a>・<a href="{PAGE_URL["feedback.html"]}" target="_blank" rel="noopener">意見箱</a>・<a href="{SITE_URL}{FEED}">RSS 訂閱</a></footer>\n'
+    foot = (f'{sharebar(cur, *(share or ()))}\n<footer class="sitefoot">{DISCLAIMER} <a href="{PAGE_URL["about.html"]}" target="_blank" rel="noopener">關於本站與資料來源</a>・<a href="{PAGE_URL["charter.html"]}" target="_blank" rel="noopener">理專憲章</a>・<a href="{PAGE_URL["corrections.html"]}" target="_blank" rel="noopener">勘誤紀錄</a>・<a href="{PAGE_URL["help.html"]}" target="_blank" rel="noopener">求助專線</a>・<a href="{PAGE_URL["feedback.html"]}" target="_blank" rel="noopener">意見箱</a>・<a href="{SITE_URL}{FEED}">RSS 訂閱</a>・<a href="{SITE_URL}en/{cur if cur in EN else 'about.html'}" lang="en" hreflang="en">English</a></footer>\n'
             f"<script>window.__GL__={json.dumps(gl, ensure_ascii=False, separators=(',', ':'))};window.__CRISIS__={json.dumps(crisis, ensure_ascii=False, separators=(',', ':'))};\n{read(WEB / '_shared.js')}</script>")
     assert "<!--SITE-NAV-->" in html and "<!--SITE-FOOT-->" in html, cur
     # 主內容地標：導覽列之後到外層容器結束（模板第一個頂層 </div>）
@@ -330,10 +397,10 @@ def pages():
                         .replace("/*EXAMINDEX*/", json.dumps(exam_idx, ensure_ascii=False, separators=(",", ":")))
                         .replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False))}
     out.update(new_pages(st))
-    for k in ("duty.html", "help.html", "feedback.html", "calendar.html", "class.html", "mood.html", "weekly.html", "academy.html"):
+    for k in ("duty.html", "help.html", "feedback.html", "calendar.html", "class.html", "mood.html", "weekly.html", "academy.html", "discipline.html"):
         asof[k] = json.loads(optional_json("duty.json", {})).get("asof", "") if k == "duty.html" else ""
     div = json.loads(read(ROOT / "data" / "dividends.json"))
-    counts = {"duty.html": "每日", "help.html": "", "feedback.html": "", "calendar.html": len(CAL_EVENTS()), "class.html": calendar_lessons.lessons()["total"], "mood.html": "6 種", "weekly.html": "每週", "academy.html": "","learn.html": len(basics["terms"]), "news.html": "月刊",
+    counts = {"duty.html": "每日", "help.html": "", "feedback.html": "", "calendar.html": len(CAL_EVENTS()), "class.html": calendar_lessons.lessons()["total"], "mood.html": "6 種", "weekly.html": "每週", "academy.html": "", "discipline.html": "","learn.html": len(basics["terms"]), "news.html": "月刊",
               "market.html": f'{len(uni["stock"]) + len(uni["etf"]):,}',
               "dividend.html": sum(1 for e in div["up"] if e[0] >= div["asof"]),
               "rates.html": len(json.loads(read(ROOT / "data" / "rates.json"))["banks"]), "index.html": 6, "sim.html": "100萬", "lab.html": "48 題", "study.html": "30 分鐘", "charter.html": "v1.1", "kb.html": json.loads(read(ROOT / "knowledge" / "governance" / "catalog.json"))["count"], "report.html": "每日", "desk.html": "每日", "exam.html": "每週", "corrections.html": len(json.loads(read(ROOT / "knowledge" / "corrections.zh.json"))["items"]),
@@ -361,7 +428,16 @@ def new_pages(st):
             "weekly.html": tpl("weekly.template.html").replace("/*WEEKLY*/", json.dumps(weekly(), ensure_ascii=False, separators=(",", ":"))),
             "academy.html": academy(),
             "class.html": tpl("class.template.html").replace("/*LESSONS*/", json.dumps(calendar_lessons.lessons(), ensure_ascii=False, separators=(",", ":"))),
-            "feedback.html": tpl("feedback.template.html").replace("<!--FEEDBACK-BUTTON-->", btn)}
+            "feedback.html": tpl("feedback.template.html").replace("<!--FEEDBACK-BUTTON-->", btn),
+            "discipline.html": tpl("discipline.template.html").replace("/*PX*/", discipline_px())}
+
+
+def discipline_px():
+    """CR-024 我的投資紀律：每檔的名稱、收盤、產業或類型，給瀏覽器算持股市值"""
+    uni = json.loads(read(ROOT / "data" / "universe.json"))
+    s = {r[0]: [r[1], r[4], r[3], "s"] for r in uni["stock"] if r[4]}
+    s.update({r[0]: [r[1], r[4], r[3], "e"] for r in uni["etf"] if r[4]})
+    return json.dumps({"asof": uni["asof"], "s": s}, ensure_ascii=False, separators=(",", ":"))
 
 
 def advisors_meta():
@@ -471,7 +547,8 @@ def main():
         dest = Path(sys.argv[2])
         for name, html in out.items():
             if name in ("404.html", "status.html", "study.html", "charter.html", "corrections.html", "report.html", "desk.html", "kb.html", "exam.html",
-                        "duty.html", "help.html", "feedback.html", "calendar.html", "class.html", "mood.html", "weekly.html", "academy.html"):
+                        "duty.html", "help.html", "feedback.html", "calendar.html", "class.html", "mood.html", "weekly.html", "academy.html",
+                        "discipline.html"):
                 continue
             (dest / name).write_text(html, encoding="utf-8")
             print(f"ok  {dest / name}")
@@ -483,7 +560,11 @@ def main():
         k = html.index("</style>") + len("</style>")
         (WEB / name).write_text(SHELL.format(head=head(name, html[:k]), body=html[k:].lstrip("\n")), encoding="utf-8")
         print(f"ok  web/{name}")
-    pub = [n for n in out if n not in UNLISTED]
+    (WEB / "en").mkdir(exist_ok=True)
+    for rel, html in en_pages().items():
+        (WEB / rel).write_text(html, encoding="utf-8")
+        print(f"ok  web/{rel}")
+    pub = [n for n in out if n not in UNLISTED] + ["en/" + n for n in EN]
     (WEB / "sitemap.xml").write_text(sitemap(pub, asof), encoding="utf-8")
     # CR-020：每檔股票／ETF、每日存檔各一頁（放子資料夾、不進 git，每次建置重新產生）；另列在 sitemap-pages.xml
     import site_pages

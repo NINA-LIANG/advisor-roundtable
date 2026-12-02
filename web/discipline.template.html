@@ -1,0 +1,197 @@
+<title>我的投資紀律</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+/* Layout: 我的投資紀律（CR-024）。三段：寫下自己的紀律 → 買賣前自我檢查 → 持股比重對照自己的上限。
+   全部在瀏覽器裡計算、只存在 localStorage("discipline")，不傳到任何伺服器；本站不替使用者決定買什麼。 */
+/*BASECSS*/
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 14px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.form input[type=number],.form input[type=text],.form select,.rows input{font:inherit;min-height:44px;border:2px solid var(--line);border-radius:14px;padding:6px 10px;background:#fff;color:var(--ink);width:100%}
+.checks{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.checks label{display:flex;gap:10px;align-items:flex-start;min-height:32px}
+.checks input{width:22px;height:22px;flex:none;margin-top:3px}
+.note{background:#fffaf0;border:2px dashed #f3c47e;border-radius:16px;padding:10px 14px;margin-top:10px}
+.note.ok{background:#f2f8ec;border-color:#c5ddb0}
+.note.stop{background:#fdeeee;border-color:#f3b9b9}
+.q{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-bottom:1.5px dashed var(--line);padding:8px 0}
+.q .yn{display:flex;gap:6px}
+.q .yn button{min-height:44px;min-width:56px;border:2px solid var(--line);border-radius:999px;background:#fff;font:inherit;cursor:pointer;color:var(--ink)}
+.q .yn button[aria-pressed="true"]{background:var(--apricot);border-color:#f3c47e;font-weight:700}
+.q small{display:block;color:var(--ink-soft)}
+.rows{display:flex;flex-direction:column;gap:6px}
+.rows .r{display:grid;grid-template-columns:1.2fr 1fr 1fr 44px;gap:6px;align-items:center}
+.rows .r button{min-height:44px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font:inherit}
+.warn{color:#a12b2b;font-weight:700}
+#tbl td:not(:last-child){white-space:nowrap}
+#tbl td:last-child{min-width:12em}
+.kycnote{background:#fbeaea;border-radius:12px;padding:8px 12px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+pre.card-text{white-space:pre-wrap;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px;font:inherit;margin:10px 0 0}
+@media (max-width:560px){.rows .r{grid-template-columns:1fr 1fr 44px}.rows .r .amt{grid-column:1/3}}
+</style>
+
+<div class="wrap">
+  <!--SITE-NAV-->
+  <header>
+    <h1>我的投資紀律 🧭</h1>
+    <p class="lead">先寫下自己的規則，買賣之前拿出來對照。</p>
+    <p class="muted">這一頁的每個數字都只在你的瀏覽器裡計算，存在這台裝置，不會傳到任何伺服器。本站不替你決定買什麼：這裡只檢查「你有沒有照你自己寫下的規則」。請勿輸入身分證字號、帳號等個人資料。</p>
+  </header>
+
+  <section class="box" aria-labelledby="h1">
+    <h2 id="h1">一、寫下我的紀律</h2>
+    <div class="form">
+      <label>每月生活費（元）<input type="number" id="f-spend" min="0" step="1000" inputmode="numeric"></label>
+      <label>緊急預備金要放幾個月<input type="number" id="f-months" min="0" max="24" value="6" inputmode="numeric"></label>
+      <label>現在的緊急預備金（元）<input type="number" id="f-cash" min="0" step="1000" inputmode="numeric"></label>
+      <label>每月固定投入（元）<input type="number" id="f-monthly" min="0" step="1000" inputmode="numeric"></label>
+      <label>單一個股最多占投資（%）<input type="number" id="f-single" min="1" max="100" value="10" inputmode="numeric"></label>
+      <label>個股合計最多占投資（%）<input type="number" id="f-stocks" min="0" max="100" value="30" inputmode="numeric"></label>
+      <label>每年哪個月檢視一次<select id="f-review"></select></label>
+    </div>
+    <div id="fund" class="note" hidden></div>
+    <h3 style="margin-top:14px">什麼時候我才賣</h3>
+    <div class="checks" id="sell"></div>
+    <h3 style="margin-top:14px">我不做的事</h3>
+    <div class="checks" id="never"></div>
+    <div class="btns">
+      <button class="btn main" type="button" id="save">存在這台裝置</button>
+      <button class="btn" type="button" id="copy">複製成文字</button>
+      <button class="btn" type="button" id="clear">全部清除</button>
+      <span class="muted" id="saved" role="status"></span>
+    </div>
+    <pre class="card-text" id="cardText" hidden></pre>
+  </section>
+
+  <section class="box" aria-labelledby="h2">
+    <h2 id="h2">二、買賣之前，問自己六題</h2>
+    <p class="muted">參考<a href="learn.html">入門教室</a>的「開始投資前先想清楚的十件事」。每題按「是」或「否」。</p>
+    <div id="qs"></div>
+    <div id="verdict" class="note" role="status" hidden></div>
+  </section>
+
+  <section class="box" aria-labelledby="h3">
+    <h2 id="h3">三、我的持股比重</h2>
+    <p class="muted">輸入代號與股數，網站用最近一個交易日的收盤（<span id="pxAsof"></span>）算市值；也可以直接填金額。結果只和你上面寫的上限比較，不是建議。</p>
+    <p class="kycnote" id="kycnote" hidden>🛑 你的風險屬性小測驗結果是保守型。依<a href="charter.html">理專憲章</a>第四條「守風險」，本站不對個股提供任何看法；這裡只計算比重，請對照你自己寫下的紀律。</p>
+    <div class="rows" id="rows"></div>
+    <div class="btns"><button class="btn" type="button" id="addRow">＋ 加一列</button></div>
+    <div class="scroll" style="margin-top:10px"><table class="tbl" id="tbl" hidden>
+      <thead><tr><th>代號</th><th>名稱</th><th>類型</th><th>市值（元）</th><th>比重</th><th>對照我的紀律</th></tr></thead><tbody></tbody>
+    </table></div>
+    <div id="sum" class="note" hidden></div>
+  </section>
+</div>
+
+<script>
+const PX=/*PX*/;   // {asof, s:{代號:[名稱, 收盤, 產業或類型, "s"|"e"]}}
+const KYC_BLOCK="保守型";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=n=>Math.round(n).toLocaleString("zh-TW");
+const load=()=>{try{return JSON.parse(localStorage.getItem("discipline"))||{}}catch(e){return {}}};
+const kyc=(()=>{try{return JSON.parse(localStorage.getItem("kyc"))}catch(e){return null}})();
+const SELL=[["need","這筆錢要用了"],["reason","當初買它的理由不見了（不是因為價格漲跌）"],["rebal","比重超過我寫的上限，賣到回到上限"],["review","每年檢視時，配置和目標差太多"]];
+const NEVER=[["borrow","不借錢、不用信貸或房貸投資"],["lev","不長抱槓桿型、反向型 ETF"],["promise","不相信打包票一定賺的說法，也不加入報明牌群組"],["rush","不在大漲或大跌的當天做決定，至少等 24 小時"],["allin","不把全部的錢放在同一檔"]];
+const Q=[["year","這筆錢一年內都不會用到？",""],["fund","買了之後，緊急預備金還夠？","fund"],["why","我說得出買它的理由，而且不是「別人說會漲」？",""],["cap","買了之後，這檔沒有超過我寫的比重上限？","cap"],["own","這筆錢是我自己的，不是借來的？",""],["drop","如果它明天跌 20%，我還睡得著？",""]];
+let st=Object.assign({sell:["need","reason","rebal"],never:NEVER.map(x=>x[0]),rows:[["",""]],ans:{}},load());
+
+$("f-review").innerHTML=Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1} 月</option>`).join("");
+const F={spend:"f-spend",months:"f-months",cash:"f-cash",monthly:"f-monthly",single:"f-single",stocks:"f-stocks",review:"f-review"};
+for(const [k,id] of Object.entries(F)){if(st[k]!=null)$(id).value=st[k];else st[k]=$(id).value;$(id).addEventListener("input",()=>{st[k]=$(id).value;render()})}
+const box=(el,list,key)=>{el.innerHTML=list.map(([k,t])=>`<label><input type="checkbox" value="${k}" ${st[key].includes(k)?"checked":""}><span>${esc(t)}</span></label>`).join("");
+  el.addEventListener("change",()=>{st[key]=[...el.querySelectorAll("input:checked")].map(i=>i.value);render()})};
+box($("sell"),SELL,"sell");box($("never"),NEVER,"never");
+const num=k=>Math.max(0,Number(st[k])||0);
+
+function fundNote(){
+  const need=num("spend")*num("months");
+  if(!num("spend")){$("fund").hidden=true;return null}
+  const ok=num("cash")>=need;
+  $("fund").hidden=false;$("fund").className="note "+(ok?"ok":"");
+  $("fund").textContent=ok?`緊急預備金目標 ${fmt(need)} 元（${num("months")} 個月生活費），你已經有 ${fmt(num("cash"))} 元，達成了。`
+    :`緊急預備金目標 ${fmt(need)} 元（${num("months")} 個月生活費），現在 ${fmt(num("cash"))} 元，還差 ${fmt(need-num("cash"))} 元。照入門教室的步驟，先補預備金再投資。`;
+  return ok;
+}
+
+function rowsUI(){
+  $("rows").innerHTML=st.rows.map((r,i)=>`<div class="r"><input aria-label="第 ${i+1} 列代號" placeholder="代號，例如 0050" value="${esc(r[0])}" data-i="${i}" data-k="0">
+    <input aria-label="第 ${i+1} 列股數" placeholder="股數" type="number" min="0" inputmode="numeric" value="${esc(r[1])}" data-i="${i}" data-k="1">
+    <input class="amt" aria-label="第 ${i+1} 列金額" placeholder="或直接填金額" type="number" min="0" inputmode="numeric" value="${esc(r[2]||"")}" data-i="${i}" data-k="2">
+    <button type="button" aria-label="刪除第 ${i+1} 列" data-del="${i}">✕</button></div>`).join("");
+}
+$("rows").addEventListener("input",e=>{const t=e.target;if(t.dataset.i==null)return;st.rows[t.dataset.i][t.dataset.k]=t.value.trim().toUpperCase();render(false)});
+$("rows").addEventListener("click",e=>{const i=e.target.dataset.del;if(i==null)return;st.rows.splice(i,1);if(!st.rows.length)st.rows.push(["",""]);rowsUI();render(false)});
+$("addRow").onclick=()=>{st.rows.push(["",""]);rowsUI();render(false)};
+
+function holdings(){
+  const out=[];
+  for(const [c,n,a] of st.rows){
+    if(!c)continue;
+    const p=PX.s[c];
+    const v=Number(a)>0?Number(a):(p&&Number(n)>0?p[1]*Number(n):0);
+    out.push({c,name:p?p[0]:"（找不到這個代號）",kind:p?p[2]:"",etf:p?p[3]==="e":String(c).startsWith("00"),v});
+  }
+  return out;
+}
+
+function capCheck(){
+  const h=holdings().filter(x=>x.v>0), tot=h.reduce((s,x)=>s+x.v,0);
+  const tb=$("tbl").querySelector("tbody");
+  $("kycnote").hidden=!(kyc===KYC_BLOCK&&h.some(x=>!x.etf));
+  if(!tot){$("tbl").hidden=true;$("sum").hidden=true;return null}
+  const single=num("single")||100, stocksCap=st.stocks===""?100:num("stocks");
+  let over=0;
+  tb.innerHTML=h.map(x=>{const w=x.v/tot*100;const flags=[];
+    if(!x.etf&&w>single){flags.push(`<span class="warn">超過你寫的單一個股上限 ${single}%，回到上限約要減少 ${fmt(x.v-tot*single/100)} 元</span>`);over++}
+    if(x.etf&&/槓桿反向/.test(x.kind)&&st.never.includes("lev")){flags.push(`<span class="warn">你寫過「不長抱槓桿型、反向型 ETF」</span>`);over++}
+    if(st.never.includes("allin")&&h.length===1){flags.push(`<span class="warn">你寫過「不把全部的錢放在同一檔」</span>`);over++}
+    return `<tr><td>${esc(x.c)}</td><td>${esc(x.name)}</td><td>${x.etf?"ETF・":"個股・"}${esc(x.kind)}</td><td>${fmt(x.v)}</td><td>${w.toFixed(1)}%</td><td>${flags.join("<br>")||"符合"}</td></tr>`}).join("");
+  $("tbl").hidden=false;
+  const sw=h.filter(x=>!x.etf).reduce((s,x)=>s+x.v,0)/tot*100;
+  const stockOver=sw>stocksCap;if(stockOver)over++;
+  $("sum").hidden=false;$("sum").className="note "+(over?"stop":"ok");
+  $("sum").textContent=`投資合計 ${fmt(tot)} 元，ETF ${(100-sw).toFixed(1)}%、個股 ${sw.toFixed(1)}%（你寫的個股合計上限 ${stocksCap}%）。`+
+    (over?`有 ${over} 處和你自己寫的紀律不一致。要不要調整，由你自己決定。`:"全部符合你自己寫下的紀律。");
+  return !over;
+}
+
+function qs(auto){
+  $("qs").innerHTML=Q.map(([k,t,a])=>{const v=st.ans[k];const hint=a&&auto[a]!=null?`<small>依你上面填的資料：${auto[a]?"是":"否"}</small>`:"";
+    return `<div class="q"><div>${esc(t)}${hint}</div><div class="yn" role="group" aria-label="${esc(t)}"><button type="button" data-q="${k}" data-v="1" aria-pressed="${v===1}">是</button><button type="button" data-q="${k}" data-v="0" aria-pressed="${v===0}">否</button></div></div>`}).join("");
+  const done=Q.filter(([k])=>st.ans[k]!=null), no=Q.filter(([k])=>st.ans[k]===0);
+  const vd=$("verdict");
+  if(done.length<Q.length){vd.hidden=!done.length;vd.className="note";vd.textContent=`還有 ${Q.length-done.length} 題沒回答。`;return}
+  vd.hidden=false;
+  if(!no.length){vd.className="note ok";vd.textContent="六題都是「是」：這筆決定符合你自己寫下的紀律。要不要做、做多少，還是你自己決定。";return}
+  vd.className="note stop";
+  vd.innerHTML=`有 ${no.length} 題是「否」：${no.map(q=>"「"+esc(q[1].replace(/？$/,""))+"」").join("、")}。照你自己寫下的「${st.never.includes("rush")?"至少等 24 小時":"先想清楚再決定"}」，建議先放著，明天再回來看一次。`+
+    (st.ans.own===0?` <a href="help.html#debt">借錢投資之前，先看這一頁的固定提醒與專線</a>。`:"");
+}
+$("qs").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;st.ans[b.dataset.q]=Number(b.dataset.v);render(false)});
+
+function cardText(){
+  const L=[`我的投資紀律（${new Date().toLocaleDateString("zh-TW")}）`];
+  if(num("spend"))L.push(`・緊急預備金：${num("months")} 個月生活費，目標 ${fmt(num("spend")*num("months"))} 元`);
+  if(num("monthly"))L.push(`・每月固定投入：${fmt(num("monthly"))} 元`);
+  L.push(`・單一個股最多 ${num("single")||100}%，個股合計最多 ${st.stocks===""?100:num("stocks")}%`);
+  L.push(`・每年 ${st.review||1} 月檢視一次`);
+  if(st.sell.length)L.push("・什麼時候才賣："+SELL.filter(x=>st.sell.includes(x[0])).map(x=>x[1]).join("；"));
+  if(st.never.length)L.push("・我不做的事："+NEVER.filter(x=>st.never.includes(x[0])).map(x=>x[1]).join("；"));
+  return L.join("\n");
+}
+
+function render(full=true){
+  const f=fundNote(), c=capCheck();
+  qs({fund:f,cap:c});
+  if(full){$("cardText").hidden=false;$("cardText").textContent=cardText()}
+}
+$("save").onclick=()=>{try{localStorage.setItem("discipline",JSON.stringify(st));$("saved").textContent="已存在這台裝置的瀏覽器。"}catch(e){$("saved").textContent="這個瀏覽器不允許儲存，關掉頁面後會消失。"}};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(cardText());$("saved").textContent="已複製，可以貼到備忘錄。"}catch(e){$("cardText").hidden=false;$("saved").textContent="請直接選取下面的文字複製。"}};
+$("clear").onclick=()=>{try{localStorage.removeItem("discipline")}catch(e){}location.reload()};
+$("pxAsof").textContent=PX.asof;
+rowsUI();render();
+</script>
+<!--SITE-FOOT-->
