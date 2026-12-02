@@ -213,6 +213,19 @@ footer{font-size:12px;color:var(--ink-soft);max-width:80ch;margin:0 auto;text-al
 .route a{color:var(--sky-deep);font-weight:700}
 .jump{font-size:13px;color:var(--ink-soft);margin-top:6px}
 .jump a{color:var(--sky-deep);font-weight:700}
+/* CR-026 六位理專看法摘要表（搜尋框正下方） */
+.sum{background:#fff9f4;border:2px solid var(--line);border-radius:20px;padding:10px 12px}
+.sum-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.sum-head h2{font-size:17px;margin:0}
+.sum a{color:var(--sky-deep);font-weight:700}
+.sumtab{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}
+.sumtab th{font-size:11.5px;font-weight:400;color:var(--ink-soft);text-align:left;padding:2px 4px}
+.sumtab td{padding:5px 4px;border-top:1px dashed #f1e2d6;vertical-align:middle}
+.sumtab td:first-child{white-space:nowrap}
+.sumtab .pill{font-size:12px;padding:2px 8px}
+.sumtab .nums span{display:inline-block;margin-right:8px;font-variant-numeric:tabular-nums}
+.sumtab .no{font-weight:700;color:#8a2f45;white-space:nowrap}
+.sum .note{font-size:12px;color:var(--ink-soft);margin:6px 0 0}
 
 </style>
 
@@ -237,6 +250,9 @@ footer{font-size:12px;color:var(--ink-soft);max-width:80ch;margin:0 auto;text-al
   <section class="box panel-grid" aria-label="選股與參數">
     <div>
       <div><label for="stock">🍙 想問哪一檔？（輸入代號或名稱）</label><input id="stock" list="stockList" autocomplete="off" style="width:100%;font:inherit;color:var(--ink);background:#fff9f4;border:2px solid var(--line);border-radius:16px;padding:8px 12px"><datalist id="stockList"></datalist></div>
+      <div class="sum" id="sum" aria-labelledby="sumTitle"><div class="sum-head"><h2 id="sumTitle">六位理專怎麼看</h2><a href="#advisor-cards" data-jump="advisor-cards">看完整理由 ↓</a></div>
+        <table class="sumtab"><thead><tr><th scope="col">理專</th><th scope="col">看法</th><th scope="col">判斷用到的關鍵數字</th></tr></thead><tbody id="sumRows"></tbody></table>
+        <p class="note" id="sumNote"></p></div>
       <p id="chartSay" style="margin:10px 0 4px;font-size:14px;font-weight:700"></p><div class="chart-box" id="chart"></div>
       <div class="legend"><span><i style="background:var(--ink)"></i>每月收盤（約每月 21 日）</span><span><i style="background:var(--matcha-deep)"></i>近一個月均價</span></div>
     </div>
@@ -307,7 +323,7 @@ footer{font-size:12px;color:var(--ink-soft);max-width:80ch;margin:0 auto;text-al
     <div class="log-box"><table class="log"><thead><tr><th>時間</th><th>標的</th><th>共識</th><th>分歧度</th><th>互評警示</th><th>是否升級</th></tr></thead><tbody id="log"></tbody></table></div>
   </section>
 
-  <section aria-label="理專意見">
+  <section aria-label="理專意見" id="advisor-cards">
     <div class="tabs" role="tablist" id="tabs"></div>
     <div class="grid" id="cards"></div>
   </section>
@@ -417,7 +433,7 @@ const ADVISORS=[
    if(rel<0.7){s=2;why.push(`比${lab}便宜三成以上，就算估錯也還有緩衝（安全邊際）`)}else if(rel<0.9){s=1;why.push(`比${lab}便宜一點，價格合理偏低`)}else if(rel<1.2){s=0;why.push(`和${lab}差不多，價格合理`)}else if(rel<1.6){s=-1;why.push(`比${lab}貴`)}else{s=-2;why.push(`比${lab}貴很多，價格偏高`)}
    if(d.pb&&d.pb<1)why.push(`股價淨值比 ${d.pb}，股價比公司帳上的淨資產還低`);
    const cheap=eps*med*0.8;
-   return {s,why,entry:cheap>=d.p?`規則條件：現價 ${fmt(d.p)} 已經低於規則參考價 ${fmt(cheap)}（用${lab}本益比打八折算出來）；但如果獲利是一次性的（例如賣土地），這個判斷就不成立`:`規則條件：規則參考價為 <b>${fmt(cheap)}</b>（用${lab}本益比打八折算出來，現價 ${fmt(d.p)}），跌到這個價以下規則才給高分`,tb:-rel,metrics:{"本益比":d.pe.toFixed(1),"同業比":(rel*100).toFixed(0)+"%","淨值比":d.pb??"—"}}},
+   return {s,why,entry:cheap>=d.p?`規則條件：現價 ${fmt(d.p)} 已經低於規則參考價 ${fmt(cheap)}（用${lab}本益比打八折算出來）；但如果獲利是一次性的（例如賣土地），這個判斷就不成立`:`規則條件：規則參考價為 <b>${fmt(cheap)}</b>（用${lab}本益比打八折算出來，現價 ${fmt(d.p)}），跌到這個價以下規則才給高分`,tb:-rel,metrics:{"本益比":d.pe.toFixed(1),"同業比":(rel*100).toFixed(1)+"%","淨值比":d.pb??"—"}}},
   critique:"動能派周以恆：便宜的股票可能變得更便宜；獲利正在變差的公司常常看起來很便宜，這叫價值陷阱。"},
  {key:"mom",name:"周以恆",emoji:"🚀",tape:"var(--pink)",horizon:"mid",school:"海外商學院 MBA",bg:"前紐約避險基金分析師・動能策略",style:"動能趨勢・中期（3–6 個月）",quip:"強者恆強，跟著風向走最省力！",
   run(d){const ret=d.p/d.m[6]-1,hi=Math.max(...d.m,d.p),dist=d.p/hi-1,vol=std(d.m.slice(1).map((v,i)=>v/d.m[i]-1));let s=0,why=[];
@@ -504,12 +520,12 @@ const KYC_BLOCK="保守型";
 const kycBlocked=d=>store.get("kyc",null)===KYC_BLOCK&&!!d&&!!d.c&&!isETF(d);
 const KYC_STOP="你的風險屬性小測驗結果是保守型。依理專憲章第四條「守風險」，個股（非 ETF）超出保守型的風險上限，六位理專不對個股提出意見。你仍可查看這檔的股價走勢，或改看 ETF；如果你的狀況改變，可以在下方重新做風險屬性小測驗。";
 const kycNote=()=>`<div class="kyc-stop" role="note">🛑 <b>不提供理專意見</b>　${KYC_STOP}　<a href="https://nina-liang.github.io/advisor-roundtable/charter.html" target="_blank" rel="noopener">看理專憲章</a></div>`;
-function renderBlocked(){lastRes=[];lastMon=null;
+function renderBlocked(){lastRes=[];lastMon=null;renderSummary();
  $("cards").innerHTML=kycNote();$("verdict").textContent="不提供";
  ["score","bar","counts","spread","health","reviews"].forEach(id=>$(id).innerHTML="");
  $("escalate").className="escalate need";$("escalate").innerHTML=kycNote()}
 function render(){drawChart(state);if(kycBlocked(state)){renderBlocked();renderRank();return}
- lastRes=ADVISORS.map(a=>({a,...runA(a,state)}));renderCards();renderConsensus();renderRank();renderMonitor()}
+ lastRes=ADVISORS.map(a=>({a,...runA(a,state)}));renderSummary();renderCards();renderConsensus();renderRank();renderMonitor()}
 
 // ---------- 理專選股 ----------
 // 每位理專對全部股票跑一次自己的規則，取分數最高、再依各自的排序依據挑前三名
@@ -535,7 +551,24 @@ function renderPicks(){
  $("picks").innerHTML=ADVISORS.map(a=>`<div class="pk" style="--tape:${a.tape}"><h3>${a.emoji} ${a.name}的首選</h3>${uni==="etf"&&a.key==="value"?`<p class="why2">ETF 是一籃子股票，我不用本益比替 ETF 排名。挑 ETF 時我會先比內扣費用和追蹤誤差，這兩項資料還沒放進系統。</p>`:`<ol>${PICKS[a.key].map(r=>`<li><button class="linkbtn" type="button" data-c="${r.st.c}">${label(r.st)}</button>　<span class="pill ${LABEL(r.s)[1]}" style="font-size:11px;padding:2px 8px">${LABEL(r.s)[0]}</span><div class="why2" data-gl>${r.why[1]||r.why[0]}・${Object.entries(r.metrics).slice(0,2).map(([k,v])=>`${k} ${v}`).join("・")}</div><details><summary>為什麼？</summary><ul data-gl>${r.why.map(w=>`<li>${w}</li>`).join("")}<li>用到的數字：${Object.entries(r.metrics).map(([k,v])=>`${k} ${v}`).join("・")}</li><li>${r.entry}</li></ul></details></li>`).join("")}</ol>`}</div>`).join("")}
 if(!store.get("routeDone",false))$("route").hidden=false;
 $("routeX").addEventListener("click",()=>{store.set("routeDone",true);$("route").hidden=true});
-{const h=decodeURIComponent(location.hash.slice(1));if(h&&byCode(h))setTimeout(()=>loadStock(h))}
+{const h=decodeURIComponent(location.hash.slice(1));if(h&&byCode(h))setTimeout(()=>{loadStock(h);showSum()})}
+// ---------- CR-026 六位理專看法摘要（搜尋框正下方） ----------
+// 用網址 #代號 打開時，捲到搜尋框，讓搜尋框和摘要表一起出現在畫面上，不用自己往下找
+function showSum(){$("stock").parentElement.scrollIntoView({block:"start"})}
+// 只讀 render() 已算好的 lastRes，不另外計算；保守型看個股時 lastRes 是空的（renderBlocked），每位理專都顯示「不提供（保守型）」
+function renderSummary(){const s=state,blocked=kycBlocked(s);
+ $("sumTitle").textContent=`六位理專怎麼看 ${s.n||""}`;
+ const who=a=>`<a href="#card-${a.key}" data-jump="card-${a.key}">${a.emoji} ${a.name}</a>`;
+ $("sumRows").innerHTML=blocked?ADVISORS.map(a=>`<tr><td>${who(a)}</td><td class="no">不提供（保守型）</td><td>—</td></tr>`).join("")
+  :lastRes.map(({a,s,metrics})=>{const [lab,cls]=LABEL(s);return `<tr><td>${who(a)}</td><td><span class="pill ${cls}">${lab}</span></td><td class="nums">${Object.entries(metrics).map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join("")}</td></tr>`}).join("");
+ $("sumNote").innerHTML=blocked?`🛑 你的風險屬性小測驗結果是保守型，依<a href="https://nina-liang.github.io/advisor-roundtable/charter.html" target="_blank" rel="noopener">理專憲章</a>第四條「守風險」，六位理專不對個股提出意見；ETF 照常顯示。`
+  :`依每位理專的固定規則算出來的看法，不是買賣建議。資料日 ${TW.asof}。`}
+// 跳到理專卡片：用捲動而不改網址，網址上的 #代號 才不會被換掉；卡片被期間分頁藏起來時先切回「全部」
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-jump]");if(!a)return;e.preventDefault();
+ let el=document.getElementById(a.dataset.jump);
+ if(!el&&a.dataset.jump.startsWith("card-")){tab="all";store.set("tab",tab);$("tabs").querySelectorAll("[data-t]").forEach(x=>x.setAttribute("aria-selected",x.dataset.t===tab));renderCards();el=document.getElementById(a.dataset.jump)}
+ (el||$("advisor-cards")).scrollIntoView({behavior:"smooth",block:"start"})});
+addEventListener("hashchange",()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&byCode(h)){loadStock(h);showSum()}});
 $("uni").addEventListener("click",e=>{const b=e.target.closest("[data-u]");if(!b)return;uni=b.dataset.u;store.set("uni",uni);renderPicks()});
 document.addEventListener("click",e=>{const b=e.target.closest(".linkbtn[data-c]");if(!b)return;loadStock(b.dataset.c);$("stock").scrollIntoView({behavior:"smooth",block:"center"})});
 
@@ -588,7 +621,7 @@ $("logClear").addEventListener("click",()=>{auditLog=[];store.set("audit",auditL
 renderLog();
 
 function renderCards(){if(kycBlocked(state)){$("cards").innerHTML=kycNote();return}
- $("cards").innerHTML=lastRes.filter(r=>tab==="all"||r.a.horizon===tab).map(({a,s,why,entry,metrics})=>{const [lab,cls]=LABEL(s);return `<article class="card" style="--tape:${a.tape}">
+ $("cards").innerHTML=lastRes.filter(r=>tab==="all"||r.a.horizon===tab).map(({a,s,why,entry,metrics})=>{const [lab,cls]=LABEL(s);return `<article class="card" id="card-${a.key}" style="--tape:${a.tape}">
   <div class="card-head"><div class="who"><div class="avatar" aria-hidden="true">${a.emoji}</div><div style="min-width:0"><div class="name">${a.name}</div><div class="bg">🎓 ${a.school}</div><div class="bg">💼 ${a.bg}</div></div></div>
   <span class="pill ${cls}" title="依這位理專的規則算出來的看法，不是買賣建議">${lab}</span></div>
   <div class="style" data-gl>${a.style} · 分數 <span class="num">${s>0?"+":""}${s.toFixed(1)}</span></div>
