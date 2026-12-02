@@ -114,6 +114,10 @@ jobs:
         id: desk
         run: node scripts/advisor_desk.mjs
         continue-on-error: true
+      # CR-020 每日存檔：晨報與日誌每天另存一份 data/archive/日期.json，寫過就不再改
+      - name: 每日存檔
+        run: python scripts/archive_days.py
+        continue-on-error: true
       # CR-019 值勤紀錄：最近 14 天每個排程幾點跑、成功或失敗（讀不到就沿用上一份）
       - name: 值勤紀錄
         run: python scripts/fetch_duty.py
@@ -136,7 +140,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           msg="data: $(date -u +%F) 證交所收盤與銀行牌告利率"
           save() {
-            git add data/*.json web/*.html web/sitemap.xml web/robots.txt web/feed.xml
+            git add data/*.json data/archive web/*.html web/sitemap.xml web/robots.txt web/feed.xml
             git diff --cached --quiet || git commit -qm "$msg"
           }
           base=$(git rev-parse HEAD)

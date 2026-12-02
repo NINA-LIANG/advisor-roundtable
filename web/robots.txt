@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://nina-liang.github.io/advisor-roundtable/sitemap.xml
+Sitemap: https://nina-liang.github.io/advisor-roundtable/sitemap-pages.xml

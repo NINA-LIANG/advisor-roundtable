@@ -53,6 +53,9 @@ CORE = [
     # CR-019 危機轉介：固定文字與專線，改一個字都算核心（參考德原觀音堂「實」層）
     ("危機轉介：固定文字與專線", "knowledge/crisis.zh.json", None, None),
     ("危機轉介：偵測與顯示", "web/_shared.js", "// CR-019 危機轉介", "// CR-019 分享"),
+    # CR-020 子頁面：存檔頁與首頁同一套保守型遮蔽；存檔寫過不改
+    ("KYC 風險上限（存檔頁擋個股）", "scripts/site_pages.py", "// 理專憲章第四條「守風險」", "// 守風險：存檔頁結束"),
+    ("每日存檔", "scripts/archive_days.py", None, None),
 ]
 
 

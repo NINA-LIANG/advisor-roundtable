@@ -104,6 +104,7 @@ GOATCOUNTER = os.environ.get("GOATCOUNTER_CODE", "").strip()
 # CR-019 意見箱：Google 表單（或其他免費表單）的網址，在 repo 的 Actions 變數設定 FEEDBACK_FORM_URL 才會出現按鈕
 FEEDBACK_URL = os.environ.get("FEEDBACK_FORM_URL", "").strip()
 FEED = "feed.xml"
+CTX = {}   # pages() 算好的名詞表與目錄數字，給 CR-020 子頁面共用
 SHELL = '<!doctype html>\n<html lang="zh-Hant">\n<head>\n{head}\n</head>\n<body>\n{body}\n</body>\n</html>\n'
 
 
@@ -129,10 +130,13 @@ def active_etfs():
     rows.sort(key=lambda r: -r["tv"])
     return json.dumps({"asof": uni["asof"], "list": rows}, ensure_ascii=False, separators=(",", ":"))
 
-def head(name, top):
-    """GitHub Pages 版的 <head>：基本設定、搜尋與分享資訊、圖示、安全設定，再接模板自己的字型與樣式"""
-    title, desc = META[name]
-    url = SITE_URL + ("" if name == "index.html" else name)
+def head(name, top, meta=None):
+    """GitHub Pages 版的 <head>：基本設定、搜尋與分享資訊、圖示、安全設定，再接模板自己的字型與樣式
+
+    meta=(標題, 摘要, 網址) 給 CR-020 的子資料夾頁面（每檔股票、每日存檔）用；這些頁面另加 <base> 讓相對連結指回網站根目錄
+    """
+    title, desc = meta[:2] if meta else META[name]
+    url = meta[2] if meta else SITE_URL + ("" if name == "index.html" else name)
     gc = " https://gc.zgo.at" if GOATCOUNTER else ""
     gcd = f" https://{GOATCOUNTER}.goatcounter.com" if GOATCOUNTER else ""
     csp = (f"default-src 'self'; script-src 'self' 'unsafe-inline'{gc}"
@@ -150,7 +154,7 @@ def head(name, top):
         f"<title>{title}</title>",
         f'<meta name="description" content="{desc}">',
         f'<link rel="canonical" href="{url}">' if name not in UNLISTED else '<meta name="robots" content="noindex">',
-        f'<base href="{SITE_URL}">' if name == "404.html" else "",
+        f'<base href="{SITE_URL}">' if name == "404.html" or meta else "",
         '<link rel="icon" href="favicon.svg" type="image/svg+xml">',
         '<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">',
         '<link rel="apple-touch-icon" href="apple-touch-icon.png">',
@@ -222,7 +226,7 @@ def sharebar(cur, url=None, title=None):
             '<button type="button" class="copy">複製連結</button></div>')
 
 
-def chrome(html, cur, asof, basics, counts):
+def chrome(html, cur, asof, basics, counts, share=None):
     """把共用導覽列、樣式、頁尾聲明與名詞提示放進頁面"""
     css = read(WEB / "_shared.css")
     groups = "".join(f'<div class="grp"><span>{g}</span>{"".join(link(r, t, cur) for r, t in items)}</div>'
@@ -235,7 +239,7 @@ def chrome(html, cur, asof, basics, counts):
     gl = {"terms": basics["terms"], "url": PAGE_URL["learn.html"]}
     crisis = {**json.loads(read(ROOT / "knowledge" / "crisis.zh.json")), "url": PAGE_URL["help.html"]}
     crisis.pop("_note", None)
-    foot = (f'{sharebar(cur)}\n<footer class="sitefoot">{DISCLAIMER} <a href="{PAGE_URL["about.html"]}" target="_blank" rel="noopener">關於本站與資料來源</a>・<a href="{PAGE_URL["charter.html"]}" target="_blank" rel="noopener">理專憲章</a>・<a href="{PAGE_URL["corrections.html"]}" target="_blank" rel="noopener">勘誤紀錄</a>・<a href="{PAGE_URL["help.html"]}" target="_blank" rel="noopener">求助專線</a>・<a href="{PAGE_URL["feedback.html"]}" target="_blank" rel="noopener">意見箱</a>・<a href="{SITE_URL}{FEED}">RSS 訂閱</a></footer>\n'
+    foot = (f'{sharebar(cur, *(share or ()))}\n<footer class="sitefoot">{DISCLAIMER} <a href="{PAGE_URL["about.html"]}" target="_blank" rel="noopener">關於本站與資料來源</a>・<a href="{PAGE_URL["charter.html"]}" target="_blank" rel="noopener">理專憲章</a>・<a href="{PAGE_URL["corrections.html"]}" target="_blank" rel="noopener">勘誤紀錄</a>・<a href="{PAGE_URL["help.html"]}" target="_blank" rel="noopener">求助專線</a>・<a href="{PAGE_URL["feedback.html"]}" target="_blank" rel="noopener">意見箱</a>・<a href="{SITE_URL}{FEED}">RSS 訂閱</a></footer>\n'
             f"<script>window.__GL__={json.dumps(gl, ensure_ascii=False, separators=(',', ':'))};window.__CRISIS__={json.dumps(crisis, ensure_ascii=False, separators=(',', ':'))};\n{read(WEB / '_shared.js')}</script>")
     assert "<!--SITE-NAV-->" in html and "<!--SITE-FOOT-->" in html, cur
     # 主內容地標：導覽列之後到外層容器結束（模板第一個頂層 </div>）
@@ -327,6 +331,7 @@ def pages():
               "rates.html": len(json.loads(read(ROOT / "data" / "rates.json"))["banks"]), "index.html": 6, "sim.html": "100萬", "lab.html": "48 題", "study.html": "30 分鐘", "charter.html": "v1.1", "kb.html": json.loads(read(ROOT / "knowledge" / "governance" / "catalog.json"))["count"], "report.html": "每日", "desk.html": "每日", "exam.html": "每週", "corrections.html": len(json.loads(read(ROOT / "knowledge" / "corrections.zh.json"))["items"]),
               "status.html": {"ok": "✅", "warn": "⚠️", "error": "❌"}[worst(st)]}
     # 實驗頁不套導覽列與頁尾：受試者不該在作答中跑去看理專圓桌的其他頁面
+    CTX.update(basics=basics, counts=counts, adv=adv)
     return {k: v if k == "study.html" else chrome(v, k, asof[k], basics, counts) for k, v in out.items()}, asof
 
 
@@ -372,8 +377,8 @@ def feed(limit=40):
 
 
 def page_link(day):
-    """某一天的晨報與日誌在哪裡看（CR-020 每日存檔上線前先連到晨報頁）"""
-    return SITE_URL + "report.html"
+    """某一天的晨報與日誌在哪裡看：CR-020 每日存檔頁"""
+    return f"{SITE_URL}day/{day}.html"
 
 
 def study():
@@ -429,7 +434,40 @@ def main():
         print(f"ok  web/{name}")
     pub = [n for n in out if n not in UNLISTED]
     (WEB / "sitemap.xml").write_text(sitemap(pub, asof), encoding="utf-8")
-    (WEB / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8")
+    # CR-020：每檔股票／ETF、每日存檔各一頁（放子資料夾、不進 git，每次建置重新產生）；另列在 sitemap-pages.xml
+    import site_pages
+    sub = site_pages.build_all(CTX["adv"])
+    for d in ("s", "day"):
+        shutil.rmtree(WEB / d, ignore_errors=True)
+    # 兩千多頁共用的樣式與程式抽成 assets/ 兩個檔，每頁只留連結（否則每頁多 30 KB、全部約 100 MB）
+    assets = WEB / "assets"
+    shutil.rmtree(assets, ignore_errors=True)
+    assets.mkdir()
+    shared_css, shared_js = read(WEB / "_shared.css"), read(WEB / "_shared.js")
+    sub_css = re.search(r"<style>\n(.*?)</style>", site_pages.shell(""), re.S).group(1)
+    (assets / "site.css").write_text(sub_css + "\n" + shared_css, encoding="utf-8")
+    js_done = False
+    for rel, (title, desc, cur, asof_d, body) in sub.items():
+        url = SITE_URL + rel.removesuffix("index.html")
+        html = chrome(body, cur, asof_d, CTX["basics"], CTX["counts"], share=(url, title))
+        for u, r in ARTIFACT_URLS.items():
+            html = html.replace(f'href="{u}" target="_blank" rel="noopener"', f'href="{r}"').replace(u, r)
+        html = html.replace('href="#main"', f'href="{url}#main"')
+        html = html.replace(f"<style>\n{sub_css}</style>", '<link rel="stylesheet" href="assets/site.css">', 1)
+        html = html.replace(f"<style>{shared_css}</style>", "", 1)
+        m = re.search(r"<script>(window\.__GL__=.*?);\n" + re.escape(shared_js) + "</script>", html, re.S)
+        if not js_done:
+            (assets / "site.js").write_text(m.group(1) + ";\n" + shared_js, encoding="utf-8")
+            js_done = True
+        html = html[:m.start()] + '<script src="assets/site.js"></script>' + html[m.end():]
+        k = html.index('href="assets/site.css">') + len('href="assets/site.css">')
+        dest = WEB / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(SHELL.format(head=head(cur, html[:k], (title, desc, url)), body=html[k:].lstrip("\n")), encoding="utf-8")
+    (WEB / "sitemap-pages.xml").write_text(sitemap(list(sub), {k: v[3] for k, v in sub.items()}).replace(
+        f"<loc>{SITE_URL}s/index.html<", f"<loc>{SITE_URL}s/<").replace(f"<loc>{SITE_URL}day/index.html<", f"<loc>{SITE_URL}day/<"), encoding="utf-8")
+    print(f"ok  web/s/、web/day/（{len(sub)} 頁）、web/sitemap-pages.xml")
+    (WEB / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\nSitemap: {SITE_URL}sitemap-pages.xml\n", encoding="utf-8")
     print("ok  web/sitemap.xml, web/robots.txt")
     (WEB / FEED).write_text(feed(), encoding="utf-8")
     print(f"ok  web/{FEED}")
