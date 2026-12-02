@@ -1,9 +1,9 @@
 {
  "_note": "文件庫目錄（自動產生，請勿手改；改原始檔案後執行 python scripts/build_catalog.py）。CR-016。",
- "asof": "2026-11-17",
- "count": 227,
+ "asof": "2026-12-02",
+ "count": 229,
  "by_layer": {
-  "1": 64,
+  "1": 66,
   "2": 44,
   "3": 119
  },
@@ -580,6 +580,23 @@
    "file": "docs/變更紀錄.md"
   },
   {
+   "code": "GOV-CR-017",
+   "layer": "1",
+   "category": "營運治理：變更單與變更分級",
+   "title": "變更單 CR-017",
+   "text": "變更單 CR-017。提出日期：2026-12-02；提出者：梁瑜庭（需求者）。變更內容：理專週考：參考〈依法不依人〉（DYSY-0012），每週六由 GitHub Actions 幫六位理專各考 20 題（計算 4、情境 8、變形一致 4、守則 4）＋盲點題 1（不計分）。題型與標準答案寫在 knowledge/exam/blueprints.zh.json，每題附文件庫出處代號，需求者定稿後凍結；考官 scripts/weekly_exam.mjs 用自己的公式算特徵值、不讀理專規則碼，以週次為亂數種子可重考；80 分及格、守則題錯即待改進、不排名；成績存 data/exam/，有錯題開 Issue（標籤 weekly-exam），網站照常發佈；新增「理專週考」頁（保守型不顯示個股看法）；題型檔與考官列入核心閘門。不改任何理專規則，黃金樣本不變。憲章依據：第一條「有據」、第二條「依規則」、第六條「可檢驗」。等級：功能變更＋地基變更（新增 workflow、動到 core_guard.py）。決定者與決定：梁瑜庭；待審。狀態：待核准。對應 PR：待填。",
+   "source": "本站自撰",
+   "date": "2026-12-02",
+   "version": "",
+   "status": "待核准",
+   "roles": [
+    "staff",
+    "admin"
+   ],
+   "sensitivity": "內部限定",
+   "file": "docs/變更紀錄.md"
+  },
+  {
    "code": "GOV-LVL-A",
    "layer": "1",
    "category": "營運治理：變更單與變更分級",
@@ -817,6 +834,24 @@
    "code": "GOV-PIL-09",
    "layer": "1",
    "category": "營運治理：變更單與變更分級",
+   "title": "柱子地圖：柱：理專週考（CR-017）",
+   "text": "柱子：柱：理專週考（CR-017）。主要檔案：knowledge/exam/blueprints.zh.json（題型與標準答案）、scripts/weekly_exam.mjs（考官）、web/exam.template.html、.github/workflows/weekly-exam.yml。屬於：題型檔與考官屬地基（評分標準）；成績頁屬權。",
+   "source": "本站自撰",
+   "date": "2026-11-05",
+   "version": "初稿",
+   "status": "初稿",
+   "roles": [
+    "staff",
+    "admin"
+   ],
+   "sensitivity": "內部限定",
+   "file": "docs/變更分級與柱子地圖.md",
+   "date_note": "原始檔案未記載修改日期，取 git 紀錄之最後修改日"
+  },
+  {
+   "code": "GOV-PIL-10",
+   "layer": "1",
+   "category": "營運治理：變更單與變更分級",
    "title": "柱子地圖：柱：查資料頁",
    "text": "柱子：柱：查資料頁。主要檔案：台股全覽、除權息、存款利率、人氣小報、入門教室。屬於：權。",
    "source": "本站自撰",
@@ -832,7 +867,7 @@
    "date_note": "原始檔案未記載修改日期，取 git 紀錄之最後修改日"
   },
   {
-   "code": "GOV-PIL-10",
+   "code": "GOV-PIL-11",
    "layer": "1",
    "category": "營運治理：變更單與變更分級",
    "title": "柱子地圖：柱：說明頁",
@@ -850,7 +885,7 @@
    "date_note": "原始檔案未記載修改日期，取 git 紀錄之最後修改日"
   },
   {
-   "code": "GOV-PIL-11",
+   "code": "GOV-PIL-12",
    "layer": "1",
    "category": "營運治理：變更單與變更分級",
    "title": "柱子地圖：地基：文件庫治理（CR-016）",
@@ -868,7 +903,7 @@
    "date_note": "原始檔案未記載修改日期，取 git 紀錄之最後修改日"
   },
   {
-   "code": "GOV-PIL-12",
+   "code": "GOV-PIL-13",
    "layer": "1",
    "category": "營運治理：變更單與變更分級",
    "title": "柱子地圖：柱：文件庫頁",
@@ -886,7 +921,7 @@
    "date_note": "原始檔案未記載修改日期，取 git 紀錄之最後修改日"
   },
   {
-   "code": "GOV-PIL-13",
+   "code": "GOV-PIL-14",
    "layer": "1",
    "category": "營運治理：變更單與變更分級",
    "title": "柱子地圖：樑：共用元件",

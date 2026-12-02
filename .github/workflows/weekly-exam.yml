@@ -1,0 +1,65 @@
+# 理專週考（CR-017）：每週六幫六位理專各考一份 20 題考卷，成績存進 data/exam/，再請每日更新「只重建網站」發佈。
+# 有錯題就開 Issue（標籤 weekly-exam）通知需求者判定；網站照常發佈，不會因為考試不及格而停。
+# 手動補考：Actions → weekly-exam → Run workflow（可填週次，例如 2026-W49；不填就是本週）
+name: weekly-exam
+
+on:
+  schedule:
+    # 台灣時間星期六 10:17（用星期五收盤的資料）；避開整點，GitHub 排程在尖峰常延後
+    - cron: "17 2 * * 6"
+  workflow_dispatch:
+    inputs:
+      week:
+        description: 週次（例 2026-W49，留空＝本週）
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: weekly-exam
+  cancel-in-progress: false
+
+jobs:
+  exam:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: 考試
+        run: |
+          args=""
+          [ -n "${{ inputs.week }}" ] && args="--week ${{ inputs.week }}"
+          node scripts/weekly_exam.mjs $args --issue exam-issue.md
+      - name: 保存成績
+        run: |
+          git config user.name "weekly-exam-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/exam/*.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "exam: $(ls -t data/exam/20*.json | head -1 | xargs basename .json) 理專週考成績"
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull -q --rebase origin main
+          done
+          exit 1
+      - name: 發佈網站（請每日更新只重建網站）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run daily-update.yml -f only=只重建網站
+      - name: 錯題通知
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -f exam-issue.md ]; then
+            gh label create weekly-exam --color fbca04 --description "理專週考有錯題，待需求者判定" --force
+            printf '\n\n執行紀錄：%s\n' "$RUN_URL" >> exam-issue.md
+            gh issue create --title "理專週考有錯題（$(date -u +%F)）" --label weekly-exam --body-file exam-issue.md
+          fi

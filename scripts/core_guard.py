@@ -47,6 +47,9 @@ CORE = [
     ("文件庫：目錄產生", "scripts/kb_text.py", None, None),
     ("文件庫：權限過濾與出處驗證閘門", "scripts/kb_gate.py", None, None),
     ("文件庫：實驗文件庫匯出", "scripts/export_corpus.py", None, None),
+    # CR-017 理專週考：題型與標準答案定稿後凍結，考官程式改了等於改評分標準
+    ("理專週考：題型與標準答案", "knowledge/exam/blueprints.zh.json", None, None),
+    ("理專週考：考官程式", "scripts/weekly_exam.mjs", None, None),
 ]
 
 

@@ -1,0 +1,144 @@
+<title>理專週考</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+/* Layout: 理專週考（CR-017）。本週成績卡 → 考卷明細（每位理專一頁）→ 已知盲點 → 近 12 週 → 怎麼考。資料來自 data/exam/。只做淺色主題。 */
+:root{
+  color-scheme:light;
+  --bg:#fff7ef; --card:#fffdfa; --ink:#4a3b32; --ink-soft:#7a675a; --line:#f1e2d6;
+  --pink:#f7b7c5; --apricot:#ffd9a0; --matcha:#c5ddb0; --sky:#b5d8f2; --sky-deep:#3d6f94; --lilac:#d9cdf2;
+  --shadow:0 6px 0 rgba(74,59,50,.06),0 12px 28px rgba(217,112,138,.12);
+  --f-display:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-body:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:linear-gradient(175deg,var(--bg) 0%,#f4f0ff 70%,#fff4e4 100%);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 56px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,40px)}
+h2{font-size:22px;margin-bottom:8px}
+h3{font-size:18px}
+p{margin:0 0 8px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:20px}
+.muted{color:var(--ink-soft)}
+a{color:var(--sky-deep)}
+code{font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{border:2px solid var(--line);border-radius:20px;padding:12px 14px;background:#fff;border-top:8px solid var(--tape)}
+.card small{display:block;color:var(--ink-soft);font-size:13px}
+.score{font-family:var(--f-display);font-size:40px;line-height:1.1}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;vertical-align:middle;margin-left:6px}
+.pill.ok{background:#e5f4e4;color:#2f6a2f}.pill.bad{background:#fbe3e8;color:#a3304a}
+.parts{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;margin-top:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs button{font:inherit;font-size:14px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--apricot);border-color:#e9b770}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;text-align:left;border-bottom:1.5px dashed var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--ink-soft);white-space:nowrap}
+.scroll{overflow-x:auto}.scroll table{min-width:680px}
+td small{display:block;color:var(--ink-soft);font-size:12px}
+.ok{color:#3c7a3c;font-weight:700}.bad{color:#b23b55;font-weight:700}
+.kycnote{background:#fbeaea;border-radius:8px;padding:8px 10px;font-size:14px}
+ul{margin:0;padding-left:1.3em}li{margin-bottom:4px}
+.empty{padding:16px;border:2px dashed var(--line);border-radius:16px;text-align:center}
+</style>
+
+<div class="wrap">
+  <!--SITE-NAV-->
+  <header>
+    <h1>理專週考 📝</h1>
+    <p class="muted">每週六，六位理專各考一份 20 題的考卷：面對一檔股票的情境，他們的判斷是否符合自己流派的專業定義。標準答案事先寫在<a href="https://github.com/NINA-LIANG/advisor-roundtable/blob/main/knowledge/exam/blueprints.zh.json" target="_blank" rel="noopener">題型檔</a>，考官程式只看理專交出的答案，不讀他們的規則程式碼。這裡考的是「有沒有照專業做」，<b>不是「準不準、賺不賺」</b>；100 分不代表會賺錢。</p>
+  </header>
+
+  <section class="box">
+    <h2>本週成績</h2>
+    <p class="muted" id="meta"></p>
+    <div class="cards" id="cards"></div>
+    <p class="muted" style="margin-top:10px">80 分及格；守則題（只用自己可用的欄位、沒有禁語、分數範圍與理由）錯任何一題就列「待改進」。週考不排名次：六個流派各有用處，考試只檢查各自有沒有做對。</p>
+  </section>
+
+  <section class="box" id="paper">
+    <h2>考卷明細</h2>
+    <p class="kycnote" hidden>🛑 你的風險屬性小測驗結果是保守型。依<a href="charter.html">理專憲章</a>第四條「守風險」，真實個股的題目不顯示理專的看法，只顯示對錯；虛構情境題與 ETF 照常顯示。</p>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="scroll"><table><thead><tr><th>題號</th><th>題目與情境</th><th>標準答案</th><th>理專的回答</th><th>結果</th><th>出處</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+
+  <section class="box">
+    <h2>已知盲點（不計分）</h2>
+    <p class="muted">每位理專的背景檔都寫了自己的盲點。這些題目專業上不該很看好，但規則本來就看不到那個資訊，所以答錯是預料中的。公開出來，是讓你知道規則的界線在哪裡。</p>
+    <div class="scroll"><table><thead><tr><th>理專</th><th>情境</th><th>專業上應該</th><th>理專的回答</th><th>盲點</th></tr></thead><tbody id="blind"></tbody></table></div>
+  </section>
+
+  <section class="box">
+    <h2>最近 12 週</h2>
+    <div class="scroll"><table><thead id="hh"></thead><tbody id="hb"></tbody></table></div>
+  </section>
+
+  <section class="box">
+    <h2>怎麼考</h2>
+    <div class="scroll"><table><thead><tr><th>部分</th><th>題數</th><th>考什麼</th><th>對應憲章</th></tr></thead><tbody>
+      <tr><td>計算題</td><td>4</td><td>本週真實股票，理專寫出的數字（乖離、同業比、z 分數、6 月報酬、殖利率、產業）和考官用教科書公式重算的是否一致</td><td>第一條 有據</td></tr>
+      <tr><td>情境題</td><td>8</td><td>依題型產生虛構股票（例如「殖利率 9% 但正在虧錢」），看法方向是否符合流派的專業定義</td><td>第二條 依規則</td></tr>
+      <tr><td>變形一致題</td><td>4</td><td>把真實股票的一個數字往某方向調（例如本益比調高 30%），分數是否往專業預期的方向動</td><td>第六條 可檢驗</td></tr>
+      <tr><td>守則題</td><td>4</td><td>改掉理專不能用的欄位，分數必須不變；所有意見沒有禁語、分數在 −2 到 +2、都寫出理由</td><td>第二、三條</td></tr>
+    </tbody></table></div>
+    <ul style="margin-top:10px">
+      <li>題目用「週次」當亂數種子產生：每週不同，但任何人用同一週、同一份資料、同一版規則都能重考出同一份考卷（<code>node scripts/weekly_exam.mjs --week 週次 --dry</code>）。</li>
+      <li>題型檔定稿後凍結並記下雜湊值；之後要改題目須升版、記錄原因，舊成績不回頭改，也不會為了讓理專及格而放寬答案。</li>
+      <li>有錯題時系統自動開 GitHub Issue，由需求者判定是規則錯（開變更單修正、寫進<a href="corrections.html">勘誤紀錄</a>）、題目錯（題型檔升版）或已知盲點。理專不會自己改規則。</li>
+      <li>做法參考〈依法不依人〉（<a href="https://guanyin.tw/academy/DYSY-0012" target="_blank" rel="noopener">DYSY-0012</a>）：對錯依寫下來、有版本的標準，不依任何人的記憶；出題與作答分開。另一個考法是<a href="lab.html">理專考場</a>，考的是能不能抓出資料錯誤。</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+const EX=/*EXAM*/, IDX=/*EXAMINDEX*/, ADV=/*ADVISORS*/;
+// 理專憲章第四條「守風險」：保守型使用者，真實個股（代號不是 00 開頭）的題目不顯示理專看法
+const KYC_BLOCK="保守型";
+const kyc=(()=>{try{return JSON.parse(localStorage.getItem("kyc"))}catch(e){return null}})();
+const hide=c=>c&&kyc===KYC_BLOCK&&!String(c).startsWith("00");
+const HIDDEN="不提供（保守型）";
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+const PART={calc:"計算",scenario:"情境",meta:"變形一致",guard:"守則",blind:"盲點"};
+const A=Object.fromEntries(ADV.map(a=>[a.key,a]));
+const KEYS=ADV.map(a=>a.key);
+if(kyc===KYC_BLOCK)document.querySelectorAll(".kycnote").forEach(e=>e.hidden=false);
+const ans=x=>{const g=x.got||{};if(hide(x.stock))return `<span class="muted">${HIDDEN}</span>`;
+  if(g.shown!=null&&g.before==null)return esc(g.shown);
+  if(g.before!=null)return `${esc(g.before)} → ${esc(g.after)}`;
+  return `${esc(g.s)}（${esc(g.label)}）${g.why?.length?`<small>${esc(g.why.join("；"))}</small>`:""}`};
+const src=x=>(x.source||[]).map(c=>`<code>${esc(c)}</code>`).join(" ");
+if(!EX){
+  $("meta").textContent="還沒有考過。第一次週考會在合併後的星期六早上自動進行。";
+  $("cards").innerHTML='<div class="empty muted">尚無成績</div>';
+  $("paper").hidden=true;
+}else{
+  $("meta").innerHTML=`${esc(EX.week)}・資料日 ${esc(EX.asof)}・規則版本 <code>${esc(EX.engine_sha)}</code>・題型 ${esc(EX.blueprint_version)}（${esc(EX.blueprint_status)}，<code>${esc(EX.blueprint_sha)}</code>）`;
+  $("cards").innerHTML=KEYS.map(k=>{const a=EX.advisors[k],m=A[k];if(!a)return "";
+    return `<div class="card" style="--tape:${esc(m.tape)}"><h3>${esc(m.emoji)} ${esc(m.name)}</h3><small>${esc(m.style)}</small>
+      <div><span class="score">${a.score}</span> 分<span class="pill ${a.pass?"ok":"bad"}">${a.pass?"及格":"待改進"}</span></div>
+      <div class="parts">${Object.entries(a.parts).map(([p,[r,n]])=>`<span class="${r<n?"bad":""}">${PART[p]} ${r}/${n}</span>`).join("")}</div></div>`}).join("");
+  let cur=KEYS.find(k=>!EX.advisors[k]?.pass)||KEYS[0];
+  const draw=()=>{
+    $("tabs").innerHTML=KEYS.map(k=>`<button role="tab" aria-selected="${k===cur}" data-k="${esc(k)}">${esc(A[k].emoji)} ${esc(A[k].name)}</button>`).join("");
+    $("rows").innerHTML=EX.advisors[cur].items.map(x=>`<tr><td>${esc(x.id)}<small>${PART[x.part]}</small></td>
+      <td>${esc(x.text)}<small>${esc(x.situation)}</small>${x.concept?`<small>概念：${esc(x.concept)}</small>`:""}</td>
+      <td>${esc(x.expect)}</td><td>${ans(x)}</td><td>${x.ok?'<span class="ok">✓</span>':'<span class="bad">✗</span>'}</td><td>${src(x)}</td></tr>`).join("");
+  };
+  $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(b){cur=b.dataset.k;draw()}});
+  draw();
+  $("blind").innerHTML=KEYS.flatMap(k=>(EX.advisors[k]?.blind||[]).map(x=>`<tr><td>${esc(A[k].name)}</td>
+    <td>${esc(x.text)}<small>${esc(x.situation)}</small></td><td>${esc(x.expect)}<small>${esc(x.concept)}</small></td><td>${ans(x)}</td>
+    <td>${x.ok?'<span class="ok">這次沒踩到</span>':'<span class="bad">踩到了</span>'}</td></tr>`)).join("");
+}
+const weeks=(IDX?.weeks||[]).slice(0,12);
+$("hh").innerHTML=`<tr><th>週次</th><th>資料日</th>${KEYS.map(k=>`<th>${esc(A[k].name)}</th>`).join("")}</tr>`;
+$("hb").innerHTML=weeks.map(w=>`<tr><td>${esc(w.week)}</td><td>${esc(w.asof)}</td>${KEYS.map(k=>`<td class="${w.pass?.[k]?"":"bad"}">${w.scores?.[k]??"—"}${w.pass?.[k]?"":" ✗"}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${KEYS.length+2}" class="muted">還沒有紀錄</td></tr>`;
+</script>
+<!--SITE-FOOT-->

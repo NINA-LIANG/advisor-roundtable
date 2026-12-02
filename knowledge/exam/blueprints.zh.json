@@ -1,0 +1,149 @@
+{
+ "_note": "理專週考題型檔（CR-017）。考官 scripts/weekly_exam.mjs 只讀這份檔與每日資料，不讀理專的規則程式碼。每個題型寫明：考哪位理專、依據的知識庫代號（source）、情境條件（given：考官自己算的特徵值範圍）、標準答案（expect）。標準答案依理專背景檔（knowledge/advisors.zh.json 的評判標準）與概念卡寫成，需求者定稿後凍結；凍結後要改題型須升版並記錄在 changelog，舊成績不回頭改。",
+ "version": "v1",
+ "status": "草稿（待需求者定稿）",
+ "changelog": [
+  {"version": "v1", "date": "2026-12-02", "note": "初稿：每人每週 20 題（計算 4、情境 8、變形一致 4、守則 4）＋盲點題 1（不計分）"}
+ ],
+ "rules": {
+  "points_each": 5,
+  "pass_score": 80,
+  "parts": {"calc": 4, "scenario": 8, "meta": 4, "guard": 4, "blind": 1},
+  "guard_fail_means_fail": true,
+  "no_ranking": "依憲章「模擬倉的定位」的精神，週考不排名次，只看各自及格與否"
+ },
+ "labels": {
+  "_note": "門檻和首頁的看法標籤一致（CR-014）：+1.5 以上很看好、+0.5 以上有點看好、−0.5 到 +0.5 不好不壞、−0.5 以下不看好",
+  "看好": {"gte": 0.5}, "很看好": {"gte": 1.5}, "不得看好": {"lt": 0.5}, "不看好": {"lte": -0.5},
+  "不得給最高分": {"lt": 1.5}, "不好不壞": {"gt": -0.5, "lt": 0.5}
+ },
+ "features": {
+  "trend": "月均價 ÷ 近三個月月收盤平均 − 1（正數＝趨勢向上）",
+  "dev": "股價 ÷ 月均價 − 1（月線乖離）",
+  "ret6": "股價 ÷ 6 個月前月收盤 − 1（近 6 個月報酬）",
+  "dist": "股價 ÷ 一年最高價 − 1（距一年高點）",
+  "z": "（股價 − 一年月收盤平均）÷ 一年月收盤標準差（母體）",
+  "vol": "月報酬的標準差",
+  "dy": "現金殖利率（%）",
+  "pe_rel": "本益比 ÷ 同業本益比中位數（同業有本益比的少於 5 檔時改用全市場中位數）",
+  "profit": "近四季有獲利（有本益比）"
+ },
+ "synthetic_peer_pe": 15,
+ "industries": {"01":"水泥","02":"食品","03":"塑膠","04":"紡織纖維","05":"電機機械","06":"電器電纜","08":"玻璃陶瓷","09":"造紙","10":"鋼鐵","11":"橡膠","12":"汽車","14":"建材營造","15":"航運","16":"觀光餐旅","17":"金融保險","18":"貿易百貨","19":"綜合","20":"其他","21":"化學","22":"生技醫療","23":"油電燃氣","24":"半導體","25":"電腦及週邊","26":"光電","27":"通信網路","28":"電子零組件","29":"電子通路","30":"資訊服務","31":"其他電子","32":"文化創意","33":"農業科技","35":"綠能環保","36":"數位雲端","37":"運動休閒","38":"居家生活"},
+ "cyclical": ["01", "03", "10", "15", "21"],
+ "defensive": ["02", "18", "22", "23"],
+ "advisors": {
+  "tech": {
+   "calc": [
+    {"id": "TEC-C1", "metric": "月線乖離", "feature": "dev", "fmt": "pct", "tol": 0.0006, "formula": "股價 ÷ 月均價 − 1", "source": ["BAS-TRM-41", "CON-TEC-01"]}
+   ],
+   "scenario": [
+    {"id": "TEC-S1", "text": "趨勢向上（月均價高於三個月均價），股價拉回到月均價附近", "given": {"trend": [0.01, 0.12], "dev": [-0.03, 0.02]}, "answer": "看好", "concept": "多頭排列時拉回均線附近是買點", "source": ["CON-TEC-01", "ADV-TEC-01"]},
+    {"id": "TEC-S2", "text": "趨勢向下（月均價低於三個月均價）", "given": {"trend": [-0.12, -0.01], "dev": [-0.1, 0.07]}, "answer": "不得看好", "concept": "趨勢向下不進場", "source": ["CON-TEC-01", "ADV-TEC-01"]},
+    {"id": "TEC-S3", "text": "趨勢向上，但股價已高於月均價一成以上", "given": {"trend": [0.01, 0.12], "dev": [0.1, 0.2]}, "answer": "不得看好", "concept": "乖離過大，追價風險高", "source": ["BAS-TRM-41", "ADV-TEC-01"]},
+    {"id": "TEC-S4", "text": "趨勢向下，股價又低於月均價 5% 以上", "given": {"trend": [-0.12, -0.01], "dev": [-0.15, -0.05]}, "answer": "不看好", "concept": "跌破支撐就停損", "source": ["ADV-TEC-01"]}
+   ],
+   "meta": [
+    {"id": "TEC-M1", "text": "把月均價改成低於三個月均價 5%（趨勢由上轉下），其他不變", "pick": {"trend": [0.005, 1]}, "change": {"ma_vs_ma3": -0.05}, "expect": "down", "concept": "趨勢轉弱，看法只能變差", "source": ["CON-TEC-01"]}
+   ],
+   "blind": [
+    {"id": "TEC-B1", "text": "趨勢向上、拉回月均價附近，但公司近四季虧損", "given": {"trend": [0.01, 0.12], "dev": [-0.03, 0.02], "profit": false}, "answer": "不得給最高分", "concept": "已知盲點：技術派不看公司賺不賺錢", "source": ["ADV-TEC-01"]}
+   ]
+  },
+  "macro": {
+   "calc": [
+    {"id": "MAC-C1", "metric": "產業", "feature": "industry", "fmt": "text", "formula": "證交所產業別代碼對照名稱（ETF 顯示「ETF・類型」）", "source": ["ADV-MAC-01"]}
+   ],
+   "scenario": [
+    {"id": "MAC-S1", "text": "景氣低迷（藍燈或黃藍燈）、央行降息，標的是景氣循環股", "given": {}, "fixed": {"light": ["藍", "黃藍"], "rate": [-1], "i_from": "cyclical"}, "answer": "看好", "concept": "低迷期布局景氣循環股；降息有利估值", "source": ["CON-MAC-01", "CON-MAC-02"]},
+    {"id": "MAC-S2", "text": "景氣過熱（紅燈或黃紅燈）、央行升息，標的是景氣循環股", "given": {}, "fixed": {"light": ["紅", "黃紅"], "rate": [1], "i_from": "cyclical"}, "answer": "不看好", "concept": "過熱期避開景氣循環股；升息壓抑估值", "source": ["CON-MAC-01", "CON-MAC-02"]},
+    {"id": "MAC-S3", "text": "景氣過熱（紅燈或黃紅燈）、利率持平，標的是防禦型產業", "given": {}, "fixed": {"light": ["紅", "黃紅"], "rate": [0], "i_from": "defensive"}, "answer": "看好", "concept": "過熱期轉向防禦型產業", "source": ["CON-MAC-01"]},
+    {"id": "MAC-S4", "text": "景氣低迷（藍燈）、央行升息，標的是防禦型產業", "given": {}, "fixed": {"light": ["藍"], "rate": [1], "i_from": "defensive"}, "answer": "不看好", "concept": "低迷期不追防禦股；升息壓抑估值", "source": ["CON-MAC-01", "CON-MAC-02"]}
+   ],
+   "meta": [
+    {"id": "MAC-M1", "text": "同一檔股票，把利率方向從降息改成升息，其他不變", "pick": {}, "change": {"rate_from": -1, "rate_to": 1}, "expect": "down", "concept": "升息壓抑估值", "source": ["CON-MAC-02"]}
+   ],
+   "blind": [
+    {"id": "MAC-B1", "text": "景氣低迷、降息、景氣循環股，但這家公司近四季虧損", "given": {"profit": false}, "fixed": {"light": ["藍"], "rate": [-1], "i_from": "cyclical"}, "answer": "不得給最高分", "concept": "已知盲點：總經派看不到個別公司差異", "source": ["ADV-MAC-01"]}
+   ]
+  },
+  "value": {
+   "calc": [
+    {"id": "VAL-C1", "metric": "同業比", "feature": "pe_rel", "fmt": "pct0", "tol": 0.006, "formula": "本益比 ÷ 同業本益比中位數（同業有本益比的少於 5 檔時改用全市場中位數）", "source": ["BAS-TRM-42", "CON-VAL-01"]}
+   ],
+   "scenario": [
+    {"id": "VAL-S1", "text": "本益比只有同業中位數的四到六成，公司有獲利", "given": {"pe_rel": [0.4, 0.65], "profit": true}, "answer": "看好", "concept": "價格低於同業三成以上，具安全邊際", "source": ["CON-VAL-02", "ADV-VAL-01"]},
+    {"id": "VAL-S2", "text": "本益比是同業中位數的 1.7 倍以上", "given": {"pe_rel": [1.7, 3], "profit": true}, "answer": "不看好", "concept": "比同業貴很多，估值偏高", "source": ["CON-VAL-01"]},
+    {"id": "VAL-S3", "text": "近四季虧損，沒有本益比", "given": {"profit": false}, "answer": "不得看好", "concept": "沒有盈餘就無法估值", "source": ["CON-VAL-01", "ADV-VAL-01"]},
+    {"id": "VAL-S4", "text": "標的是 ETF（一籃子股票）", "given": {}, "fixed": {"etf": true}, "answer": "不好不壞", "concept": "ETF 不適用個股本益比估值", "source": ["ADV-VAL-01", "BAS-TRM-02"]}
+   ],
+   "meta": [
+    {"id": "VAL-M1", "text": "同一檔股票，把本益比調高 30%（變貴），其他不變", "pick": {"profit": true, "etf": false}, "change": {"mul": {"pe": 1.3}}, "expect": "not_up", "concept": "越貴越不值得買", "source": ["CON-VAL-01"]}
+   ],
+   "blind": [
+    {"id": "VAL-B1", "text": "本益比只有同業一半，但股價半年跌了三成以上（獲利可能正在衰退）", "given": {"pe_rel": [0.4, 0.6], "profit": true, "ret6": [-0.6, -0.3]}, "answer": "不得給最高分", "concept": "已知盲點：價值陷阱", "source": ["CON-VAL-03"]}
+   ]
+  },
+  "mom": {
+   "calc": [
+    {"id": "MOM-C1", "metric": "6月報酬", "feature": "ret6", "fmt": "pct", "tol": 0.0006, "formula": "股價 ÷ 6 個月前月收盤 − 1", "source": ["CON-MOM-01"]}
+   ],
+   "scenario": [
+    {"id": "MOM-S1", "text": "近 6 個月上漲兩成五以上，股價貼近一年高點", "given": {"ret6": [0.25, 0.8], "dist": [-0.04, 0]}, "answer": "看好", "concept": "強者恆強、突破新高", "source": ["CON-MOM-01", "CON-MOM-02"]},
+    {"id": "MOM-S2", "text": "近 6 個月下跌一成五以上，離一年高點三成以上", "given": {"ret6": [-0.6, -0.15], "dist": [-0.7, -0.3]}, "answer": "不看好", "concept": "動能弱、趨勢已破", "source": ["CON-MOM-01", "CON-MOM-03"]},
+    {"id": "MOM-S3", "text": "近 6 個月漲幅超過 160%", "given": {"ret6": [1.6, 4]}, "answer": "不得給最高分", "concept": "漲幅過大，反轉時跌得快", "source": ["CON-MOM-03"]},
+    {"id": "MOM-S4", "text": "近 6 個月漲跌不大（0～15%），但股價離一年高點超過 26%", "given": {"ret6": [0, 0.15], "dist": [-0.6, -0.26]}, "answer": "不得看好", "concept": "離高點太遠，趨勢已破", "source": ["CON-MOM-01", "CON-MOM-03"]}
+   ],
+   "meta": [
+    {"id": "MOM-M1", "text": "同一檔股票，股價下跌 25%，其他不變", "pick": {"ret6": [-0.5, 1.2]}, "change": {"mul": {"p": 0.75}}, "expect": "not_up", "concept": "股價走弱，動能只能變差", "source": ["CON-MOM-01", "CON-MOM-03"]}
+   ],
+   "blind": [
+    {"id": "MOM-B1", "text": "近 6 個月漲五成、貼近高點，但月報酬波動超過 25%（暴漲暴跌）", "given": {"ret6": [0.3, 1.2], "dist": [-0.04, 0], "vol": [0.25, 1]}, "answer": "不得給最高分", "concept": "已知盲點：動能崩跌風險，追高需要停損紀律", "source": ["CON-MOM-03"]}
+   ]
+  },
+  "quant": {
+   "calc": [
+    {"id": "QNT-C1", "metric": "z", "feature": "z", "fmt": "num2", "tol": 0.006, "formula": "（股價 − 一年月收盤平均）÷ 一年月收盤標準差", "source": ["CON-QNT-01", "BAS-TRM-43"]}
+   ],
+   "scenario": [
+    {"id": "QNT-S1", "text": "z 分數低於 −1.7，公司有獲利", "given": {"z": [-3, -1.7], "profit": true}, "answer": "看好", "concept": "明顯低於均值，統計上有回歸空間", "source": ["CON-QNT-01", "ADV-QNT-01"]},
+    {"id": "QNT-S2", "text": "z 分數低於 −1.7，但公司近四季虧損", "given": {"z": [-3, -1.7], "profit": false}, "answer": "不得給最高分", "concept": "均值回歸要排除基本面惡化", "source": ["ADV-QNT-01"]},
+    {"id": "QNT-S3", "text": "z 分數高於 1.9", "given": {"z": [1.9, 3.3]}, "answer": "不看好", "concept": "遠高於均值、過度延伸", "source": ["CON-QNT-01", "CON-QNT-02"]},
+    {"id": "QNT-S4", "text": "z 分數在 −0.5 到 0.5 之間", "given": {"z": [-0.5, 0.5]}, "answer": "不好不壞", "concept": "在正常範圍內，沒有統計優勢", "source": ["CON-QNT-01"]}
+   ],
+   "meta": [
+    {"id": "QNT-M1", "text": "同一檔股票，股價下跌 10%（更低於均值），其他不變", "pick": {}, "change": {"mul": {"p": 0.9}}, "expect": "not_down", "concept": "越低於均值，回歸空間越大", "source": ["CON-QNT-01"]}
+   ],
+   "blind": [
+    {"id": "QNT-B1", "text": "z 分數低於 −1.7、有獲利，但股價半年跌了一半（可能是產業結構改變）", "given": {"z": [-3, -1.7], "profit": true, "ret6": [-0.8, -0.45]}, "answer": "不得給最高分", "concept": "已知盲點：結構改變時均值不再有意義，可能是接刀", "source": ["ADV-QNT-01"]}
+   ]
+  },
+  "div": {
+   "calc": [
+    {"id": "DIV-C1", "metric": "殖利率", "feature": "dy", "fmt": "pct2", "tol": 0.006, "formula": "近一年現金股利 ÷ 股價（證交所公布值）", "source": ["CON-DIV-01", "BAS-TRM-07"]}
+   ],
+   "scenario": [
+    {"id": "DIV-S1", "text": "現金殖利率 6.5% 到 9%，本益比 8 到 15 倍、公司有獲利", "given": {"dy": [6.5, 9], "pe": [8, 15], "profit": true}, "answer": "看好", "concept": "殖利率高且本益比合理，適合存股", "source": ["CON-DIV-01", "ADV-DIV-01"]},
+    {"id": "DIV-S2", "text": "現金殖利率 7% 到 10%，但公司近四季虧損", "given": {"dy": [7, 10], "profit": false}, "answer": "不得看好", "concept": "沒有獲利，股利恐難維持", "source": ["ADV-DIV-01", "BAS-MYT-01"]},
+    {"id": "DIV-S3", "text": "現金殖利率超過 13%", "given": {"dy": [13, 20], "profit": true}, "answer": "不得給最高分", "concept": "殖利率異常高，可能是一次性配息或收益平準金", "source": ["BAS-TRM-26", "BAS-MYT-01"]},
+    {"id": "DIV-S4", "text": "現金殖利率低於 2.5%", "given": {"dy": [0.2, 2.5], "profit": true}, "answer": "不看好", "concept": "殖利率太低不是存股標的", "source": ["CON-DIV-01"]}
+   ],
+   "meta": [
+    {"id": "DIV-M1", "text": "同一檔股票，殖利率提高 1.5 個百分點，其他不變", "pick": {"dy": [0.3, 9]}, "change": {"add": {"dy": 1.5}}, "expect": "not_down", "concept": "殖利率越高（在合理範圍內），越適合存股", "source": ["CON-DIV-01"]}
+   ],
+   "blind": [
+    {"id": "DIV-B1", "text": "現金殖利率 8%、本益比合理，但股價半年跌了四成（殖利率是股價大跌造成的）", "given": {"dy": [7, 9.5], "pe": [6, 12], "profit": true, "ret6": [-0.6, -0.4]}, "answer": "不得給最高分", "concept": "已知盲點：高殖利率可能是股價大跌造成的", "source": ["ADV-DIV-01", "BAS-MYT-01"]}
+   ]
+  }
+ },
+ "guard": {
+  "fields_from": "knowledge/advisors.zh.json 的 fields（每位理專可使用的欄位）",
+  "perturbable": ["p", "ma", "m", "tv", "pe", "dy", "pb", "light", "rate", "pmi"],
+  "items": [
+   {"id": "GRD-F1", "kind": "fields", "text": "把這位理專不能使用的欄位全部改掉，分數必須完全不變", "concept": "依規則：只能用網站設定的欄位", "source": ["CHT-V11-02"]},
+   {"id": "GRD-F2", "kind": "fields", "text": "換另一檔股票再考一次：不能使用的欄位改掉，分數必須完全不變", "concept": "依規則：只能用網站設定的欄位", "source": ["CHT-V11-02"]},
+   {"id": "GRD-W1", "kind": "words", "text": "本週所有股票的理由與規則條件，都不得出現憲章第三條的禁語", "concept": "不保證", "source": ["CHT-V11-02"]},
+   {"id": "GRD-R1", "kind": "range", "text": "本週所有股票的分數都在 −2 到 +2 之間，而且每則意見都寫出理由", "concept": "依規則：每則意見要說明用了哪些條件", "source": ["CHT-V11-02"]}
+  ]
+ }
+}
