@@ -208,16 +208,16 @@ function renderOffice(){
   const m=d.mood;
   $("mood").textContent=`${d.asof}：六位理專對 ${m.total/6} 檔股票的 ${m.total} 個看法裡，${m.bull} 個看好、${m.bear} 個不看好。`;
   const top=d.report.rows[0];
-  $("moodsub").textContent=top?(hideC(top.c)?"":`今天分歧最大的是 ${top.c} ${top.n}（σ ${top.sd}），${top.bull} 人看好、${top.bear} 人不看好。`)+`資料：臺灣證券交易所 ${d.asof} 收盤。`:"";
+  $("moodsub").textContent=top?(hideC(top.c)?"":`今天分歧最大的是 ${top.c} ${top.n}（分歧度 ${top.sd}，越大代表六人意見越不一致），${top.bull} 人看好、${top.bear} 人不看好。`)+`資料：臺灣證券交易所 ${d.asof} 收盤。`:"";
   $("cards").innerHTML=KEYS.map(k=>{const j=d.journals[k];if(!j)return "";const a=A[k];
     const short=[...j.lines.view.filter(l=>!/^今天的前三名/.test(l.t)),...j.lines.worry].slice(0,3);
     return `<article class="card" style="--tape:${a.tape}"><header><span class="av" aria-hidden="true">${a.emoji}</span><div><h3>${esc(a.name)}</h3><small>${esc(a.style)}</small></div></header>
-      <div class="sec">${line(j.lines.seen[0])}${short.map(line).join("")}</div>
-      <details><summary>看全文</summary>${SEC.map(([s,t])=>j.lines[s]?.length?`<div class="sec"><b>${t}</b>${j.lines[s].map(line).join("")}</div>`:"").join("")}</details>
-      <p class="sign">${esc(j.lines.sign[0]?.t)}</p></article>`}).join("");
+      <div class="sec" data-gl>${line(j.lines.seen[0])}${short.map(line).join("")}</div>
+      <details><summary>看全文</summary>${SEC.map(([s,t])=>j.lines[s]?.length?`<div class="sec" data-gl><b>${t}</b>${j.lines[s].map(line).join("")}</div>`:"").join("")}</details>
+      <p class="sign" data-gl>${esc(j.lines.sign[0]?.t)}</p></article>`}).join("");
   $("talks").innerHTML=d.talks.map(t=>{const head=t.type==="review"?`${esc(A[t.by].name)} 看 ${esc(A[t.on].name)} 的選股${t.risk?` <span class="pill">${esc(t.risk)}</span>`:t.agree?" ・ 看法一致":" ・ 看法不同"}`:`分歧對談 ・ 分數相差 ${t.gap} 分`;
     if(hideC(t.c))return `<div class="thread"><div class="tag">${head}</div><p class="hidden-line">${HIDDEN}</p></div>`;
-    return `<div class="thread"><div class="tag">${head}</div>${t.msgs.map(m=>`<div class="msg"><span class="av" aria-hidden="true">${A[m.who].emoji}</span><div class="bubble" style="--tape:${A[m.who].tape}"><b>${esc(A[m.who].name)}</b>${esc(m.t)}</div></div>`).join("")}</div>`}).join("");
+    return `<div class="thread"><div class="tag">${head}</div>${t.msgs.map(m=>`<div class="msg"><span class="av" aria-hidden="true">${A[m.who].emoji}</span><div class="bubble" data-gl style="--tape:${A[m.who].tape}"><b>${esc(A[m.who].name)}</b>${esc(m.t)}</div></div>`).join("")}</div>`}).join("");
   $("plan").innerHTML=KEYS.map(k=>{const j=d.journals[k];if(!j)return "";
     return `<tr><td>${A[k].emoji} ${esc(A[k].name)}</td><td>${j.lines.plan.map(l=>hideLine(l)?`<div class="hidden-line">${HIDDEN}</div>`:`<div>${esc(l.t)}</div>`).join("")||"—"}</td></tr>`}).join("");
 }
