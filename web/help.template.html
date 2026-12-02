@@ -1,0 +1,33 @@
+<title>求助專線</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+/* Layout: 求助專線（CR-019）。遇到詐騙、借錢投資、心裡很苦時的固定文字與專線。文字全部來自 knowledge/crisis.zh.json，不由程式產生。 */
+/*BASECSS*/
+.tel{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.tel a{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:18px;background:#fff;padding:10px 14px;color:var(--ink);text-decoration:none;min-height:44px}
+.tel b{font-size:22px;font-family:var(--f-display);font-weight:400;color:var(--sky-deep);min-width:6.5em}
+.tel small{display:block;color:var(--ink-soft);font-size:13px}
+</style>
+
+<div class="wrap">
+  <!--SITE-NAV-->
+  <header>
+    <h1>求助專線 ☎️</h1>
+    <p class="muted">依<a href="charter.html">理專憲章</a>第四條「守風險」。你在本站任何搜尋框打到「詐騙」「借錢投資」這類字眼時，網站不會讓理專回答，而是直接顯示這一頁的固定文字。這些文字寫死在<a href="https://github.com/NINA-LIANG/advisor-roundtable/blob/main/knowledge/crisis.zh.json" target="_blank" rel="noopener">設定檔</a>，改一個字都要走變更單。</p>
+  </header>
+  <div id="cards"></div>
+  <p class="muted" style="font-size:13px">專線號碼最後查核：<span id="checked"></span>。號碼若有變動，請以各單位官方網站為準，也歡迎到<a href="feedback.html">意見箱</a>告訴我們。</p>
+</div>
+
+<script>
+const CR=window.__CRISIS__||{cards:[],contacts:{}};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.getElementById("checked").textContent=CR.checked||"";
+document.getElementById("cards").innerHTML=CR.cards.map(c=>`<section class="box" id="${esc(c.key)}" style="margin-bottom:18px">
+  <h2>${esc(c.title)}</h2><p>${esc(c.body)}</p>
+  <div class="tel">${c.contacts.map(k=>CR.contacts[k]).filter(Boolean).map(t=>`<a href="tel:${esc(t.tel.replace(/-/g,""))}"><b>${esc(t.tel)}</b><span>${esc(t.name)}<small>${esc(t.who)}</small></span></a>`).join("")}</div>
+</section>`).join("");
+</script>
+<!--SITE-FOOT-->

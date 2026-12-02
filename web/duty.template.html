@@ -1,0 +1,69 @@
+<title>理專今天做了什麼</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+/* Layout: 值勤紀錄（CR-019）。今天的摘要 → 每個崗位在做什麼 → 最近 14 天每一次執行（時間、崗位、怎麼開始、結果）。資料來自 data/duty.json 與 data/status.json。 */
+/*BASECSS*/
+.sum{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.sum div{border:2px solid var(--line);border-radius:18px;background:#fff;padding:8px 16px;text-align:center;min-width:96px}
+.sum b{display:block;font-size:26px;font-family:var(--f-display);font-weight:400}
+.sum small{color:var(--ink-soft);font-size:13px}
+.day{margin-top:14px}
+.day h3{font-size:18px;margin-bottom:4px}
+td.t{white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+
+<div class="wrap">
+  <!--SITE-NAV-->
+  <header>
+    <h1>理專今天做了什麼 🕯️</h1>
+    <p class="muted">網站上的每一件例行工作都由排程自動完成。參考德原觀音堂「AI 志工今天做什麼」的做法，這裡把每個崗位幾點開始、做了什麼、成功或失敗全部公開，對應<a href="charter.html">理專憲章</a>第六條「可檢驗」。</p>
+  </header>
+
+  <section class="box" aria-labelledby="h-today">
+    <h2 id="h-today">今天（<span id="today"></span>）</h2>
+    <div class="sum" id="sum"></div>
+    <p class="muted" id="steps" style="margin-top:10px"></p>
+    <p class="muted" style="font-size:13px">這一頁在每次「每日更新」時重新整理（約台灣時間傍晚到晚上），最後整理時間 <span id="gen"></span>。「進行中」通常就是正在幫你產生這一頁的那一次更新。</p>
+  </section>
+
+  <section class="box" aria-labelledby="h-posts">
+    <h2 id="h-posts">每個崗位在做什麼</h2>
+    <div class="grid2" id="posts"></div>
+  </section>
+
+  <section class="box" aria-labelledby="h-log">
+    <h2 id="h-log">最近 14 天的值勤紀錄</h2>
+    <p class="muted">失敗時網站會沿用上一份資料，並自動在 GitHub 開一張問題單通知；修好之後問題單會自動關閉。原因與修正寫在<a href="corrections.html">勘誤紀錄</a>與<a href="status.html">資料狀態</a>。</p>
+    <div id="log"></div>
+  </section>
+</div>
+
+<script>
+const D=/*DUTY*/, ST=/*STATUS*/;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+const STATE={success:["ok","✅ 成功"],failure:["bad","❌ 失敗"],cancelled:["","⏹️ 取消"],skipped:["","⏭️ 略過"],in_progress:["run","⏳ 進行中"],queued:["run","⏳ 排隊中"],startup_failure:["bad","❌ 沒能啟動"],timed_out:["bad","❌ 逾時"]};
+const pill=s=>{const [c,t]=STATE[s]||["",esc(s)];return `<span class="pill ${c}">${t}</span>`};
+const STEP={twse:"證交所收盤",crosscheck:"和證交所公告比對",rates:"銀行利率",universe:"上市櫃清單",dividends:"除權息",holdings:"ETF 持股",financials:"財報與月營收"};
+const days=(D&&D.days)||[];
+$("gen").textContent=D?D.generated:"尚未整理";
+const today=D?D.asof:"";
+$("today").textContent=today||"—";
+const tr=(days.find(d=>d.date===today)||{runs:[]}).runs;
+const n=k=>tr.filter(r=>k(r.state)).length;
+$("sum").innerHTML=[["崗位執行",tr.length],["成功",n(s=>s==="success")],["失敗",n(s=>/fail|timed/.test(s))],["進行中",n(s=>/progress|queued/.test(s))]]
+  .map(([k,v])=>`<div><b>${v}</b><small>${k}</small></div>`).join("");
+if(ST&&ST.steps){
+  const bad=Object.entries(ST.steps).filter(([,v])=>v!=="success"&&v!=="skipped");
+  $("steps").textContent=`最近一次每日更新（${ST.checked}）抓了 ${Object.keys(ST.steps).length} 份資料：`+(bad.length?`${bad.map(([k])=>STEP[k]||k).join("、")} 沒抓到，沿用上一份。`:"全部成功。");
+}
+$("posts").innerHTML=((D&&D.posts)||[]).map(p=>`<div class="card"><h3>${esc(p.post)}</h3><p class="muted" style="margin:0">${esc(p.what)}</p></div>`).join("");
+$("log").innerHTML=days.length?days.map((d,i)=>`<details class="day"${i<3?" open":""}><summary>${esc(d.date)}（${d.runs.length} 次）</summary><div class="scroll"><table class="tbl">
+  <thead><tr><th>時間</th><th>崗位</th><th>怎麼開始</th><th>結果</th><th>花了</th><th>紀錄</th></tr></thead><tbody>${d.runs.map(r=>`<tr>
+  <td class="t">${esc(r.t)}</td><td>${esc(r.post)}</td><td>${esc(r.ev)}</td><td>${pill(r.state)}</td><td>${r.min==null?"—":esc(r.min)+" 分"}</td>
+  <td><a href="${esc(r.url)}" target="_blank" rel="noopener">看紀錄</a></td></tr>`).join("")}</tbody></table></div></details>`).join("")
+  :`<p class="muted">還沒有值勤紀錄，下一次每日更新後就會出現。</p>`;
+</script>
+<!--SITE-FOOT-->
