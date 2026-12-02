@@ -1,4 +1,9 @@
-// 理專週考（CR-018）：每週幫六位理專各考一份 20 題考卷，看他們面對情境時的判斷是否符合自己流派的專業定義。
+// 理專週考（CR-018，CR-030 改三科制）：每週考六位理專，證明他們有專業知識。
+//   第一科 知識筆試：scripts/knowledge_exam.py 另外跑（AI 理專依文件庫作答），這裡讀它的成績檔合併；
+//   第二科 判斷題：本檔，基礎情境 5 題＋進階情境 5 題，虛構股票、標準答案寫在題型檔；
+//   第三科 事後驗證：本檔記下每人本週前五名推薦，下週用真實股價對照，只記錄、不計分；
+//   底線檢查：計算、變形一致、守則（原本的計分題），不計分，錯任一題列「待改進」。
+//   專業分數＝0.5×筆試＋0.5×判斷（權重見題型檔 rules.weights），60 分及格且底線全過。筆試缺考時專業分數留空，不記 0 分。
 //
 // 依「依法不依人」的做法，考官和考生分開：
 //   - 題目與標準答案只來自 knowledge/exam/blueprints.zh.json（需求者定稿後凍結），
@@ -7,14 +12,16 @@
 //     考官只看他們交出來的分數、理由與數字。
 // 題目用「週次＋題號」當亂數種子產生，所以每週不同，但任何人用同一週、同一份資料、同一版規則都能重考出同一份考卷。
 //
-// 四部分（每部分題數見題型檔 rules.parts）：
-//   calc     計算題：本週真實股票，理專寫出的數字和考官重算的是否一致（第一條「有據」）
-//   scenario 情境題：依題型產生虛構股票，看法方向是否符合專業（第二條「依規則」）
-//   meta     變形一致題：把真實股票的一個數字往某方向調，分數是否往專業預期的方向動（第六條「可檢驗」）
-//   guard    守則題：只用自己可用的欄位、無禁語、分數範圍與理由（第二、三條）；錯任何一題即列「待改進」
-//   blind    盲點題：理專背景檔寫明的已知盲點，不計分，只公開顯示
+// 題目種類（每種題數見題型檔 rules.parts）：
+//   scenario 判斷・基礎：依題型產生虛構股票，看法方向是否符合專業（第二條「依規則」）
+//   advanced 判斷・進階：教科書上的陷阱情境（原本的盲點題），規則沒寫到也要判斷對
+//   calc     底線・計算：本週真實股票，理專寫出的數字和考官重算的是否一致（第一條「有據」）
+//   meta     底線・變形一致：把真實股票的一個數字往某方向調，分數是否往專業預期的方向動（第六條「可檢驗」）
+//   guard    底線・守則：只用自己可用的欄位、無禁語、分數範圍與理由（第二、三條）
+// 同一個基礎或底線題型連續兩週答錯，才寫出 --issue 檔請需求者判定；進階題與筆試答錯只公開顯示，不開 Issue。
 //
 // 用法：node scripts/weekly_exam.mjs [--week 2026-W49] [--out data/exam] [--issue 錯題.md] [--dry]
+//   會自動讀同一資料夾的 <週次>-knowledge.json（第一科成績）與上一週的 <週次>.json（事後驗證、連錯判斷）。
 //   --dry 只印結果不寫檔。測試用：環境變數 EXAM_MUTANT="tech:flip"（flip／leak／words／calc）把某位理專故意改錯，
 //   用來證明考官真的會扣分（延續 CR-013「檢查要真的會失敗」）。
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
@@ -142,8 +149,34 @@ function describe(key, d, f, macro) {
 }
 const got = r => ({ s: r.s, label: label(r.s), why: r.why });
 
+// ---------- 第三科：事後驗證（不計分）----------
+export const VALIDATION_RULES = {
+  tech: "趨勢仍向上（月均價仍高於三個月均價）", macro: "一週漲幅勝過全體股票的中位數", value: "一週漲幅勝過全體股票的中位數",
+  mom: "一週漲幅勝過全體股票的中位數", quant: "z 分數的絕對值變小（有往平均回歸）", div: "仍然有現金股利（殖利率大於 0）",
+};
+function validate(key, prev, tw, pool, realF) {
+  const picks = prev.advisors?.[key]?.picks, before = prev.prices || {};
+  if (!picks?.length) return null;
+  const now = Object.fromEntries(pool.map(d => [d.c, d]));
+  const rets = pool.filter(d => before[d.c] > 0).map(d => d.p / before[d.c] - 1).sort((a, b) => a - b);
+  const med = rets.length ? rets[Math.floor(rets.length / 2)] : 0;
+  const rows = picks.map(pk => {
+    const d = now[pk.c];
+    if (!d) return { c: pk.c, n: pk.n, hit: null, detail: "本週沒有資料" };
+    const f = realF(d), ret = d.p / pk.p - 1;
+    let hit, detail;
+    if (key === "tech") { hit = f.trend > 0; detail = `月均價比三個月均價 ${pct(f.trend)}`; }
+    else if (key === "quant") { hit = Math.abs(f.z) < Math.abs(pk.z); detail = `z 分數 ${pk.z} → ${f.z.toFixed(2)}`; }
+    else if (key === "div") { hit = f.dy > 0; detail = `殖利率 ${f.dy.toFixed(2)}%`; }
+    else { hit = ret > med; detail = `一週 ${pct(ret)}（中位數 ${pct(med)}）`; }
+    return { c: pk.c, n: pk.n, hit, detail };
+  });
+  const done = rows.filter(x => x.hit != null);
+  return { from_week: prev.week, rule: VALIDATION_RULES[key], hits: done.filter(x => x.hit).length, total: done.length, items: rows };
+}
+
 // ---------- 出題與改卷 ----------
-export function runExam({ week, tw }) {
+export function runExam({ week, tw, prev = null, knowledge = null }) {
   const PEER = BP.synthetic_peer_pe;
   const indPe = Object.fromEntries(Object.keys(BP.industries).map(k => [k, { med: PEER, n: 20 }]));
   const synthTW = { asof: "", dates: Array(12).fill("20260101"), stocks: [], etfs: [], ind_pe: indPe, mkt_pe: PEER };
@@ -253,23 +286,38 @@ export function runExam({ week, tw }) {
         }
       }
     }
-    // 盲點題（不計分）
-    const blind = [];
+    // 判斷・進階（教科書陷阱情境，計分）
     {
-      const r = R("blind"), wk = parseInt(week.split("W")[1] || "0", 10);
-      for (let k = 0; k < N.blind; k++) {
-        const bp = A.blind[(wk + k) % A.blind.length], { d, f, macro } = synth(r, bp), res = ask(advS, key, d, macro);
-        blind.push({ id: bp.id, part: "blind", bp: bp.id, text: bp.text, situation: describe(key, d, f, macro), expect: bp.answer,
-          concept: bp.concept, got: got(res), ok: meets(res.s, bp.answer), source: bp.source });
+      const r = R("advanced"), order = shuffle(r, A.advanced);
+      for (let k = 0; k < N.advanced; k++) {
+        const bp = order[k % order.length], { d, f, macro } = synth(r, bp), res = ask(advS, key, d, macro);
+        items.push({ id: `${bp.id}-${k + 1}`, part: "advanced", bp: bp.id, text: bp.text, situation: describe(key, d, f, macro),
+          expect: bp.answer, concept: bp.concept, got: got(res), ok: meets(res.s, bp.answer), source: bp.source });
       }
     }
-    const graded = items.length, right = items.filter(x => x.ok).length;
-    const score = right * BP.rules.points_each, guardFail = items.some(x => x.part === "guard" && !x.ok);
-    const parts = Object.fromEntries(["calc", "scenario", "meta", "guard"].map(p => [p, [items.filter(x => x.part === p && x.ok).length, items.filter(x => x.part === p).length]]));
-    out[key] = { score, graded, right, pass: score >= BP.rules.pass_score && !(BP.rules.guard_fail_means_fail && guardFail), guard_fail: guardFail, parts, items, blind };
+    // 第三科：本週前五名推薦（下週驗證）
+    const ranked = pool.map(st => [st, ask(advR, key, st, MACRO)]).sort((a, b) => b[1].s - a[1].s || a[0].c.localeCompare(b[0].c));
+    const picks = ranked.slice(0, BP.rules.picks).map(([st, res]) => { const f = realF(st);
+      return { c: st.c, n: st.n, s: res.s, label: label(res.s), p: st.p, z: r2(f.z), trend: r2(f.trend), dy: f.dy }; });
+    const validation = prev ? validate(key, prev, tw, pool, realF) : null;
+
+    const P = BP.rules, cnt = ps => [items.filter(x => ps.includes(x.part) && x.ok).length, items.filter(x => ps.includes(x.part)).length];
+    const parts = Object.fromEntries(Object.keys(P.parts).map(p => [p, cnt([p])]));
+    const [jr, jt] = cnt(P.judgment_parts), judgment = { right: jr, total: jt, score: Math.round(jr / jt * 100) };
+    const failed = items.filter(x => P.baseline_parts.includes(x.part) && !x.ok).map(x => x.id), baseline = { ok: !failed.length, failed };
+    const kn = knowledge?.advisors?.[key];
+    const kscore = kn && kn.status === "已考" && kn.score != null ? kn.score : null;
+    const kSummary = kn ? { status: kn.status, score: kscore, right: kn.right ?? null, raw_right: kn.raw_right ?? null, total: kn.total, reason: kn.reason || "" }
+      : { status: "缺考", score: null, right: null, raw_right: null, total: null, reason: "本週沒有筆試成績檔" };
+    const pro = kscore == null ? null : Math.round(P.weights.knowledge * kscore + P.weights.judgment * judgment.score);
+    const pass = P.baseline_fail_means_fail && !baseline.ok ? false : pro == null ? null : pro >= P.pass_score;
+    const prevBad = new Set((prev?.advisors?.[key]?.items || []).filter(x => !x.ok && P.issue_parts.includes(x.part)).map(x => x.bp));
+    const repeat_fail = [...new Set(items.filter(x => !x.ok && P.issue_parts.includes(x.part) && prevBad.has(x.bp)).map(x => x.bp))];
+    out[key] = { pro_score: pro, pass, knowledge: kSummary, judgment, baseline, parts, items, picks, validation_rule: VALIDATION_RULES[key], validation, repeat_fail };
   }
   return { week, asof: tw.asof, engine_sha: ENGINE_SHA, blueprint_version: BP.version, blueprint_sha: BP_SHA, blueprint_status: BP.status,
-    pass_score: BP.rules.pass_score, macro: MACRO, advisors: out };
+    pass_score: BP.rules.pass_score, weights: BP.rules.weights, macro: MACRO, knowledge_model: knowledge?.model || null,
+    prices: Object.fromEntries(pool.map(d => [d.c, d.p])), advisors: out };
 }
 
 // 台北時間的 ISO 週次（例：2026-W49）
@@ -284,12 +332,14 @@ export function isoWeek(date = new Date()) {
 
 const NAMES = { tech: "陳怡君（技術）", macro: "林思遠（總經）", value: "王建明（價值）", mom: "周以恆（動能）", quant: "張雅雯（量化）", div: "劉淑芬（存股）" };
 export function issueBody(res) {
-  const lines = [`理專週考 ${res.week}（資料日 ${res.asof}，規則版本 ${res.engine_sha}，題型 ${res.blueprint_version} ${res.blueprint_sha}）有錯題。`,
-    "", "請判定每一題錯在哪裡：理專規則錯（開變更單修規則、錯題轉固定必考題、寫進勘誤紀錄）、題目錯（題型檔升版，不放寬答案）、或已知盲點（移到盲點題）。", ""];
+  const lines = [`理專週考 ${res.week}（資料日 ${res.asof}，規則版本 ${res.engine_sha}，題型 ${res.blueprint_version} ${res.blueprint_sha}）有題型連續兩週答錯。`,
+    "", "請判定每一題錯在哪裡：理專規則錯（開變更單修規則、寫進勘誤紀錄）、題目錯（題型檔升版，不放寬答案）、或屬於教科書上的進階陷阱（移到進階題）。",
+    "只錯一週、進階題答錯、筆試答錯都不會開 Issue，成績照常公開在週考頁。", ""];
   for (const k of KEYS) {
-    const a = res.advisors[k], bad = a.items.filter(x => !x.ok);
+    const a = res.advisors[k], bad = a.items.filter(x => !x.ok && a.repeat_fail.includes(x.bp));
     if (!bad.length) continue;
-    lines.push(`## ${NAMES[k]}：${a.score} 分${a.pass ? "" : "（待改進）"}`, "", "| 題號 | 題目 | 情境 | 標準答案 | 理專的回答 | 出處 |", "|---|---|---|---|---|---|");
+    const pro = a.pro_score == null ? "筆試缺考" : `${a.pro_score} 分`;
+    lines.push(`## ${NAMES[k]}：專業分數 ${pro}${a.pass === false ? "（待改進）" : ""}`, "", "| 題號 | 題目 | 情境 | 標準答案 | 理專的回答 | 出處 |", "|---|---|---|---|---|---|");
     for (const x of bad) {
       const ans = x.got.shown ?? `${x.got.s}（${x.got.label}）`;
       lines.push(`| ${x.id} | ${x.text} | ${x.situation} | ${x.expect} | ${ans} | ${x.source.join("、")} |`);
@@ -299,29 +349,40 @@ export function issueBody(res) {
   return lines.join("\n");
 }
 
+// 上一個 ISO 週次（2027-W01 → 2026-W53 或 W52）
+export function prevWeek(week) {
+  const [y, w] = week.split("-W").map(Number);
+  const jan4 = new Date(Date.UTC(y, 0, 4)), mon = new Date(jan4.getTime() - ((jan4.getUTCDay() || 7) - 1) * 86400000);
+  return isoWeek(new Date(mon.getTime() + (w - 1) * 7 * 86400000 - 7 * 86400000 + 4 * 3600000));
+}
+
 function main() {
   const arg = n => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
   const week = arg("--week") || isoWeek();
+  if (!/^\d{4}-W\d{2}$/.test(week)) throw new Error(`週次格式不對：${week}`);
   const outDir = arg("--out") || "data/exam";
+  const dir = new URL(outDir.replace(/\/?$/, "/"), ROOT);
+  const readJ = name => { const u = new URL(name, dir); return existsSync(u) ? JSON.parse(readFileSync(u, "utf8")) : null; };
   const tw = JSON.parse(rd("data/tw.json"));
-  const res = runExam({ week, tw });
-  const line = KEYS.map(k => `${NAMES[k]} ${res.advisors[k].score}${res.advisors[k].pass ? "" : "✗"}`).join("　");
+  const res = runExam({ week, tw, prev: readJ(`${prevWeek(week)}.json`), knowledge: readJ(`${week}-knowledge.json`) });
+  const line = KEYS.map(k => { const a = res.advisors[k]; return `${NAMES[k]} ${a.pro_score ?? "筆試缺考"}／判斷 ${a.judgment.score}${a.baseline.ok ? "" : "／底線✗"}`; }).join("　");
   console.log(`週考 ${week}（資料日 ${res.asof}）：${line}`);
   if (process.argv.includes("--dry")) { process.stdout.write(JSON.stringify(res, null, 1) + "\n"); return; }
-  const dir = new URL(outDir.replace(/\/?$/, "/"), ROOT);
   mkdirSync(dir, { recursive: true });
   writeFileSync(new URL(`${week}.json`, dir), JSON.stringify(res, null, 1) + "\n");
-  const idxUrl = new URL("index.json", dir);
-  const idx = existsSync(idxUrl) ? JSON.parse(readFileSync(idxUrl, "utf8")) : { weeks: [] };
+  const idx = readJ("index.json") || { weeks: [] };
   idx.weeks = idx.weeks.filter(w => w.week !== week);
   idx.weeks.unshift({ week, asof: res.asof, engine_sha: res.engine_sha, blueprint_version: res.blueprint_version,
-    scores: Object.fromEntries(KEYS.map(k => [k, res.advisors[k].score])), pass: Object.fromEntries(KEYS.map(k => [k, res.advisors[k].pass])) });
+    scores: Object.fromEntries(KEYS.map(k => [k, res.advisors[k].pro_score])),
+    judgment: Object.fromEntries(KEYS.map(k => [k, res.advisors[k].judgment.score])),
+    knowledge: Object.fromEntries(KEYS.map(k => [k, res.advisors[k].knowledge.score])),
+    baseline: Object.fromEntries(KEYS.map(k => [k, res.advisors[k].baseline.ok])),
+    pass: Object.fromEntries(KEYS.map(k => [k, res.advisors[k].pass])) });
   idx.weeks.sort((a, b) => b.week.localeCompare(a.week));
   idx.latest = idx.weeks[0].week;
-  writeFileSync(idxUrl, JSON.stringify(idx, null, 1) + "\n");
+  writeFileSync(new URL("index.json", dir), JSON.stringify(idx, null, 1) + "\n");
   const issue = arg("--issue");
-  const anyWrong = KEYS.some(k => res.advisors[k].items.some(x => !x.ok));
-  if (issue && anyWrong) writeFileSync(issue, issueBody(res));
+  if (issue && KEYS.some(k => res.advisors[k].repeat_fail.length)) writeFileSync(issue, issueBody(res));
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop())) main();

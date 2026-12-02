@@ -90,7 +90,7 @@ META = {
     "corrections.html": ("勘誤紀錄｜理專圓桌", "理專圓桌公開的錯誤與修正紀錄：錯在哪裡、為什麼會錯、怎麼修正，以及原始修正紀錄。"),
     "charter.html": ("理專憲章｜理專圓桌", "六位 AI 理專必須遵守的宗旨、六條根本原則與衝突時的優先順序，以及資料隱私與憲章的修改程序。"),
     "kb.html": ("文件庫｜理專圓桌", "理專圓桌的規章、變更紀錄、法規重點與業務知識，整理成有代號、出處、日期、版本與權限的文件庫；也是一份資料治理與生成式 AI 知識查詢論文的研究場域。"),
-    "exam.html": ("理專週考｜理專圓桌", "六位 AI 理專每週一次的專業考核：計算、情境判斷、變形一致與守則題，標準答案事先定稿、出處公開，錯題公開檢討。考的是有沒有照專業做，不是會不會賺錢。"),
+    "exam.html": ("理專週考｜理專圓桌", "六位 AI 理專每週自動考三科：文件庫知識筆試、情境判斷、推薦事後驗證，外加底線檢查。標準答案來自文件庫、事先定稿的題型與真實股價，不是理專自己寫的。考的是專業，不是會不會賺錢。"),
     "lab.html": ("理專考場｜理專圓桌", "參考 AIOpsLab 的故障注入評測：在台股資料裡埋入 48 種錯誤，看 AI 理專與看門狗能不能抓出來。"),
     "status.html": ("資料狀態｜理專圓桌", "理專圓桌每份資料的日期、筆數與更新狀態，以及公開資料下載與歷史快照。"),
     "404.html": ("找不到這一頁｜理專圓桌", "這個網址沒有內容，從這裡回到理專圓桌的各個頁面。"),
@@ -121,7 +121,7 @@ EN = {"about.html": ("About Advisor Roundtable | Six AI advisors on Taiwan stock
       "charter.html": ("The Roundtable Advisor Charter | Advisor Roundtable",
                        "The purpose, six fundamental principles, order of priority and amendment procedure that the six AI advisors of Advisor Roundtable must follow. English translation; the Chinese text is authoritative."),
       "exam.html": ("The advisors' weekly exam | Advisor Roundtable",
-                    "Every Saturday the six AI advisors sit a 20-question exam on whether they judged by their own school's professional standard. Model answers are fixed in advance; nobody is ranked.")}
+                    "Every Saturday the six AI advisors are tested automatically in three subjects: a knowledge test answered from the document library, judgment scenarios, and a look back at last week's picks. Answer keys come from the library, fixed templates and real prices; nobody is ranked.")}
 EN_DISCLAIMER = ("For demonstration and education only; not investment advice. Data from public sources such as the Taiwan Stock Exchange and Taipei Exchange "
                  "(end-of-day snapshots, not live). The advisors are fictional; their picks are the output of fixed rules and are not guaranteed to be accurate. "
                  "The site charges nothing, carries no ads and gives no personalised recommendations. Please make your own decisions and consult a qualified professional.")
@@ -370,6 +370,8 @@ def pages():
     # 理專週考（CR-018）：最新一週的考卷與歷次成績；還沒考過時是 null
     exam_idx = json.loads(read(ROOT / "data" / "exam" / "index.json")) if (ROOT / "data" / "exam" / "index.json").exists() else None
     exam = json.loads(read(ROOT / "data" / "exam" / f"{exam_idx['latest']}.json")) if exam_idx else None
+    kn_path = ROOT / "data" / "exam" / f"{exam_idx['latest']}-knowledge.json" if exam_idx else None
+    exam_kn = json.loads(read(kn_path)) if kn_path and kn_path.exists() else None
     st = status()
     status_page = read(WEB / "status.template.html").replace("/*STATUS*/", json.dumps(st, ensure_ascii=False, separators=(",", ":")))
     asof = {"index.html": json.loads(tw)["asof"], "sim.html": json.loads(tw)["asof"],
@@ -394,6 +396,7 @@ def pages():
            "desk.html": read(WEB / "desk.template.html").replace("/*DESK*/", optional_json("desk.json", {"days": []}))
                         .replace("/*BOOKS*/", optional_json("advisor_books.json", None)).replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False)),
            "exam.html": read(WEB / "exam.template.html").replace("/*EXAM*/", json.dumps(exam, ensure_ascii=False, separators=(",", ":")))
+                        .replace("/*KNOWLEDGE*/", json.dumps(exam_kn, ensure_ascii=False, separators=(",", ":")))
                         .replace("/*EXAMINDEX*/", json.dumps(exam_idx, ensure_ascii=False, separators=(",", ":")))
                         .replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False))}
     out.update(new_pages(st))
