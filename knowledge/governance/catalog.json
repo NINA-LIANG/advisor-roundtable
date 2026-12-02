@@ -1,9 +1,9 @@
 {
  "_note": "文件庫目錄（自動產生，請勿手改；改原始檔案後執行 python scripts/build_catalog.py）。CR-016。",
  "asof": "2026-12-02",
- "count": 237,
+ "count": 239,
  "by_layer": {
-  "1": 74,
+  "1": 76,
   "2": 44,
   "3": 119
  },
@@ -665,6 +665,23 @@
    "file": "docs/變更紀錄.md"
   },
   {
+   "code": "GOV-CR-022",
+   "layer": "1",
+   "category": "營運治理：變更單與變更分級",
+   "title": "變更單 CR-022",
+   "text": "變更單 CR-022。提出日期：2026-12-02；提出者：梁瑜庭（需求者）。變更內容：(1)「今天的投資心情」頁：怕跌、想追高、套牢、踏空、想全押、賠錢很難受六種心情，各對應理專書庫一本公有領域書的一段話，加六位理專各一句固定的話（knowledge/moods.zh.json），只談心態、不提個股；想全押與賠錢很難受連到求助專線；(2)「理專週觀察」頁：scripts/weekly_notes.py 依每日存檔整理每週每位理專的上班天數、前三名變動、互評次數、盲點與週考分數，不寫股票、不比報酬；(3)「研究室」頁：〈依規則，不依理專〉治理個案文章草稿（參考 DYSY-0012 的三條件框架），變更單、勘誤、測試、頁數依 repo 現況自動填入，標明待需求者與指導教授審閱。憲章依據：透明、第六條「可檢驗」、第三條「不保證」。等級：功能變更。決定者與決定：梁瑜庭；2026-12-02 在專案對話選定 12 項並要求全部裝進網站。狀態：待核准。對應 PR：待填。",
+   "source": "本站自撰",
+   "date": "2026-12-02",
+   "version": "",
+   "status": "待核准",
+   "roles": [
+    "staff",
+    "admin"
+   ],
+   "sensitivity": "內部限定",
+   "file": "docs/變更紀錄.md"
+  },
+  {
    "code": "GOV-LVL-A",
    "layer": "1",
    "category": "營運治理：變更單與變更分級",
@@ -1062,6 +1079,24 @@
   },
   {
    "code": "GOV-PIL-18",
+   "layer": "1",
+   "category": "營運治理：變更單與變更分級",
+   "title": "柱子地圖：柱：心情、週觀察、研究室（CR-022）",
+   "text": "柱子：柱：心情、週觀察、研究室（CR-022）。主要檔案：knowledge/moods.zh.json、scripts/weekly_notes.py、web/mood.template.html、web/weekly.template.html、web/academy.template.html。屬於：權（心情文字受禁語掃描）。",
+   "source": "本站自撰",
+   "date": "2026-11-05",
+   "version": "初稿",
+   "status": "初稿",
+   "roles": [
+    "staff",
+    "admin"
+   ],
+   "sensitivity": "內部限定",
+   "file": "docs/變更分級與柱子地圖.md",
+   "date_note": "原始檔案未記載修改日期，取 git 紀錄之最後修改日"
+  },
+  {
+   "code": "GOV-PIL-19",
    "layer": "1",
    "category": "營運治理：變更單與變更分級",
    "title": "柱子地圖：樑：共用元件",

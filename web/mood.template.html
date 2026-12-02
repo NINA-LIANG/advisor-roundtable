@@ -1,0 +1,50 @@
+<title>今天的投資心情</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+/* Layout: 心情對應（CR-022）。選一種心情 → 一本書的一段話 → 六位理專各一句。文字全部固定，來自 knowledge/moods.zh.json 與 bookshelf.zh.json。 */
+/*BASECSS*/
+.moods{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.mood{min-height:72px;border:2px solid var(--line);border-radius:20px;background:#fff;font:inherit;color:var(--ink);cursor:pointer;padding:10px;text-align:center}
+.mood b{display:block;font-size:26px;line-height:1.2}
+.mood[aria-pressed="true"]{background:var(--apricot);border-color:#f3c47e;font-weight:700}
+.book{border-left:5px solid var(--lilac);padding:4px 0 4px 12px;margin:8px 0}
+.book small{color:var(--ink-soft)}
+.says{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:10px}
+.says div{border:2px solid var(--line);border-radius:18px;background:#fff;padding:10px 12px;border-top:6px solid var(--tape)}
+.says b{display:block}
+</style>
+
+<div class="wrap">
+  <!--SITE-NAV-->
+  <header>
+    <h1>今天的投資心情 🎐</h1>
+    <p class="muted">參考德原觀音堂普門殿「十二串風鈴，每串一種心境」：選一個最接近你現在的心情，看看一本老書怎麼說，再聽六位理專各說一句。這裡只談心態與紀律，<b>不提任何一檔股票</b>，文字都是事先寫好的。</p>
+  </header>
+  <section class="box">
+    <h2>你現在比較像哪一種？</h2>
+    <div class="moods" role="group" aria-label="選擇心情" id="moods"></div>
+  </section>
+  <section class="box" id="out" aria-live="polite" hidden></section>
+</div>
+
+<script>
+const M=/*MOODS*/;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+let cur=(location.hash||"").slice(1);
+function render(){
+  $("moods").innerHTML=M.moods.map(m=>`<button type="button" class="mood" data-k="${m.key}" aria-pressed="${m.key===cur}"><b>${m.emoji}</b>${esc(m.t)}</button>`).join("");
+  const m=M.moods.find(x=>x.key===cur);if(!m){$("out").hidden=true;return}
+  const b=M.books[m.book]||{};
+  $("out").hidden=false;
+  $("out").innerHTML=`<h2>${m.emoji} ${esc(m.t)}</h2><p class="muted">${esc(m.d)}</p>
+  <div class="book"><p>${esc(b.idea)}</p><small>——《${esc(b.zh)}》${esc(b.author)}${b.year?`，${b.year}`:""}（公有領域，<a href="https://www.gutenberg.org/ebooks/${b.gid}" target="_blank" rel="noopener">古騰堡計畫原文</a>）</small></div>
+  <div class="says">${M.adv.map(a=>`<div style="--tape:${esc(a.tape)}"><b>${esc(a.emoji)} ${esc(a.name)}</b>${esc(m.say[a.key])}</div>`).join("")}</div>
+  ${m.help?`<p style="margin-top:12px"><a class="btn" href="help.html#${m.help}">需要找人聊聊？看求助專線 ☎️</a></p>`:""}`;
+}
+$("moods").addEventListener("click",e=>{const b=e.target.closest(".mood");if(!b)return;cur=b.dataset.k;history.replaceState(null,"","#"+cur);render();$("out").scrollIntoView({behavior:"smooth",block:"start"})});
+render();
+</script>
+<!--SITE-FOOT-->

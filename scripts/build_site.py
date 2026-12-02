@@ -51,7 +51,7 @@ ARTIFACT_URLS[SITE_URL + "desk.html"] = "desk.html"
 # 理專週考（CR-018）讀每週考試產生的成績，只在 GitHub Pages 上
 ARTIFACT_URLS[SITE_URL + "exam.html"] = "exam.html"
 # CR-019：值勤紀錄、求助專線、意見箱只在 GitHub Pages 上
-for _p in ("duty.html", "help.html", "feedback.html", "calendar.html", "class.html"):
+for _p in ("duty.html", "help.html", "feedback.html", "calendar.html", "class.html", "mood.html", "weekly.html", "academy.html"):
     ARTIFACT_URLS[SITE_URL + _p] = _p
 PAGE_URL = {rel: url for url, rel in ARTIFACT_URLS.items()}
 # 全站導覽：依使用者要做的事分三組
@@ -60,12 +60,12 @@ NAV = [("學", [("learn.html", "入門教室"), ("class.html", "每天一課"), 
        ("做", [("desk.html", "理專辦公室"), ("sim.html", "百萬模擬倉"), ("lab.html", "理專考場"), ("exam.html", "理專週考")])]  # 理專圓桌（首頁）就是左邊的站名
 # 實驗頁不放導覽列與目錄：論文第七版不含使用者實驗，倫理審查也還沒辦，只能透過研究者發的連結進入（目前暫停收資料）
 # 左側目錄：分組標題、副標，每項的圖示（數字由 pages() 依資料算）
-DRAWER = [("學", "打好基本功", [("learn.html", "🌱", "入門教室"), ("class.html", "📖", "每天一課"), ("news.html", "📰", "人氣小報")]),
+DRAWER = [("學", "打好基本功", [("learn.html", "🌱", "入門教室"), ("class.html", "📖", "每天一課"), ("mood.html", "🎐", "今天的心情"), ("news.html", "📰", "人氣小報")]),
           ("查", "看懂市場資料", [("market.html", "📇", "台股全覽"), ("calendar.html", "📅", "投資行事曆"), ("dividend.html", "💰", "除權息行事曆"),
                              ("rates.html", "🏦", "存款利率")]),
           ("做", "練習自己判斷", [("index.html", "✨", "理專圓桌"), ("desk.html", "🗂️", "理專辦公室"), ("sim.html", "🐷", "百萬模擬倉"),
-                             ("lab.html", "🧪", "理專考場"), ("exam.html", "📝", "理專週考")]),
-          ("站", "認識這個網站", [("about.html", "📖", "關於本站"), ("charter.html", "📜", "理專憲章"), ("corrections.html", "🔍", "勘誤紀錄"), ("kb.html", "📚", "文件庫"), ("report.html", "📋", "理專晨報"),
+                             ("lab.html", "🧪", "理專考場"), ("exam.html", "📝", "理專週考"), ("weekly.html", "🗒️", "理專週觀察")]),
+          ("站", "認識這個網站", [("about.html", "📖", "關於本站"), ("academy.html", "🎓", "研究室"), ("charter.html", "📜", "理專憲章"), ("corrections.html", "🔍", "勘誤紀錄"), ("kb.html", "📚", "文件庫"), ("report.html", "📋", "理專晨報"),
                                  ("duty.html", "🕯️", "理專值勤"), ("status.html", "🩺", "資料狀態"),
                                  ("help.html", "☎️", "求助專線"), ("feedback.html", "💌", "意見箱")])]
 DISCLAIMER = ("示範與教育用途，非投資建議。資料來自證交所、櫃買中心等公開資料（盤後快照，非即時）。"
@@ -95,6 +95,9 @@ META = {
     "duty.html": ("理專今天做了什麼｜理專圓桌", "理專圓桌每一個自動排程的值勤紀錄：每日更新、上線巡檢、理專週考幾點開始、做了什麼、成功或失敗，最近 14 天全部公開。"),
     "calendar.html": ("投資行事曆｜理專圓桌", "月營收、財報期限、央行理監事會、美國聯準會利率決策與 ETF 除權息，一次整理，可訂閱到 Google 日曆或 iPhone 日曆。"),
     "class.html": ("理專教室・每天一課｜理專圓桌", "四個單元、77 課的投資入門課表，每天一個小觀念三分鐘讀完：投資原則、開始步驟、費用與迷思、投資名詞。"),
+    "mood.html": ("今天的投資心情｜理專圓桌", "怕跌、想追高、套牢、踏空、想全押、賠錢很難受：選一種心情，看一本公有領域老書怎麼說，再聽六位 AI 理專各說一句。只談心態，不談個股。"),
+    "weekly.html": ("理專週觀察｜理專圓桌", "每週替六位 AI 理專各寫一段：上班幾天、前三名換了幾次、和同事互相提醒幾次、週考幾分。不比報酬、不排名。"),
+    "academy.html": ("研究室：依規則，不依理專｜理專圓桌", "一人加 AI 打造多代理理專網站的治理個案：快速迭代中出現的缺口、補上的四層機制，以及人在流程中的位置。"),
     "help.html": ("求助專線｜理專圓桌", "遇到投資詐騙、借錢投資或心裡很苦時的固定提醒與專線：165 反詐騙、金融消費評議中心、法律扶助、安心專線 1925。"),
     "feedback.html": ("意見箱｜理專圓桌", "給理專圓桌的匿名意見：數字不對、說法看不懂、想要的新功能。不公開、不需要留名字。"),
     "study.html": ("理專圓桌研究｜投資判斷實驗", "論文使用者實驗：用歷史股市資料判斷要不要買，研究人如何使用 AI 理專的建議。"),
@@ -327,10 +330,10 @@ def pages():
                         .replace("/*EXAMINDEX*/", json.dumps(exam_idx, ensure_ascii=False, separators=(",", ":")))
                         .replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False))}
     out.update(new_pages(st))
-    for k in ("duty.html", "help.html", "feedback.html", "calendar.html", "class.html"):
+    for k in ("duty.html", "help.html", "feedback.html", "calendar.html", "class.html", "mood.html", "weekly.html", "academy.html"):
         asof[k] = json.loads(optional_json("duty.json", {})).get("asof", "") if k == "duty.html" else ""
     div = json.loads(read(ROOT / "data" / "dividends.json"))
-    counts = {"duty.html": "每日", "help.html": "", "feedback.html": "", "calendar.html": len(CAL_EVENTS()), "class.html": calendar_lessons.lessons()["total"],"learn.html": len(basics["terms"]), "news.html": "月刊",
+    counts = {"duty.html": "每日", "help.html": "", "feedback.html": "", "calendar.html": len(CAL_EVENTS()), "class.html": calendar_lessons.lessons()["total"], "mood.html": "6 種", "weekly.html": "每週", "academy.html": "","learn.html": len(basics["terms"]), "news.html": "月刊",
               "market.html": f'{len(uni["stock"]) + len(uni["etf"]):,}',
               "dividend.html": sum(1 for e in div["up"] if e[0] >= div["asof"]),
               "rates.html": len(json.loads(read(ROOT / "data" / "rates.json"))["banks"]), "index.html": 6, "sim.html": "100萬", "lab.html": "48 題", "study.html": "30 分鐘", "charter.html": "v1.1", "kb.html": json.loads(read(ROOT / "knowledge" / "governance" / "catalog.json"))["count"], "report.html": "每日", "desk.html": "每日", "exam.html": "每週", "corrections.html": len(json.loads(read(ROOT / "knowledge" / "corrections.zh.json"))["items"]),
@@ -354,8 +357,47 @@ def new_pages(st):
             "calendar.html": tpl("calendar.template.html").replace("/*CALENDAR*/", json.dumps(
                 {"events": CAL_EVENTS(), "ics": SITE_URL + "calendar.ics", "checked": json.loads(read(ROOT / "knowledge" / "calendar.zh.json"))["checked"]},
                 ensure_ascii=False, separators=(",", ":"))),
+            "mood.html": tpl("mood.template.html").replace("/*MOODS*/", json.dumps(moods(), ensure_ascii=False, separators=(",", ":"))),
+            "weekly.html": tpl("weekly.template.html").replace("/*WEEKLY*/", json.dumps(weekly(), ensure_ascii=False, separators=(",", ":"))),
+            "academy.html": academy(),
             "class.html": tpl("class.template.html").replace("/*LESSONS*/", json.dumps(calendar_lessons.lessons(), ensure_ascii=False, separators=(",", ":"))),
             "feedback.html": tpl("feedback.template.html").replace("<!--FEEDBACK-BUTTON-->", btn)}
+
+
+def advisors_meta():
+    """六位理專的名字、圖示、代表色（從首頁的 ADVISORS 抓，與關於本站同一份）"""
+    src = read(WEB / "index.template.html")
+    return [dict(zip(("key", "name", "emoji", "tape", "style"), m)) for m in re.findall(
+        r'\{key:"(\w+)",name:"([^"]+)",emoji:"([^"]+)",tape:"([^"]+)".*?style:"([^"]+)"', src)]
+
+
+def moods():
+    """CR-022 心情對應：固定文字＋書庫裡對應的那本書"""
+    m = json.loads(read(ROOT / "knowledge" / "moods.zh.json"))
+    shelf = json.loads(read(ROOT / "knowledge" / "bookshelf.zh.json"))
+    books = {b["code"]: b for k, v in shelf.items() if isinstance(v, list) for b in v}
+    return {"moods": m["moods"], "books": {x["book"]: books[x["book"]] for x in m["moods"]}, "adv": advisors_meta()}
+
+
+def weekly():
+    """CR-022 理專週觀察：每日存檔依週整理成每人一段"""
+    import weekly_notes
+    A = {a["key"]: a for a in advisors_meta()}
+    return [{"week": w["week"], "from": w["from"], "to": w["to"], "n": w["n"],
+             "items": [{"name": a["name"], "emoji": A.get(k, {}).get("emoji", ""), "tape": A.get(k, {}).get("tape", "#f1e2d6"),
+                        "text": weekly_notes.sentence(a)} for k, a in w["adv"].items()]} for w in weekly_notes.weeks()]
+
+
+def academy():
+    """CR-022 研究室：治理個案文章；數字依 repo 現況填入"""
+    log = read(ROOT / "docs" / "變更紀錄.md")
+    tests = sum(len(re.findall(r"^def test_", read(p), re.M)) for p in (ROOT / "tests").glob("test_*.py"))
+    uni = json.loads(read(ROOT / "data" / "universe.json"))
+    n_pages = len(META) - len(UNLISTED) + len(uni["stock"]) + len(uni["etf"]) + len(list((ROOT / "data" / "archive").glob("*.json")))
+    return (tpl("academy.template.html").replace("__CR_N__", str(len(re.findall(r"^\| CR-\d{3} \|", log, re.M))))
+            .replace("__ERR_N__", str(len(json.loads(read(ROOT / "knowledge" / "corrections.zh.json"))["items"])))
+            .replace("__TEST_N__", str(tests)).replace("__PAGE_N__", f"{n_pages:,}")
+            .replace("__ASOF__", datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")))
 
 
 def feed(limit=40):
@@ -429,7 +471,7 @@ def main():
         dest = Path(sys.argv[2])
         for name, html in out.items():
             if name in ("404.html", "status.html", "study.html", "charter.html", "corrections.html", "report.html", "desk.html", "kb.html", "exam.html",
-                        "duty.html", "help.html", "feedback.html", "calendar.html", "class.html"):
+                        "duty.html", "help.html", "feedback.html", "calendar.html", "class.html", "mood.html", "weekly.html", "academy.html"):
                 continue
             (dest / name).write_text(html, encoding="utf-8")
             print(f"ok  {dest / name}")

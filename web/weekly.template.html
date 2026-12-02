@@ -1,0 +1,29 @@
+<title>理專週觀察</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+/* Layout: 理專週觀察（CR-022）。每週一篇：六位理專各一段（工作天數、前三名變動、互評、盲點、週考）。資料由 scripts/weekly_notes.py 從每日存檔整理。 */
+/*BASECSS*/
+.who{border:2px solid var(--line);border-radius:18px;background:#fff;padding:10px 14px;margin-top:10px;border-left:8px solid var(--tape)}
+.who b{font-size:17px}
+</style>
+
+<div class="wrap">
+  <!--SITE-NAV-->
+  <header>
+    <h1>理專週觀察 🗒️</h1>
+    <p class="muted">參考德原觀音堂每週觀察 AI 志工的修學狀況：每週替六位理專各寫一段，只記錄他們<b>做了什麼</b>（上班幾天、換了幾次前三名、和同事互相提醒幾次、週考幾分），不比誰賺得多，也不排名。每一天的細節在<a href="day/">每日存檔</a>。</p>
+  </header>
+  <div id="weeks"></div>
+</div>
+
+<script>
+const W=/*WEEKLY*/;
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.getElementById("weeks").innerHTML=W.length?W.map((w,i)=>`<section class="box" style="margin-bottom:18px" id="${esc(w.week)}">
+  <h2>${esc(w.week)}（${esc(w.from)}～${esc(w.to)}，${w.n} 個交易日有紀錄）</h2>
+  ${w.items.map(a=>`<div class="who" style="--tape:${esc(a.tape)}"><b>${esc(a.emoji)} ${esc(a.name)}</b><p style="margin:4px 0 0">${esc(a.text)}</p></div>`).join("")}
+</section>`).join(""):`<p class="muted">還沒有存檔，第一個每日更新之後就會出現。</p>`;
+</script>
+<!--SITE-FOOT-->
