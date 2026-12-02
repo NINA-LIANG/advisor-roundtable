@@ -102,3 +102,67 @@ def test_trading_day_near_spans_lunar_new_year(monkeypatch):
     monkeypatch.setattr(fetch_twse.time, "sleep", lambda s: None)
     d, closes = fetch_twse.trading_day_near(dt.date(2026, 2, 12))
     assert d == open_day and closes == {"2330": 1800.0}
+
+
+# ---- CR-017：證交所網站連不上時，沿用上一份月收盤，只更新最新收盤 ----
+import json  # noqa: E402
+import urllib.error  # noqa: E402
+
+import pytest  # noqa: E402
+
+PREV_DATES = [f"2025{m:02d}27" for m in (11, 12)] + [f"2026{m:02d}27" for m in range(1, 11)] + ["20261127"]
+
+
+def prev_file(tmp_path, asof="2026-11-27"):
+    prev = {"asof": asof, "dates": PREV_DATES,
+            "stocks": [{"c": "2330", "n": "台積電", "p": 2400.0, "m": [1000.0 + i for i in range(12)], "i": "24"}],
+            "etfs": [{"c": "0050", "n": "元大台灣50", "p": 70.0, "m": [50.0 + i for i in range(12)], "i": "ETF",
+                      "t": "市值型", "cd": 1.2}]}
+    out = tmp_path / "tw.json"
+    out.write_text(json.dumps(prev, ensure_ascii=False), encoding="utf-8")
+    return out
+
+
+def site_down_get(url):
+    """OpenAPI 正常、證交所網站（MI_INDEX、TWT49U）全部拒絕連線：2026-12-01 實際發生的情形"""
+    if "STOCK_DAY_ALL" in url and "AVG" not in url:
+        return [{"Code": "2330", "Name": "台積電", "TradeValue": "71537000000", "ClosingPrice": "2450.00",
+                 "Change": "50.0000", "Date": "1151201"},
+                {"Code": "0050", "Name": "元大台灣50", "TradeValue": "9000000000", "ClosingPrice": "72.00",
+                 "Change": "1.0000", "Date": "1151201"}]
+    if "STOCK_DAY_AVG_ALL" in url:
+        return []
+    if "BWIBBU_ALL" in url:
+        return [{"Code": "2330", "PEratio": "28.1", "DividendYield": "0.9", "PBratio": "9.7"}]
+    if "t187ap03_L" in url:
+        return [{"公司代號": "2330", "產業別": "24"}]
+    raise urllib.error.URLError("[Errno 111] Connection refused")
+
+
+def run_main(monkeypatch, out, today):
+    monkeypatch.setattr(fetch_twse, "OUT", out)
+    monkeypatch.setattr(fetch_twse, "get", site_down_get)
+    monkeypatch.setattr(fetch_twse, "MIN_STOCKS", 1)
+    monkeypatch.setattr(fetch_twse, "MIN_ETFS", 1)
+    monkeypatch.setattr(fetch_twse.time, "sleep", lambda s: None)
+    real = fetch_twse.latest_day_all
+    monkeypatch.setattr(fetch_twse, "latest_day_all", lambda: real(today=today))
+    fetch_twse.main()
+    return json.loads(out.read_text(encoding="utf-8"))
+
+
+def test_site_down_keeps_month_history_and_updates_latest_close(monkeypatch, tmp_path):
+    out = prev_file(tmp_path)
+    d = run_main(monkeypatch, out, dt.date(2026, 12, 1))
+    assert d["asof"] == "2026-12-01" and d["m_asof"] == "2026-11-27"
+    assert d["dates"] == PREV_DATES[:12] + ["20261201"]
+    s, e = d["stocks"][0], d["etfs"][0]
+    assert (s["p"], s["m"], s["pe"]) == (2450.0, [1000.0 + i for i in range(12)], 28.1)
+    assert (e["p"], e["cd"], e["dy"]) == (72.0, 1.2, round(1.2 / 72 * 100, 2))
+
+
+def test_site_down_with_stale_previous_file_still_fails(monkeypatch, tmp_path):
+    out = prev_file(tmp_path, asof="2026-10-01")
+    with pytest.raises(urllib.error.URLError):
+        run_main(monkeypatch, out, dt.date(2026, 12, 1))
+    assert json.loads(out.read_text(encoding="utf-8"))["asof"] == "2026-10-01"  # 舊檔不動
