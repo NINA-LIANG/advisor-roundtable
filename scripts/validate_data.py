@@ -186,6 +186,8 @@ def validate(root=ROOT, today=None, steps=None):
                 notes.append(f"已經 {row['age']} 天沒更新（超過 {max_age} 天；連假期間屬正常）")
             if row["step"] == "failure":
                 notes.append("今天抓取失敗，沿用上一份資料")
+            if d.get("m_asof"):  # CR-017
+                notes.append(f"證交所月收盤抓不到，近一年走勢沿用 {d['m_asof']} 的資料（最新收盤已更新）")
             if notes:
                 row["state"], row["note"] = "warn", "；".join(notes)
                 warnings += [f"{fname}：{n}" for n in notes]

@@ -21,6 +21,7 @@ OpenAPI 偶爾會停在某一天好幾天不更新（2026-10 曾停在 10/22）�
 不決定比較基準，否則同一產業的樣本會隨每天的成交量變動（例：汽車類曾只剩兩檔，取到 341 倍那一檔）。
 ETF：代號 00 開頭、成交值超過 3000 萬元，另存在 "etfs"，多了 "t"（類型）與 "cd"（近一年配息）。
 月收盤 "m" 已依除權息還原，讓報酬與均值不會因配息而失真。
+CR-017：證交所網站連不上、抓不到月收盤時，沿用上一份的 "m" 與 "cd"，只更新最新收盤，並多寫 "m_asof"（月收盤是哪天那份算的）。
 """
 
 import datetime as dt
@@ -223,14 +224,8 @@ def trading_day_near(day):
     raise RuntimeError(f"{day} 後一週都找不到交易資料")
 
 
-def main():
-    rows, asof, from_site = latest_day_all()
-    day_all = {r["Code"]: r for r in rows}
-    avg = {r["Code"]: r for r in optional(lambda: get(f"{OPENAPI}/exchangeReport/STOCK_DAY_AVG_ALL"), [], "月均價")}
-    bw = optional(lambda: site_bwibbu(asof), {}, "網站本益比") if from_site else {}
-    bw = bw or {r["Code"]: r for r in get(f"{OPENAPI}/exchangeReport/BWIBBU_ALL")}
-    ind = {r["公司代號"]: r["產業別"] for r in get(f"{OPENAPI}/opendata/t187ap03_L")}
-    # 過去 12 個月，每月同一天附近的交易日
+def month_history(asof):
+    """過去 12 個月、每月同一天附近的交易日與當天全市場收盤。"""
     dates, months = [], []
     for k in range(12, 0, -1):
         y, m = divmod(asof.month - 1 - k, 12)
@@ -238,9 +233,41 @@ def main():
         d, closes = trading_day_near(target)
         dates.append(f"{d:%Y%m%d}")
         months.append(closes)
-    dates.append(f"{asof:%Y%m%d}")
+    return dates, months
 
-    events, cash = dividends(dates[0], dates[-1])
+
+def previous_history(prev, asof, err):
+    """CR-017：月收盤抓不到時，沿用上一份 tw.json 的 12 個月月收盤（已還原）與近一年配息，只更新最新收盤。
+
+    2026-11-30、12-01 證交所網站對 GitHub 主機回 502／拒絕連線，12 次月收盤裡只要一次失敗整支就失敗，
+    最新收盤明明抓到了也跟著丟掉，網站股價停在 11/27。上一份太舊（超過 31 天）或格式不對時照舊失敗。
+    回傳 (12 個月份日期, {代號: 上一份那一列})。
+    """
+    dates = prev.get("dates") or []
+    old_asof = prev.get("asof", "")
+    if len(dates) != 13 or not old_asof or (asof - dt.date.fromisoformat(old_asof)).days > 31:
+        raise err
+    print(f"warn  過去 12 個月月收盤抓取失敗（{err}），沿用上一份 {old_asof} 的月收盤與配息，只更新最新收盤", file=sys.stderr)
+    return dates[:12], {s["c"]: s for s in prev.get("stocks", []) + prev.get("etfs", [])}
+
+
+def main():
+    rows, asof, from_site = latest_day_all()
+    day_all = {r["Code"]: r for r in rows}
+    avg = {r["Code"]: r for r in optional(lambda: get(f"{OPENAPI}/exchangeReport/STOCK_DAY_AVG_ALL"), [], "月均價")}
+    bw = optional(lambda: site_bwibbu(asof), {}, "網站本益比") if from_site else {}
+    bw = bw or {r["Code"]: r for r in get(f"{OPENAPI}/exchangeReport/BWIBBU_ALL")}
+    ind = {r["公司代號"]: r["產業別"] for r in get(f"{OPENAPI}/opendata/t187ap03_L")}
+    prev_data = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    reused = None  # CR-017：沿用上一份月收盤時，{代號: 上一份那一列}
+    try:
+        dates, months = month_history(asof)
+        dates.append(f"{asof:%Y%m%d}")
+        events, cash = dividends(dates[0], dates[-1])
+    except Exception as e:  # noqa: BLE001  證交所網站連不上（502、拒絕連線、回非 JSON）
+        dates, reused = previous_history(prev_data, asof, e)
+        dates.append(f"{asof:%Y%m%d}")
+        months, events, cash = [], {}, {}
     stocks, etfs = [], []
     for code, r in day_all.items():
         tv, p = num(r.get("TradeValue")), num(r.get("ClosingPrice"))
@@ -249,10 +276,16 @@ def main():
             continue
         if not is_etf and not (len(code) == 4 and code.isdigit()):
             continue
-        m = [mc.get(code) for mc in months]
-        if any(v is None for v in m):
-            continue  # 上市未滿一年
-        m = adjust(m, dates[:12], [e for e in events.get(code, []) if e[0] > dates[0]])
+        if reused is not None:
+            if code not in reused:
+                continue  # 上一份沒有這檔（新上市或成交值剛過門檻），等月收盤抓得到再加入
+            m = reused[code]["m"]
+            cash[code] = reused[code].get("cd", 0)
+        else:
+            m = [mc.get(code) for mc in months]
+            if any(v is None for v in m):
+                continue  # 上市未滿一年
+            m = adjust(m, dates[:12], [e for e in events.get(code, []) if e[0] > dates[0]])
         seq = m + [p]
         if is_etf and any(not 0.45 < y / x < 2.2 for x, y in zip(seq, seq[1:])):
             continue  # ETF 期間內有分割或反分割，價格無法比較
@@ -277,16 +310,17 @@ def main():
     stocks.sort(key=lambda s: -s["tv"])
     etfs.sort(key=lambda s: -s["tv"])
     # 證交所偶爾回空表或欄位改名；筆數不對或日期倒退就不覆蓋，網站繼續用上一份好資料
-    prev = json.loads(OUT.read_text(encoding="utf-8")).get("asof", "") if OUT.exists() else ""
+    prev = prev_data.get("asof", "")
     if len(stocks) < MIN_STOCKS or len(etfs) < MIN_ETFS:
         sys.exit(f"fail  筆數太少（個股 {len(stocks)}、ETF {len(etfs)}），保留舊檔 {prev}")
     if f"{asof:%Y-%m-%d}" < prev:
         sys.exit(f"fail  資料日 {asof} 比舊檔 {prev} 還舊，保留舊檔")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     ind_pe, mkt_pe = peer_pe(bw, ind)
-    OUT.write_text(json.dumps({"asof": f"{asof:%Y-%m-%d}", "dates": dates, "stocks": stocks, "etfs": etfs,
-                               "ind_pe": ind_pe, "mkt_pe": mkt_pe},
-                              ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    out = {"asof": f"{asof:%Y-%m-%d}", "dates": dates, "stocks": stocks, "etfs": etfs, "ind_pe": ind_pe, "mkt_pe": mkt_pe}
+    if reused is not None:
+        out["m_asof"] = prev_data.get("m_asof") or prev  # 月收盤實際是哪一份資料算的
+    OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"ok  個股 {len(stocks)} 檔、ETF {len(etfs)} 檔，資料日 {asof}")
 
 
