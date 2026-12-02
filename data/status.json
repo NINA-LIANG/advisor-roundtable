@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-01 12:11",
+ "checked": "2026-12-02 12:22",
  "ok": true,
  "datasets": [
   {
@@ -9,10 +9,10 @@
    "page": "理專圓桌、模擬倉、考場",
    "asof": "2026-11-27",
    "count": 328,
-   "age": 4,
-   "state": "warn",
-   "note": "今天抓取失敗，沿用上一份資料",
-   "step": "failure"
+   "age": 5,
+   "state": "ok",
+   "note": "",
+   "step": "skipped"
   },
   {
    "key": "universe",
@@ -21,10 +21,10 @@
    "page": "台股全覽",
    "asof": "2026-11-30",
    "count": 2367,
-   "age": 1,
+   "age": 2,
    "state": "ok",
    "note": "",
-   "step": "success"
+   "step": "skipped"
   },
   {
    "key": "dividends",
@@ -33,10 +33,10 @@
    "page": "除權息行事曆",
    "asof": "2026-12-01",
    "count": 2005,
-   "age": 0,
+   "age": 1,
    "state": "ok",
    "note": "",
-   "step": "success"
+   "step": "skipped"
   },
   {
    "key": "rates",
@@ -45,10 +45,10 @@
    "page": "存款利率",
    "asof": "2026-12-01",
    "count": 37,
-   "age": 0,
+   "age": 1,
    "state": "ok",
    "note": "",
-   "step": "success"
+   "step": "skipped"
   },
   {
    "key": "etf_holdings",
@@ -57,10 +57,10 @@
    "page": "台股全覽",
    "asof": "2026-12-01",
    "count": 321,
-   "age": 0,
+   "age": 1,
    "state": "ok",
    "note": "",
-   "step": "success"
+   "step": "skipped"
   },
   {
    "key": "financials",
@@ -69,10 +69,10 @@
    "page": "台股全覽",
    "asof": "2026-12-01",
    "count": 1987,
-   "age": 0,
+   "age": 1,
    "state": "ok",
    "note": "",
-   "step": "success"
+   "step": "skipped"
   },
   {
    "key": "popular",
@@ -81,7 +81,7 @@
    "page": "人氣小報",
    "asof": "2026-10-22",
    "count": 20,
-   "age": 40,
+   "age": 41,
    "state": "ok",
    "note": "",
    "step": ""
@@ -92,17 +92,15 @@
  ],
  "crosscheck": "2026-11-27 沒有比對（抓不到證交所網站：<urlopen error [Errno 111] Connection refused>）",
  "errors": [],
- "warnings": [
-  "tw.json：今天抓取失敗，沿用上一份資料"
- ],
+ "warnings": [],
  "steps": {
-  "twse": "failure",
-  "crosscheck": "success",
-  "rates": "success",
-  "universe": "success",
-  "dividends": "success",
-  "holdings": "success",
-  "financials": "success"
+  "twse": "skipped",
+  "crosscheck": "skipped",
+  "rates": "skipped",
+  "universe": "skipped",
+  "dividends": "skipped",
+  "holdings": "skipped",
+  "financials": "skipped"
  },
- "run": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/46572413453"
+ "run": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/46809387430"
 }

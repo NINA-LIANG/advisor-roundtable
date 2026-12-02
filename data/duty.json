@@ -1,6 +1,6 @@
 {
  "asof": "2026-12-02",
- "generated": "2026-12-02 12:01",
+ "generated": "2026-12-02 12:22",
  "keep_days": 14,
  "posts": [
   {
@@ -32,6 +32,66 @@
   {
    "date": "2026-12-02",
    "runs": [
+    {
+     "date": "2026-12-02",
+     "t": "12:22",
+     "post": "每日更新",
+     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
+     "ev": "手動",
+     "state": "in_progress",
+     "min": null,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/46809387430"
+    },
+    {
+     "date": "2026-12-02",
+     "t": "12:21",
+     "post": "程式檢查",
+     "what": "每次修改都跑測試、檢查核心變更有沒有附變更單",
+     "ev": "合併後",
+     "state": "success",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/46809325584"
+    },
+    {
+     "date": "2026-12-02",
+     "t": "12:17",
+     "post": "程式檢查",
+     "what": "每次修改都跑測試、檢查核心變更有沒有附變更單",
+     "ev": "修改提案",
+     "state": "success",
+     "min": 1,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/46808795341"
+    },
+    {
+     "date": "2026-12-02",
+     "t": "12:17",
+     "post": "程式檢查",
+     "what": "每次修改都跑測試、檢查核心變更有沒有附變更單",
+     "ev": "修改提案",
+     "state": "success",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/46808795383"
+    },
+    {
+     "date": "2026-12-02",
+     "t": "12:13",
+     "post": "程式檢查",
+     "what": "每次修改都跑測試、檢查核心變更有沒有附變更單",
+     "ev": "修改提案",
+     "state": "failure",
+     "min": 1,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/46808341906"
+    },
+    {
+     "date": "2026-12-02",
+     "t": "12:10",
+     "post": "程式檢查",
+     "what": "每次修改都跑測試、檢查核心變更有沒有附變更單",
+     "ev": "修改提案",
+     "state": "failure",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/46807891948"
+    },
     {
      "date": "2026-12-02",
      "t": "11:54",
