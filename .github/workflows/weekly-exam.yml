@@ -32,10 +32,15 @@ jobs:
         with:
           node-version: "22"
       - name: 考試
+        # CR-027：週次是手動輸入的文字，用環境變數傳進來，不直接嵌進指令
+        env:
+          WEEK: ${{ inputs.week }}
         run: |
-          args=""
-          [ -n "${{ inputs.week }}" ] && args="--week ${{ inputs.week }}"
-          node scripts/weekly_exam.mjs $args --issue exam-issue.md
+          if [ -n "$WEEK" ]; then
+            node scripts/weekly_exam.mjs --week "$WEEK" --issue exam-issue.md
+          else
+            node scripts/weekly_exam.mjs --issue exam-issue.md
+          fi
       - name: 保存成績
         run: |
           git config user.name "weekly-exam-bot"

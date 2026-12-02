@@ -159,6 +159,21 @@ def check_crosscheck(root, tw_asof):
     return [], f"{c.get('checked', 0)} 檔和證交所 {tw_asof} 的公告一致"
 
 
+def tw_staleness(asof, today):
+    """CR-027：股價用「漏掉幾個交易日」判斷過期，不只看日曆天。
+    數 asof 之後、今天之前的星期一到五（今天的收盤可能還沒公布，不算）；漏 2 天以上就警告。
+    沒有讀休市表（避免多一次網路請求），所以連假會多警告，訊息裡註明。"""
+    try:
+        d = dt.date.fromisoformat(asof) + dt.timedelta(days=1)
+    except ValueError:
+        return ""
+    n = 0
+    while d < today:
+        n += d.weekday() < 5
+        d += dt.timedelta(days=1)
+    return f"已經漏掉 {n} 個交易日的收盤（{asof} 之後；遇到連假屬正常）" if n >= 2 else ""
+
+
 def validate(root=ROOT, today=None, steps=None):
     """回傳 (錯誤清單, 警告清單, 狀態)"""
     today = today or dt.datetime.now(TPE).date()
@@ -184,6 +199,8 @@ def validate(root=ROOT, today=None, steps=None):
             notes = []
             if row["age"] > max_age:
                 notes.append(f"已經 {row['age']} 天沒更新（超過 {max_age} 天；連假期間屬正常）")
+            elif key == "tw" and tw_staleness(row["asof"], today):
+                notes.append(tw_staleness(row["asof"], today))
             if row["step"] == "failure":
                 notes.append("今天抓取失敗，沿用上一份資料")
             if d.get("m_asof"):  # CR-017
