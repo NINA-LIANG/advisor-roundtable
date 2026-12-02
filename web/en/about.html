@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self' https://nina-liang.github.io/advisor-roundtable/; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>About Advisor Roundtable | Six AI advisors on Taiwan stocks and ETFs</title>
+<meta name="description" content="A research prototype on human-in-the-loop design: six fictional AI advisors judge Taiwan-listed stocks and ETFs with fixed, transparent rules and public data. Not investment advice.">
+<link rel="canonical" href="https://nina-liang.github.io/advisor-roundtable/en/about.html">
+<base href="https://nina-liang.github.io/advisor-roundtable/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="alternate" type="application/atom+xml" title="理專圓桌更新" href="https://nina-liang.github.io/advisor-roundtable/feed.xml">
+<link rel="alternate" hreflang="zh-Hant" href="https://nina-liang.github.io/advisor-roundtable/about.html"><link rel="alternate" hreflang="en" href="https://nina-liang.github.io/advisor-roundtable/en/about.html"><link rel="alternate" hreflang="x-default" href="https://nina-liang.github.io/advisor-roundtable/about.html">
+<meta name="theme-color" content="#fff7ef">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="理專圓桌">
+<meta property="og:title" content="About Advisor Roundtable | Six AI advisors on Taiwan stocks and ETFs">
+<meta property="og:description" content="A research prototype on human-in-the-loop design: six fictional AI advisors judge Taiwan-listed stocks and ETFs with fixed, transparent rules and public data. Not investment advice.">
+<meta property="og:url" content="https://nina-liang.github.io/advisor-roundtable/en/about.html">
+<meta property="og:image" content="https://nina-liang.github.io/advisor-roundtable/og/en-about.jpg">
+<meta name="twitter:image" content="https://nina-liang.github.io/advisor-roundtable/og/en-about.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="About Advisor Roundtable | Six AI advisors on Taiwan stocks and ETFs">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+/* CR-019 起新增頁面共用的底層樣式（與勘誤紀錄頁相同的配色與卡片），由 build_site.py 換進新頁面模板 */
+:root{
+  color-scheme:light;
+  --bg:#fff7ef; --card:#fffdfa; --ink:#4a3b32; --ink-soft:#7a675a; --line:#f1e2d6;
+  --pink:#f7b7c5; --apricot:#ffd9a0; --matcha:#c5ddb0; --sky:#b5d8f2; --sky-deep:#3d6f94; --lilac:#d9cdf2;
+  --shadow:0 6px 0 rgba(74,59,50,.06),0 12px 28px rgba(217,112,138,.12);
+  --f-display:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-body:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:linear-gradient(175deg,var(--bg) 0%,#f4f0ff 70%,#fff4e4 100%);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 56px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,40px)}
+h2{font-size:22px;margin-bottom:8px}
+p{margin:0 0 8px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:20px}
+.muted{color:var(--ink-soft)}
+a{color:var(--sky-deep)}
+.lead{font-size:17px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:7px 8px;text-align:left;border-bottom:1.5px dashed var(--line);vertical-align:top}
+.tbl th{font-size:12.5px;color:var(--ink-soft)}
+.scroll{overflow-x:auto}
+ul{margin:0;padding-left:1.3em}
+li{margin-bottom:4px}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;background:#f6efe8}
+.pill.ok{background:#eef6e6;color:#3f6a2c}.pill.bad{background:#ffe1e1;color:#a12b2b}.pill.run{background:#e8f3fc;color:#2d5f86}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:2px solid var(--line);border-radius:999px;padding:6px 16px;background:#fff;color:var(--ink);font:inherit;text-decoration:none;cursor:pointer}
+.btn.main{background:var(--apricot);border-color:#f3c47e;font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{border:2px solid var(--line);border-radius:20px;padding:12px 14px;background:#fff}
+.card h3{font-size:18px}
+details>summary{cursor:pointer;font-weight:700}
+
+.ennav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:8px 18px}.ennav a{color:var(--ink);text-decoration:none;min-height:32px;display:inline-flex;align-items:center}.ennav a[aria-current]{font-weight:700;text-decoration:underline}.ennav .brand{font-family:var(--f-display);font-size:18px;margin-right:auto}.note{background:#fffaf0;border:2px dashed #f3c47e;border-radius:16px;padding:10px 14px}main{display:flex;flex-direction:column;gap:18px}.box ol{margin:0;padding-left:1.4em}.box ol li{margin-bottom:8px}footer.enfoot{font-size:13px;color:var(--ink-soft);border-top:2px dashed var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="skip" href="https://nina-liang.github.io/advisor-roundtable/en/about.html#main" style="position:absolute;left:-9999px">Skip to content</a>
+<nav class="ennav" aria-label="Site"><a class="brand" href="en/about.html">✨ Advisor Roundtable</a><a href="en/about.html" aria-current="page">About</a><a href="en/charter.html">Charter</a><a href="en/exam.html">Weekly exam</a><a href="about.html" lang="zh-Hant" hreflang="zh-Hant">中文版</a></nav>
+<main id="main" tabindex="-1">
+<h1>About Advisor Roundtable 📖</h1>
+<p class="lead">A research prototype on <i>human-in-the-loop</i> and <i>human-on-the-loop</i> design, built around six fictional AI financial advisors and Taiwan stocks and ETFs.</p>
+
+<section class="box">
+  <h2>What this site is</h2>
+  <p>Six AI advisors, each following a different and fixed investing method, look at the same Taiwan-listed stocks and ETFs every trading day. They give their views side by side, question each other, and show every number and threshold they used. A person then sees where they agree and disagree, and decides for themselves.</p>
+  <p>Every rule-based judgment comes with its "why": which figures were used and what the cut-offs are. You can check the work yourself, or read how the other advisors push back.</p>
+  <p>The site is free, carries no ads and collects no personal data. Simulated portfolios and preferences stay in your own browser.</p>
+  <p>The principles the advisors must follow, their order of priority and how they may be changed are set out in the <a href="en/charter.html">Advisor Charter</a>.</p>
+</section>
+
+<section class="box">
+  <h2>The six advisors</h2>
+  <p class="muted">All six are fictional. Their backgrounds only make each school of investing easy to remember; they do not represent any real person, school or licence. Their judgments are the output of fixed rules, not improvisation by an AI, and are not guaranteed to be right.</p>
+  <div class="scroll"><table class="tbl">
+    <thead><tr><th>Advisor</th><th>Method</th><th>Looks at</th><th>Known blind spot</th></tr></thead>
+    <tbody>
+      <tr><td>📈 陳怡君</td><td>Technical</td><td>Trend of the monthly average against the three-month average, distance from the average, stop-loss on a broken support</td><td>Ignores whether the company makes money; gets shaken out in sideways markets</td></tr>
+      <tr><td>🌏 林思遠</td><td>Macro</td><td>Business-cycle indicator, central-bank rate direction, PMI, sector rotation</td><td>Cannot see differences between companies; signals are often 6–12 months early</td></tr>
+      <tr><td>📒 王建明</td><td>Value</td><td>P/E against the sector median, price-to-book, margin of safety</td><td>Cheap can get cheaper; growth stocks always look expensive; does not value ETFs</td></tr>
+      <tr><td>🚀 周以恆</td><td>Momentum</td><td>Six-month return, distance from the one-year high, return per unit of volatility</td><td>Falls fast when a trend reverses; needs strict exit discipline</td></tr>
+      <tr><td>🎲 張雅雯</td><td>Quant</td><td>Z-score of today's price against its one-year average, standard-deviation bands, whether the company is still profitable (or the ETF diversified)</td><td>When an industry changes, the past average stops meaning anything; it may be catching a falling knife</td></tr>
+      <tr><td>🍵 劉淑芬</td><td>Dividend</td><td>Cash dividend yield, dividends actually paid over the past year, price volatility, whether the company is profitable</td><td>Ignores growth; a high yield can come from a falling price or a one-off payout</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="box">
+  <h2>Where the data comes from</h2>
+  <p>Only public data. Every trading-day evening GitHub Actions fetches it, checks its quality and rebuilds the site. These are end-of-day snapshots, not live quotes. Whether each dataset updated today is shown on the <a href="status.html">data status page</a> (Chinese).</p>
+  <div class="scroll"><table class="tbl">
+    <thead><tr><th>Data</th><th>Source</th><th>Updated</th></tr></thead>
+    <tbody>
+      <tr><td>Closing prices, P/E, yield, 12 monthly closes of listed stocks and ETFs</td><td>Taiwan Stock Exchange (TWSE) open data</td><td>Every trading day</td></tr>
+      <tr><td>All listed and OTC stocks and ETFs; ex-dividend notices and results</td><td>TWSE and Taipei Exchange (TPEx) open data</td><td>Every trading day</td></tr>
+      <tr><td>Latest quarterly results and monthly revenue</td><td>TWSE and TPEx open data</td><td>Every trading day</td></tr>
+      <tr><td>ETF holdings and sector mix</td><td>Fund-house disclosures compiled by MoneyDJ</td><td>Weekly</td></tr>
+      <tr><td>Bank deposit rates</td><td>Central Bank of the Republic of China (Taiwan)</td><td>Every trading day</td></tr>
+      <tr><td>Monthly ranking of regular savings plans</td><td>TWSE monthly report</td><td>Monthly</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="box">
+  <h2>What this site does not do</h2>
+  <ul>
+    <li>It gives no investment advice and recommends nothing for anyone's personal situation. Under Taiwan's Securities Investment Trust and Consulting Act, giving securities recommendations for a fee requires a licence.</li>
+    <li>No live quotes, no order placing, no connection to brokerage accounts.</li>
+    <li>The advisors' labels and reference prices are rule outputs, not buy or sell instructions.</li>
+    <li>No countdown timers, leaderboards or "so many people bought this" nudges.</li>
+    <li>If your risk-profile quiz says "conservative", the advisors give no views on individual stocks, only on ETFs.</li>
+  </ul>
+</section>
+
+<section class="box">
+  <h2>Privacy</h2>
+  <p>No cookies, no accounts, no logins. Simulated holdings and page preferences are kept in your browser's local storage and never sent to a server; clearing your browser's site data deletes them. The site is hosted on GitHub Pages and uses Google Fonts; both services handle connection logs (such as IP addresses) under their own privacy policies.</p>
+</section>
+
+<section class="box">
+  <h2>Research use</h2>
+  <p>The rules, change log, regulations and domain knowledge built up while running the site are organised as a document library in which every entry has an ID, source, version and access level. It is the research setting of a master's thesis on whether an organisation's data-governance design helps generative AI answer questions about internal documents more accurately and without handing out what it should not. The experiment has not been run, and the site holds no research results. A draft case study of how the site itself is governed is on the <a href="academy.html">research page</a> (Chinese).</p>
+  <p>Source code and daily data are public on <a href="https://github.com/NINA-LIANG/advisor-roundtable" target="_blank" rel="noopener">GitHub</a>. Corrections and suggestions are welcome as Issues.</p>
+</section>
+
+</main>
+<footer class="enfoot">For demonstration and education only; not investment advice. Data from public sources such as the Taiwan Stock Exchange and Taipei Exchange (end-of-day snapshots, not live). The advisors are fictional; their picks are the output of fixed rules and are not guaranteed to be accurate. The site charges nothing, carries no ads and gives no personalised recommendations. Please make your own decisions and consult a qualified professional. <span lang="zh-Hant">示範與教育用途，非投資建議。</span> <a href="en/charter.html">Charter</a> · <a href="corrections.html">Corrections (Chinese)</a> · <a href="https://github.com/NINA-LIANG/advisor-roundtable" target="_blank" rel="noopener">Source on GitHub</a></footer>
+</div>
+</body>
+</html>

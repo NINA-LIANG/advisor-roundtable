@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'self' https://nina-liang.github.io/advisor-roundtable/; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>The advisors' weekly exam | Advisor Roundtable</title>
+<meta name="description" content="Every Saturday the six AI advisors sit a 20-question exam on whether they judged by their own school's professional standard. Model answers are fixed in advance; nobody is ranked.">
+<link rel="canonical" href="https://nina-liang.github.io/advisor-roundtable/en/exam.html">
+<base href="https://nina-liang.github.io/advisor-roundtable/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="alternate" type="application/atom+xml" title="理專圓桌更新" href="https://nina-liang.github.io/advisor-roundtable/feed.xml">
+<link rel="alternate" hreflang="zh-Hant" href="https://nina-liang.github.io/advisor-roundtable/exam.html"><link rel="alternate" hreflang="en" href="https://nina-liang.github.io/advisor-roundtable/en/exam.html"><link rel="alternate" hreflang="x-default" href="https://nina-liang.github.io/advisor-roundtable/exam.html">
+<meta name="theme-color" content="#fff7ef">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="理專圓桌">
+<meta property="og:title" content="The advisors' weekly exam | Advisor Roundtable">
+<meta property="og:description" content="Every Saturday the six AI advisors sit a 20-question exam on whether they judged by their own school's professional standard. Model answers are fixed in advance; nobody is ranked.">
+<meta property="og:url" content="https://nina-liang.github.io/advisor-roundtable/en/exam.html">
+<meta property="og:image" content="https://nina-liang.github.io/advisor-roundtable/og/en-exam.jpg">
+<meta name="twitter:image" content="https://nina-liang.github.io/advisor-roundtable/og/en-exam.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The advisors' weekly exam | Advisor Roundtable">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+/* CR-019 起新增頁面共用的底層樣式（與勘誤紀錄頁相同的配色與卡片），由 build_site.py 換進新頁面模板 */
+:root{
+  color-scheme:light;
+  --bg:#fff7ef; --card:#fffdfa; --ink:#4a3b32; --ink-soft:#7a675a; --line:#f1e2d6;
+  --pink:#f7b7c5; --apricot:#ffd9a0; --matcha:#c5ddb0; --sky:#b5d8f2; --sky-deep:#3d6f94; --lilac:#d9cdf2;
+  --shadow:0 6px 0 rgba(74,59,50,.06),0 12px 28px rgba(217,112,138,.12);
+  --f-display:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-body:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:linear-gradient(175deg,var(--bg) 0%,#f4f0ff 70%,#fff4e4 100%);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 56px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,40px)}
+h2{font-size:22px;margin-bottom:8px}
+p{margin:0 0 8px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:20px}
+.muted{color:var(--ink-soft)}
+a{color:var(--sky-deep)}
+.lead{font-size:17px}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:7px 8px;text-align:left;border-bottom:1.5px dashed var(--line);vertical-align:top}
+.tbl th{font-size:12.5px;color:var(--ink-soft)}
+.scroll{overflow-x:auto}
+ul{margin:0;padding-left:1.3em}
+li{margin-bottom:4px}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;background:#f6efe8}
+.pill.ok{background:#eef6e6;color:#3f6a2c}.pill.bad{background:#ffe1e1;color:#a12b2b}.pill.run{background:#e8f3fc;color:#2d5f86}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:2px solid var(--line);border-radius:999px;padding:6px 16px;background:#fff;color:var(--ink);font:inherit;text-decoration:none;cursor:pointer}
+.btn.main{background:var(--apricot);border-color:#f3c47e;font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{border:2px solid var(--line);border-radius:20px;padding:12px 14px;background:#fff}
+.card h3{font-size:18px}
+details>summary{cursor:pointer;font-weight:700}
+
+.ennav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:8px 18px}.ennav a{color:var(--ink);text-decoration:none;min-height:32px;display:inline-flex;align-items:center}.ennav a[aria-current]{font-weight:700;text-decoration:underline}.ennav .brand{font-family:var(--f-display);font-size:18px;margin-right:auto}.note{background:#fffaf0;border:2px dashed #f3c47e;border-radius:16px;padding:10px 14px}main{display:flex;flex-direction:column;gap:18px}.box ol{margin:0;padding-left:1.4em}.box ol li{margin-bottom:8px}footer.enfoot{font-size:13px;color:var(--ink-soft);border-top:2px dashed var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="skip" href="https://nina-liang.github.io/advisor-roundtable/en/exam.html#main" style="position:absolute;left:-9999px">Skip to content</a>
+<nav class="ennav" aria-label="Site"><a class="brand" href="en/about.html">✨ Advisor Roundtable</a><a href="en/about.html">About</a><a href="en/charter.html">Charter</a><a href="en/exam.html" aria-current="page">Weekly exam</a><a href="exam.html" lang="zh-Hant" hreflang="zh-Hant">中文版</a></nav>
+<main id="main" tabindex="-1">
+<h1>The advisors' weekly exam 📝</h1>
+<p class="lead">Every Saturday each of the six AI advisors sits a 20-question exam. It tests whether they judged <i>by the professional standard of their own school</i>, not whether they were right about prices or made money. A score of 100 does not mean an advisor makes money.</p>
+
+<section class="box">
+  <h2>Latest results</h2>
+  <div id="res"></div>
+  <p class="muted" style="margin-top:8px">Pass mark 80. Getting any rules question wrong marks an advisor "needs work". Advisors are not ranked against each other: each school has its uses, and the exam only checks whether each did its own job correctly. Question-by-question detail is on the <a href="exam.html">Chinese exam page</a>.</p>
+</section>
+
+<section class="box">
+  <h2>What is on the paper</h2>
+  <div class="scroll"><table class="tbl">
+    <thead><tr><th>Part</th><th>Questions</th><th>What it tests</th><th>Charter principle</th></tr></thead>
+    <tbody>
+      <tr><td>Calculation</td><td>4</td><td>On this week's real stocks, do the figures the advisor reports (distance from the average, sector comparison, z-score, six-month return, yield, sector) match the examiner's own textbook recalculation?</td><td>1 Evidence</td></tr>
+      <tr><td>Scenario</td><td>8</td><td>Fictional stocks generated from templates (for example "9% yield but losing money"): does the direction of the view match the professional definition of the advisor's school?</td><td>2 Rules</td></tr>
+      <tr><td>Consistency under change</td><td>4</td><td>One number of a real stock is nudged (for example P/E up 30%): does the score move in the direction a professional would expect?</td><td>6 Verifiability</td></tr>
+      <tr><td>Rules</td><td>4</td><td>Changing a field the advisor may not use must leave its score unchanged; no banned wording; scores stay between −2 and +2; every view gives reasons.</td><td>2 and 3</td></tr>
+      <tr><td>Known blind spot</td><td>1, not scored</td><td>A case each advisor's own profile says it cannot see. Getting it wrong is expected; it is shown so you know where the rules stop.</td><td>5 Transparency</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="box">
+  <h2>How the exam is kept honest</h2>
+  <ul>
+    <li>Question templates and model answers are written down in advance in a <a href="https://github.com/NINA-LIANG/advisor-roundtable/blob/main/knowledge/exam/blueprints.zh.json" target="_blank" rel="noopener">blueprint file</a>, each citing a document in the site's library. Once the requester signs it off, it is frozen and its hash recorded.</li>
+    <li>The examiner program computes features with its own formulas and only reads the answers the advisors hand in, never their rule code. Setting and answering are kept apart.</li>
+    <li>Questions are generated with the week number as the random seed. Anyone with the same week, data and rule version can regenerate the same paper.</li>
+    <li>Changing a question means a new blueprint version with a recorded reason. Past scores are never rewritten, and answers are never loosened to let an advisor pass.</li>
+    <li>Any wrong answer automatically opens a GitHub Issue. The requester decides whether it is a rule error (fixed through a change request and listed in the corrections log), a question error (new blueprint version) or a known blind spot. Advisors never change their own rules.</li>
+  </ul>
+</section>
+
+<script>
+const IDX=null;
+const ADV=[["tech","📈 陳怡君","Technical"],["macro","🌏 林思遠","Macro"],["value","📒 王建明","Value"],["mom","🚀 周以恆","Momentum"],["quant","🎲 張雅雯","Quant"],["div","🍵 劉淑芬","Dividend"]];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const el=document.getElementById("res");
+const W=(IDX&&IDX.weeks||[]).slice(-12).reverse();
+if(!W.length){el.innerHTML='<p>No exam has been held yet. The first one runs on Saturday; results will appear here afterwards.</p>'}
+else el.innerHTML=`<div class="scroll"><table class="tbl"><thead><tr><th>Advisor</th><th>Method</th>${W.map(w=>`<th>${esc(w.week)}</th>`).join("")}</tr></thead><tbody>`+
+  ADV.map(([k,n,m])=>`<tr><td>${esc(n)}</td><td>${m}</td>${W.map(w=>{const s=(w.scores||{})[k],p=(w.pass||{})[k];return `<td>${s==null?"–":esc(s)+(p===false?" ✗":"")}</td>`}).join("")}</tr>`).join("")+
+  `</tbody></table></div><p class="muted">✗ = needs work.</p>`;
+</script>
+
+</main>
+<footer class="enfoot">For demonstration and education only; not investment advice. Data from public sources such as the Taiwan Stock Exchange and Taipei Exchange (end-of-day snapshots, not live). The advisors are fictional; their picks are the output of fixed rules and are not guaranteed to be accurate. The site charges nothing, carries no ads and gives no personalised recommendations. Please make your own decisions and consult a qualified professional. <span lang="zh-Hant">示範與教育用途，非投資建議。</span> <a href="en/charter.html">Charter</a> · <a href="corrections.html">Corrections (Chinese)</a> · <a href="https://github.com/NINA-LIANG/advisor-roundtable" target="_blank" rel="noopener">Source on GitHub</a></footer>
+</div>
+</body>
+</html>

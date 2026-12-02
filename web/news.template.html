@@ -182,7 +182,8 @@ function legend(el,map){el.innerHTML=Object.entries(map).map(([k,c])=>`<span sty
 
 $("issue").textContent=`${ym(D.issue)}號 · ${D.issue} 出刊`;
 // 證交所約在每月第 7 個營業日公布上月定期定額排行，下一期跟著它出刊
-{const [y,m]=D.issue.split("-").map(Number),n=new Date(y,m,1);$("nextIssue").textContent=`下期預計 ${n.getFullYear()} 年 ${n.getMonth()+1} 月 10 日前後`}
+// CR-023：定期定額排行由每日更新自動抓（scripts/fetch_popular.py），證交所公布 N 月資料是在 N+1 月第 7 個營業日
+{const [y,m]=D.dca_month.split("-").map(Number),n=new Date(y,m+1,1);$("nextIssue").textContent=`下期（${n.getMonth()===0?12:n.getMonth()} 月資料）預計 ${n.getFullYear()} 年 ${n.getMonth()+1} 月 10 日前後自動出刊`}
 
 // 頭版：定期定額 ETF
 const e=D.dca_etf, first=e[0], etfTotal=e.reduce((s,r)=>s+r[2],0);
@@ -192,14 +193,14 @@ $("leadH").textContent=`${first[1]}定期定額衝上 ${wan(first[2])}戶，台�
 $("leadDeck").textContent=`${ym(D.dca_month)}定期定額前 20 名 ETF 中，市值型合計 ${wan(mk)}戶，是高股息型（${wan(hi)}戶）的 ${(mk/hi).toFixed(1)} 倍。`;
 $("leadP1").textContent=`證交所每月公布定期定額扣款戶數最多的股票與 ETF。${ym(D.dca_month)}，${first[1]}（${first[0]}）以 ${first[2].toLocaleString("zh-TW")} 戶遙遙領先，是第 2 名的 ${(first[2]/e[1][2]).toFixed(1)} 倍。第 2、3 名是兩檔高股息 ETF：${e[1][1]}與${e[2][1]}，各約 ${wan(e[1][2])}戶。`;
 const actives=e.filter(r=>r[3]==="主動式"), abroad=e.filter(r=>r[3]==="海外");
-$("leadP2").textContent=`值得注意的是主動式 ETF：${actives.map(r=>`${r[1]}（${wan(r[2])}戶）`).join("、")}已經擠進前 20。投資海外的則有 ${abroad.map(r=>r[1]).join("、")}，合計約 ${wan(abroad.reduce((s,r)=>s+r[2],0))}戶。這個月全市場定期定額扣款總金額 ${wan(D.market.dca_amount)}元。`;
+$("leadP2").textContent=`值得注意的是主動式 ETF：${actives.map(r=>`${r[1]}（${wan(r[2])}戶）`).join("、")}已經擠進前 20。投資海外的則有 ${abroad.map(r=>r[1]).join("、")}，合計約 ${wan(abroad.reduce((s,r)=>s+r[2],0))}戶。${ym(D.market.month)}全市場定期定額扣款總金額 ${wan(D.market.dca_amount)}元。`+(()=>{const p=D.dca_prev;if(!p||!p.etf||p.etf[first[0]]==null)return"";const d=first[2]-p.etf[first[0]];return `${first[1]}比${ym(p.month)}${d>=0?"多":"少"} ${Math.abs(d).toLocaleString("zh-TW")} 戶。`})();
 bars($("etfBars"),e.slice(0,12),r=>TYPE_C[r[3]]||"#999",v=>wan(v)+"戶");
 legend($("etfLegend"),TYPE_C);
 $("etfCap").textContent=`圖：${ym(D.dca_month)}定期定額交易戶數前 12 名 ETF。資料：證交所。`;
 
 // 個股版
 const s=D.dca_stock, fin=s.filter(r=>r[3]==="金融");
-$("stkH").textContent=`台積電一檔抵 ${Math.floor(s[0][2]/s[1][2])} 個玉山金；前 20 名金融股占 ${fin.length} 席`;
+$("stkH").textContent=`${s[0][1]}一檔抵 ${Math.floor(s[0][2]/s[1][2])} 個${s[1][1]}；前 20 名金融股占 ${fin.length} 席`;
 $("stkP").textContent=`個股定期定額，${s[0][1]}有 ${wan(s[0][2])}戶，第二名${s[1][1]}只有 ${wan(s[1][2])}戶。前 20 名裡有 ${fin.length} 檔是金控或銀行，合計 ${wan(fin.reduce((a,r)=>a+r[2],0))}戶，存股族偏好「穩定配息的金融股」很明顯。`;
 bars($("stkBars"),s.slice(0,10),r=>IND_C[r[3]]||"#999",v=>wan(v)+"戶");
 $("stkCap").textContent=`圖：${ym(D.dca_month)}定期定額前 10 名個股（顏色：綠＝金融、藍＝半導體、紫＝電子）。資料：證交所。`;

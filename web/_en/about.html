@@ -1,0 +1,64 @@
+<h1>About Advisor Roundtable 📖</h1>
+<p class="lead">A research prototype on <i>human-in-the-loop</i> and <i>human-on-the-loop</i> design, built around six fictional AI financial advisors and Taiwan stocks and ETFs.</p>
+
+<section class="box">
+  <h2>What this site is</h2>
+  <p>Six AI advisors, each following a different and fixed investing method, look at the same Taiwan-listed stocks and ETFs every trading day. They give their views side by side, question each other, and show every number and threshold they used. A person then sees where they agree and disagree, and decides for themselves.</p>
+  <p>Every rule-based judgment comes with its "why": which figures were used and what the cut-offs are. You can check the work yourself, or read how the other advisors push back.</p>
+  <p>The site is free, carries no ads and collects no personal data. Simulated portfolios and preferences stay in your own browser.</p>
+  <p>The principles the advisors must follow, their order of priority and how they may be changed are set out in the <a href="en/charter.html">Advisor Charter</a>.</p>
+</section>
+
+<section class="box">
+  <h2>The six advisors</h2>
+  <p class="muted">All six are fictional. Their backgrounds only make each school of investing easy to remember; they do not represent any real person, school or licence. Their judgments are the output of fixed rules, not improvisation by an AI, and are not guaranteed to be right.</p>
+  <div class="scroll"><table class="tbl">
+    <thead><tr><th>Advisor</th><th>Method</th><th>Looks at</th><th>Known blind spot</th></tr></thead>
+    <tbody>
+      <tr><td>📈 陳怡君</td><td>Technical</td><td>Trend of the monthly average against the three-month average, distance from the average, stop-loss on a broken support</td><td>Ignores whether the company makes money; gets shaken out in sideways markets</td></tr>
+      <tr><td>🌏 林思遠</td><td>Macro</td><td>Business-cycle indicator, central-bank rate direction, PMI, sector rotation</td><td>Cannot see differences between companies; signals are often 6–12 months early</td></tr>
+      <tr><td>📒 王建明</td><td>Value</td><td>P/E against the sector median, price-to-book, margin of safety</td><td>Cheap can get cheaper; growth stocks always look expensive; does not value ETFs</td></tr>
+      <tr><td>🚀 周以恆</td><td>Momentum</td><td>Six-month return, distance from the one-year high, return per unit of volatility</td><td>Falls fast when a trend reverses; needs strict exit discipline</td></tr>
+      <tr><td>🎲 張雅雯</td><td>Quant</td><td>Z-score of today's price against its one-year average, standard-deviation bands, whether the company is still profitable (or the ETF diversified)</td><td>When an industry changes, the past average stops meaning anything; it may be catching a falling knife</td></tr>
+      <tr><td>🍵 劉淑芬</td><td>Dividend</td><td>Cash dividend yield, dividends actually paid over the past year, price volatility, whether the company is profitable</td><td>Ignores growth; a high yield can come from a falling price or a one-off payout</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="box">
+  <h2>Where the data comes from</h2>
+  <p>Only public data. Every trading-day evening GitHub Actions fetches it, checks its quality and rebuilds the site. These are end-of-day snapshots, not live quotes. Whether each dataset updated today is shown on the <a href="status.html">data status page</a> (Chinese).</p>
+  <div class="scroll"><table class="tbl">
+    <thead><tr><th>Data</th><th>Source</th><th>Updated</th></tr></thead>
+    <tbody>
+      <tr><td>Closing prices, P/E, yield, 12 monthly closes of listed stocks and ETFs</td><td>Taiwan Stock Exchange (TWSE) open data</td><td>Every trading day</td></tr>
+      <tr><td>All listed and OTC stocks and ETFs; ex-dividend notices and results</td><td>TWSE and Taipei Exchange (TPEx) open data</td><td>Every trading day</td></tr>
+      <tr><td>Latest quarterly results and monthly revenue</td><td>TWSE and TPEx open data</td><td>Every trading day</td></tr>
+      <tr><td>ETF holdings and sector mix</td><td>Fund-house disclosures compiled by MoneyDJ</td><td>Weekly</td></tr>
+      <tr><td>Bank deposit rates</td><td>Central Bank of the Republic of China (Taiwan)</td><td>Every trading day</td></tr>
+      <tr><td>Monthly ranking of regular savings plans</td><td>TWSE monthly report</td><td>Monthly</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="box">
+  <h2>What this site does not do</h2>
+  <ul>
+    <li>It gives no investment advice and recommends nothing for anyone's personal situation. Under Taiwan's Securities Investment Trust and Consulting Act, giving securities recommendations for a fee requires a licence.</li>
+    <li>No live quotes, no order placing, no connection to brokerage accounts.</li>
+    <li>The advisors' labels and reference prices are rule outputs, not buy or sell instructions.</li>
+    <li>No countdown timers, leaderboards or "so many people bought this" nudges.</li>
+    <li>If your risk-profile quiz says "conservative", the advisors give no views on individual stocks, only on ETFs.</li>
+  </ul>
+</section>
+
+<section class="box">
+  <h2>Privacy</h2>
+  <p>No cookies, no accounts, no logins. Simulated holdings and page preferences are kept in your browser's local storage and never sent to a server; clearing your browser's site data deletes them. The site is hosted on GitHub Pages and uses Google Fonts; both services handle connection logs (such as IP addresses) under their own privacy policies.</p>
+</section>
+
+<section class="box">
+  <h2>Research use</h2>
+  <p>The rules, change log, regulations and domain knowledge built up while running the site are organised as a document library in which every entry has an ID, source, version and access level. It is the research setting of a master's thesis on whether an organisation's data-governance design helps generative AI answer questions about internal documents more accurately and without handing out what it should not. The experiment has not been run, and the site holds no research results. A draft case study of how the site itself is governed is on the <a href="academy.html">research page</a> (Chinese).</p>
+  <p>Source code and daily data are public on <a href="https://github.com/NINA-LIANG/advisor-roundtable" target="_blank" rel="noopener">GitHub</a>. Corrections and suggestions are welcome as Issues.</p>
+</section>

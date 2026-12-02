@@ -25,7 +25,7 @@ DATASETS = [
     ("rates", "rates.json", "銀行牌告利率", "存款利率", 7, "rates"),
     ("etf_holdings", "etf_holdings.json", "ETF 持股明細", "台股全覽", 10, "holdings"),
     ("financials", "financials.json", "上市櫃財報與月營收", "台股全覽", 10, "financials"),
-    ("popular", "popular.json", "人氣小報（人工整理）", "人氣小報", 45, None),
+    ("popular", "popular.json", "人氣小報（定期定額排行每月自動）", "人氣小報", 45, "popular"),
 ]
 ADVISORS = ("tech", "macro", "value", "mom", "quant", "div")
 ADVISOR_FIELDS = {"career": list, "risk": list, "criteria": list, "fields": list, "db": list, "blind": str, "client": str}

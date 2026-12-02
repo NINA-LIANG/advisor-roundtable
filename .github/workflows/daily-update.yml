@@ -14,7 +14,7 @@ on:
         description: 要更新哪些資料
         type: choice
         default: all
-        options: [all, twse, rates, universe, dividends, holdings, financials, 只重建網站]
+        options: [all, twse, rates, universe, dividends, holdings, financials, popular, 只重建網站]
 
 permissions:
   actions: read      # CR-019 值勤紀錄：讀各排程的執行紀錄
@@ -96,6 +96,12 @@ jobs:
         if: env.ONLY == 'all' || env.ONLY == 'financials'
         run: python scripts/fetch_financials.py
         continue-on-error: true
+      # CR-023 人氣小報：證交所每月公布上月定期定額排行，同一個月份已出刊就不重寫
+      - name: 抓定期定額排行（人氣小報）
+        id: popular
+        if: env.ONLY == 'all' || env.ONLY == 'popular'
+        run: python scripts/fetch_popular.py
+        continue-on-error: true
       - name: 資料品質檢查（沒過就不發佈）
         id: validate
         run: python scripts/validate_data.py --status data/status.json
@@ -140,7 +146,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           msg="data: $(date -u +%F) 證交所收盤與銀行牌告利率"
           save() {
-            git add data/*.json data/archive web/*.html web/sitemap.xml web/robots.txt web/feed.xml web/calendar.ics
+            git add data/*.json data/archive web/*.html web/en web/sitemap.xml web/robots.txt web/feed.xml web/calendar.ics
             git diff --cached --quiet || git commit -qm "$msg"
           }
           base=$(git rev-parse HEAD)
