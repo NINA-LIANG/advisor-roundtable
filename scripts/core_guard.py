@@ -56,6 +56,8 @@ CORE = [
     # CR-020 子頁面：存檔頁與首頁同一套保守型遮蔽；存檔寫過不改
     ("KYC 風險上限（存檔頁擋個股）", "scripts/site_pages.py", "// 理專憲章第四條「守風險」", "// 守風險：存檔頁結束"),
     ("每日存檔", "scripts/archive_days.py", None, None),
+    # CR-029 理專記憶：記什麼、怎麼濃縮與遺忘、學習筆記與自省提案的門檻，改了要變更單
+    ("理專記憶", "scripts/advisor_memory.mjs", None, None),
 ]
 
 

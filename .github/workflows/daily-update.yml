@@ -124,6 +124,10 @@ jobs:
       - name: 每日存檔
         run: python scripts/archive_days.py
         continue-on-error: true
+      # CR-029 理專記憶：從每日存檔與週考成績重建六位理專的工作筆記（選股規則與週考都不讀記憶）
+      - name: 理專記憶
+        run: node scripts/advisor_memory.mjs
+        continue-on-error: true
       # CR-019 值勤紀錄：最近 14 天每個排程幾點跑、成功或失敗（讀不到就沿用上一份）
       - name: 值勤紀錄
         run: python scripts/fetch_duty.py
@@ -146,7 +150,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           msg="data: $(date -u +%F) 證交所收盤與銀行牌告利率"
           save() {
-            git add data/*.json data/archive web/*.html web/en web/sitemap.xml web/robots.txt web/feed.xml web/calendar.ics
+            git add data/*.json data/archive data/memory web/*.html web/en web/sitemap.xml web/robots.txt web/feed.xml web/calendar.ics
             git diff --cached --quiet || git commit -qm "$msg"
           }
           base=$(git rev-parse HEAD)
