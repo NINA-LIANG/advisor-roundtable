@@ -59,15 +59,26 @@ PAGE_URL = {rel: url for url, rel in ARTIFACT_URLS.items()}
 MENU_LABEL = {"學": "學習", "查": "查資料", "做": "練習", "站": "關於"}
 # 實驗頁不放導覽列與目錄：論文第七版不含使用者實驗，倫理審查也還沒辦，只能透過研究者發的連結進入（目前暫停收資料）
 # 左側目錄：分組標題、副標，每項的圖示（數字由 pages() 依資料算）
-DRAWER = [("學", "打好基本功", [("learn.html", "🌱", "入門教室"), ("class.html", "📖", "每天一課"), ("mood.html", "🎐", "今天的心情"), ("news.html", "📰", "人氣小報")]),
-          ("查", "看懂市場資料", [("market.html", "📇", "台股全覽"), ("calendar.html", "📅", "投資行事曆"), ("dividend.html", "💰", "除權息行事曆"),
-                             ("rates.html", "🏦", "存款利率")]),
+DRAWER = [("學", "打好基本功", [("class.html", "📖", "投資教室"), ("mood.html", "🎐", "今天的心情"), ("news.html", "📰", "人氣小報")]),
+          ("查", "看懂市場資料", [("market.html", "📇", "台股全覽"), ("calendar.html", "📅", "行事曆"), ("rates.html", "🏦", "存款利率")]),
           ("做", "練習自己判斷", [("index.html", "✨", "理專圓桌"), ("desk.html", "🗂️", "理專辦公室"), ("sim.html", "🐷", "百萬模擬倉"),
-                             ("lab.html", "🧪", "理專考場"), ("exam.html", "📝", "理專週考"), ("weekly.html", "🗒️", "理專週觀察"),
-                             ("discipline.html", "🧭", "我的投資紀律")]),
-          ("站", "認識這個網站", [("about.html", "📖", "關於本站"), ("academy.html", "🎓", "研究室"), ("charter.html", "📜", "理專憲章"), ("corrections.html", "🔍", "勘誤紀錄"), ("kb.html", "📚", "文件庫"), ("report.html", "📋", "理專晨報"),
-                                 ("duty.html", "🕯️", "理專值勤"), ("status.html", "🩺", "資料狀態"),
-                                 ("help.html", "☎️", "求助專線"), ("feedback.html", "💌", "意見箱")])]
+                             ("exam.html", "📝", "理專考場"), ("discipline.html", "🧭", "我的投資紀律")]),
+          ("站", "認識這個網站", [("about.html", "📖", "關於本站"), ("academy.html", "🎓", "研究室"), ("charter.html", "📜", "理專憲章"), ("corrections.html", "🔍", "勘誤紀錄"), ("kb.html", "📚", "文件庫"),
+                                 ("report.html", "🩺", "每日檢查紀錄"), ("help.html", "☎️", "求助專線"), ("feedback.html", "💌", "意見箱")])]
+# CR-035 合併重複頁面：同一組在導覽只留一個入口（第一頁），頁首一排分頁切換；每頁網址不變，舊連結、分享與搜尋收錄都不受影響
+# 每組：(組名, [(頁面, 圖示, 分頁名稱, 一句話說明)])
+TABS = [("投資教室", [("class.html", "📖", "每天一課", "每天一個小觀念，三分鐘讀完"),
+                    ("learn.html", "🌱", "一頁看完重點", "心法、新手步驟、費用、迷思與名詞小抄，一次看完")]),
+        ("理專辦公室", [("desk.html", "🗂️", "今天的辦公室", "日誌、圓桌會議、共識表與虛擬帳戶"),
+                     ("weekly.html", "🗒️", "每週回顧", "每週替六位理專各寫一段")]),
+        ("理專考場", [("exam.html", "📝", "理專週考", "考六位理專：每週六自動考三科"),
+                    ("lab.html", "🧪", "抓錯練習", "考你：資料被故意弄壞，看你抓不抓得到")]),
+        ("行事曆", [("calendar.html", "📅", "投資行事曆", "月營收、財報、央行與聯準會、ETF 除權息"),
+                  ("dividend.html", "💰", "除權息", "全部個股與 ETF 的除權息預告、填息與殖利率排行")]),
+        ("每日檢查紀錄", [("report.html", "📋", "理專檢查", "理專晨報：資料、分數、禁語、數字有沒有對"),
+                      ("duty.html", "🕯️", "排程紀錄", "每個自動排程幾點跑、成功或失敗"),
+                      ("status.html", "🩺", "資料日期", "每份資料更新到哪一天、公開下載")])]
+TAB_OF = {rel: (name, items) for name, items in TABS for rel, *_ in items}
 DISCLAIMER = ("示範與教育用途，非投資建議。資料來自證交所、櫃買中心等公開資料（盤後快照，非即時）。"
               "理專皆為虛構角色，選股是固定規則的計算結果，不保證準確。本站不收費、不收廣告、不提供個人化推介；"
               "依證券投資信託及顧問法，提供有價證券推介建議並收取報酬須取得投顧執照。實際投資請自行判斷並諮詢合格專業人員。")
@@ -88,8 +99,8 @@ META = {
     "corrections.html": ("勘誤紀錄｜理專圓桌", "理專圓桌公開的錯誤與修正紀錄：錯在哪裡、為什麼會錯、怎麼修正，以及原始修正紀錄。"),
     "charter.html": ("理專憲章｜理專圓桌", "六位 AI 理專必須遵守的宗旨、六條根本原則與衝突時的優先順序，以及資料隱私與憲章的修改程序。"),
     "kb.html": ("文件庫｜理專圓桌", "理專圓桌的規章、變更紀錄、法規重點與業務知識，整理成有代號、出處、日期、版本與權限的文件庫；也是一份資料治理與生成式 AI 知識查詢論文的研究場域。"),
-    "exam.html": ("理專週考｜理專圓桌", "六位 AI 理專每週自動考三科：文件庫知識筆試、情境判斷、推薦事後驗證，外加底線檢查。標準答案來自文件庫、事先定稿的題型與真實股價，不是理專自己寫的。考的是專業，不是會不會賺錢。"),
-    "lab.html": ("理專考場｜理專圓桌", "參考 AIOpsLab 的故障注入評測：在台股資料裡埋入 48 種錯誤，看 AI 理專與看門狗能不能抓出來。"),
+    "exam.html": ("理專週考・理專考場｜理專圓桌", "六位 AI 理專每週自動考三科：文件庫知識筆試、情境判斷、推薦事後驗證，外加底線檢查。標準答案來自文件庫、事先定稿的題型與真實股價，不是理專自己寫的。考的是專業，不是會不會賺錢。"),
+    "lab.html": ("抓錯練習・理專考場｜理專圓桌", "考你，不是考理專：在台股資料裡故意埋入 48 種錯誤，看你、AI 理專與看門狗能不能抓出來。參考 AIOpsLab 的故障注入評測。"),
     "status.html": ("資料狀態｜理專圓桌", "理專圓桌每份資料的日期、筆數與更新狀態，以及公開資料下載與歷史快照。"),
     "404.html": ("找不到這一頁｜理專圓桌", "這個網址沒有內容，從這裡回到理專圓桌的各個頁面。"),
     "duty.html": ("理專今天做了什麼｜理專圓桌", "理專圓桌每一個自動排程的值勤紀錄：每日更新、上線巡檢、理專週考幾點開始、做了什麼、成功或失敗，最近 14 天全部公開。"),
@@ -282,11 +293,27 @@ def read(path):
     return path.read_text(encoding="utf-8")
 
 
+def same(rel, cur):
+    """導覽入口 rel 是不是目前這頁：同一組合併頁（CR-035）的任何一個分頁都算"""
+    return rel == cur or (cur in TAB_OF and TAB_OF[cur][1][0][0] == rel)
+
+
+def tabbar(cur):
+    """CR-035 合併頁頂端的分頁列：同組各頁互相切換，目前這頁標示 aria-current"""
+    if cur not in TAB_OF:
+        return ""
+    name, items = TAB_OF[cur]
+    links = "".join(
+        f'<a href="{PAGE_URL[rel]}" target="_blank" rel="noopener"{" aria-current=\"page\"" if rel == cur else ""}>'
+        f'<b><i aria-hidden="true">{ic}</i>{t}</b><small>{d}</small></a>' for rel, ic, t, d in items)
+    return f'<nav class="tabbar" aria-label="{name}的分頁"><span class="tabname">{name}</span><div class="tabs">{links}</div></nav>'
+
+
 def drawer(cur, counts):
     groups = []
     for g, sub, items in DRAWER:
         rows = "".join(
-            f'<a href="{PAGE_URL[rel]}" target="_blank" rel="noopener"{" aria-current=\"page\"" if rel == cur else ""}>'
+            f'<a href="{PAGE_URL[rel]}" target="_blank" rel="noopener"{" aria-current=\"page\"" if same(rel, cur) else ""}>'
             f'<i aria-hidden="true">{ic}</i><span>{t}</span><small>{counts.get(rel, "")}</small></a>' for rel, ic, t in items)
         groups.append(f'<div class="dgrp"><h4>{g}<small>{sub}</small></h4>{rows}</div>')
     return ('<div class="drawer-bg" hidden></div>'
@@ -316,9 +343,9 @@ def chrome(html, cur, asof, basics, counts, share=None):
     css = read(WEB / "_shared.css")
     menus = []
     for g, sub, items in DRAWER:
-        here = any(rel == cur for rel, _, _ in items)
+        here = any(same(rel, cur) for rel, _, _ in items)
         rows = "".join(
-            f'<a href="{PAGE_URL[rel]}" target="_blank" rel="noopener"{" aria-current=\"page\"" if rel == cur else ""}>'
+            f'<a href="{PAGE_URL[rel]}" target="_blank" rel="noopener"{" aria-current=\"page\"" if same(rel, cur) else ""}>'
             f'<i aria-hidden="true">{ic}</i>{t}</a>' for rel, ic, t in items)
         menus.append(f'<details class="dd"{" data-here" if here else ""}><summary>{MENU_LABEL[g]}</summary>'
                      f'<div class="ddm"><small>{sub}</small>{rows}</div></details>')
@@ -336,7 +363,7 @@ def chrome(html, cur, asof, basics, counts, share=None):
     # 主內容地標：導覽列之後到外層容器結束（模板第一個頂層 </div>）
     i = html.index("<!--SITE-NAV-->")
     j = html.index("\n</div>", i)
-    html = html[:i] + "<!--SITE-NAV-->\n<main id=\"main\" tabindex=\"-1\">" + html[i + 15:j] + "\n</main>" + html[j:]
+    html = html[:i] + "<!--SITE-NAV-->\n<main id=\"main\" tabindex=\"-1\">" + tabbar(cur) + html[i + 15:j] + "\n</main>" + html[j:]
     return html.replace("<!--SITE-NAV-->", nav, 1).replace("<!--SITE-FOOT-->", foot, 1)
 
 
