@@ -53,6 +53,7 @@ CORE = [
     # CR-018 理專週考：題型與標準答案定稿後凍結，考官程式改了等於改評分標準
     ("理專週考：題型與標準答案", "knowledge/exam/blueprints.zh.json", None, None),
     ("理專週考：考官程式", "scripts/weekly_exam.mjs", None, None),
+    ("理專週考：知識筆試出題與判分", "scripts/knowledge_exam.py", None, None),
     # CR-019 危機轉介：固定文字與專線，改一個字都算核心（參考德原觀音堂「實」層）
     ("危機轉介：固定文字與專線", "knowledge/crisis.zh.json", None, None),
     ("危機轉介：偵測與顯示", "web/_shared.js", "// CR-019 危機轉介", "// CR-019 分享"),

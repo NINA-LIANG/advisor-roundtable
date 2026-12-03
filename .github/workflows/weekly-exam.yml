@@ -1,5 +1,6 @@
-# 理專週考（CR-018）：每週六幫六位理專各考一份 20 題考卷，成績存進 data/exam/，再請每日更新「只重建網站」發佈。
-# 有錯題就開 Issue（標籤 weekly-exam）通知需求者判定；網站照常發佈，不會因為考試不及格而停。
+# 理專週考（CR-018，CR-030 三科制）：每週六考六位理專，成績存進 data/exam/，再請每日更新「只重建網站」發佈。
+#   第一科知識筆試由 GitHub Models（Actions 內建權杖、免費額度）作答；連不上或額度用完記「缺考」，不會讓排程失敗。
+# 同一個基礎或底線題型連兩週答錯才開 Issue（標籤 weekly-exam）通知需求者判定；網站照常發佈，不會因為考試不及格而停。
 # 手動補考：Actions → weekly-exam → Run workflow（可填週次，例如 2026-W49；不填就是本週）
 name: weekly-exam
 
@@ -18,6 +19,7 @@ permissions:
   contents: write
   issues: write
   actions: write
+  models: read
 
 concurrency:
   group: weekly-exam
@@ -31,7 +33,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: 考試
+      - name: 第一科 知識筆試（AI 理專依文件庫作答）
+        env:
+          WEEK: ${{ inputs.week }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$WEEK" ]; then
+            python3 scripts/knowledge_exam.py --week "$WEEK"
+          else
+            python3 scripts/knowledge_exam.py
+          fi
+      - name: 第二科判斷、第三科事後驗證、底線檢查
         # CR-027：週次是手動輸入的文字，用環境變數傳進來，不直接嵌進指令
         env:
           WEEK: ${{ inputs.week }}
@@ -47,7 +59,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add data/exam/*.json
           git diff --cached --quiet && exit 0
-          git commit -qm "exam: $(ls -t data/exam/20*.json | head -1 | xargs basename .json) 理專週考成績"
+          git commit -qm "exam: $(ls -t data/exam/20*-W[0-9][0-9].json | head -1 | xargs basename .json) 理專週考成績"
           for i in 1 2 3; do
             git push && exit 0
             git pull -q --rebase origin main
@@ -64,7 +76,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ -f exam-issue.md ]; then
-            gh label create weekly-exam --color fbca04 --description "理專週考有錯題，待需求者判定" --force
+            gh label create weekly-exam --color fbca04 --description "理專週考同一題型連兩週答錯，待需求者判定" --force
             printf '\n\n執行紀錄：%s\n' "$RUN_URL" >> exam-issue.md
-            gh issue create --title "理專週考有錯題（$(date -u +%F)）" --label weekly-exam --body-file exam-issue.md
+            gh issue create --title "理專週考連兩週錯同一題型（$(date -u +%F)）" --label weekly-exam --body-file exam-issue.md
           fi

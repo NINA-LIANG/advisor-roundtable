@@ -1,9 +1,9 @@
 {
  "_note": "文件庫目錄（自動產生，請勿手改；改原始檔案後執行 python scripts/build_catalog.py）。CR-016。",
  "asof": "2026-12-03",
- "count": 263,
+ "count": 264,
  "by_layer": {
-  "1": 89,
+  "1": 90,
   "2": 44,
   "3": 130
  },
@@ -801,6 +801,23 @@
    "file": "docs/變更紀錄.md"
   },
   {
+   "code": "GOV-CR-030",
+   "layer": "1",
+   "category": "營運治理：變更單與變更分級",
+   "title": "變更單 CR-030",
+   "text": "變更單 CR-030。提出日期：2026-12-02；提出者：梁瑜庭（需求者）。變更內容：理專週考 v2 三科制自動考核（證明理專有專業知識，標準答案不再來自理專自己的規則）：(1) 第一科知識筆試 scripts/knowledge_exam.py，每人每週 20 題選擇題由文件庫段落自動產生並自我檢查（正確選項須出自來源段落、選項不重複、題幹不洩漏答案），AI 理專（GitHub Models 免費額度，角色業務分區人員、分區＝該理專）只讀 kb_gate 篩過的段落作答並附段落代號，答對且出處閘門放行才計分，連不上或額度用完記「缺考」不記 0 分；(2) 第二科判斷題＝基礎情境 5＋進階情境 5（原盲點題改計分，每人新增一個教科書陷阱題型）；(3) 第三科事後驗證記錄每人前五名、下週以真實股價對照，不計分；(4) 計算、變形一致、守則改為底線檢查（不計分、錯任一題列待改進）；(5) 專業分數＝0.5×筆試＋0.5×判斷，60 分及格且底線全過；(6) 同一個基礎或底線題型連兩週答錯才開 Issue；(7) 題型檔升 v2 並標為定案；workflow 加 models: read；週考頁與英文頁改寫。不改任何理專規則，黃金樣本不變。憲章依據：第一條「有據」、第二條「依規則」、第六條「可檢驗」。等級：功能變更＋地基變更（題型檔、考官、workflow、core_guard.py）。決定者與決定：梁瑜庭；2026-12-02 在專案對話選「照做，三科都做（用 AI 作答）」；2026-12-03 在專案對話選「解衝突後合併」，合併 #65 核准。狀態：已核准。對應 PR：#65。",
+   "source": "本站自撰",
+   "date": "2026-12-02",
+   "version": "",
+   "status": "已核准",
+   "roles": [
+    "staff",
+    "admin"
+   ],
+   "sensitivity": "內部限定",
+   "file": "docs/變更紀錄.md"
+  },
+  {
    "code": "GOV-CR-031",
    "layer": "1",
    "category": "營運治理：變更單與變更分級",
@@ -1089,8 +1106,8 @@
    "code": "GOV-PIL-09",
    "layer": "1",
    "category": "營運治理：變更單與變更分級",
-   "title": "柱子地圖：柱：理專週考（CR-018）",
-   "text": "柱子：柱：理專週考（CR-018）。主要檔案：knowledge/exam/blueprints.zh.json（題型與標準答案）、scripts/weekly_exam.mjs（考官）、web/exam.template.html、.github/workflows/weekly-exam.yml。屬於：題型檔與考官屬地基（評分標準）；成績頁屬權。",
+   "title": "柱子地圖：柱：理專週考（CR-018，CR-030 三科制）",
+   "text": "柱子：柱：理專週考（CR-018，CR-030 三科制）。主要檔案：knowledge/exam/blueprints.zh.json（題型與標準答案）、scripts/weekly_exam.mjs（考官）、scripts/knowledge_exam.py（知識筆試出題與判分）、web/exam.template.html、.github/workflows/weekly-exam.yml。屬於：題型檔與考官屬地基（評分標準）；成績頁屬權。",
    "source": "本站自撰",
    "date": "2026-11-05",
    "version": "初稿",

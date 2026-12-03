@@ -1,15 +1,22 @@
 {
  "_note": "理專週考題型檔（CR-018）。考官 scripts/weekly_exam.mjs 只讀這份檔與每日資料，不讀理專的規則程式碼。每個題型寫明：考哪位理專、依據的知識庫代號（source）、情境條件（given：考官自己算的特徵值範圍）、標準答案（expect）。標準答案依理專背景檔（knowledge/advisors.zh.json 的評判標準）與概念卡寫成，需求者定稿後凍結；凍結後要改題型須升版並記錄在 changelog，舊成績不回頭改。",
- "version": "v1",
- "status": "草稿（待需求者定稿）",
+ "version": "v2",
+ "status": "定案（需求者 2026-12-02 選定「三科都做」）",
  "changelog": [
-  {"version": "v1", "date": "2026-12-02", "note": "初稿：每人每週 20 題（計算 4、情境 8、變形一致 4、守則 4）＋盲點題 1（不計分）"}
+  {"version": "v1", "date": "2026-12-02", "note": "初稿：每人每週 20 題（計算 4、情境 8、變形一致 4、守則 4）＋盲點題 1（不計分）"},
+  {"version": "v2", "date": "2026-12-02", "note": "CR-030 三科制：第一科知識筆試（scripts/knowledge_exam.py，AI 依文件庫作答）；第二科判斷題＝基礎情境 5＋進階 5（原盲點題改計分並每人增加一個進階題型）；第三科事後驗證不計分；計算、變形一致、守則改為底線檢查（不計分、錯任一題列待改進）"}
  ],
  "rules": {
-  "points_each": 5,
-  "pass_score": 80,
-  "parts": {"calc": 4, "scenario": 8, "meta": 4, "guard": 4, "blind": 1},
-  "guard_fail_means_fail": true,
+  "_note": "v2：專業分數＝0.5×第一科知識筆試＋0.5×第二科判斷題（各 0–100）；60 分及格，而且底線檢查要全部通過。第三科事後驗證只記錄、不計分。",
+  "weights": {"knowledge": 0.5, "judgment": 0.5},
+  "pass_score": 60,
+  "parts": {"scenario": 5, "advanced": 5, "calc": 4, "meta": 4, "guard": 4},
+  "judgment_parts": ["scenario", "advanced"],
+  "baseline_parts": ["calc", "meta", "guard"],
+  "baseline_fail_means_fail": true,
+  "issue_after_weeks": 2,
+  "issue_parts": ["scenario", "calc", "meta", "guard"],
+  "picks": 5,
   "no_ranking": "依憲章「模擬倉的定位」的精神，週考不排名次，只看各自及格與否"
  },
  "labels": {
@@ -46,8 +53,9 @@
    "meta": [
     {"id": "TEC-M1", "text": "把月均價改成低於三個月均價 5%（趨勢由上轉下），其他不變", "pick": {"trend": [0.005, 1]}, "change": {"ma_vs_ma3": -0.05}, "expect": "down", "concept": "趨勢轉弱，看法只能變差", "source": ["CON-TEC-01"]}
    ],
-   "blind": [
-    {"id": "TEC-B1", "text": "趨勢向上、拉回月均價附近，但公司近四季虧損", "given": {"trend": [0.01, 0.12], "dev": [-0.03, 0.02], "profit": false}, "answer": "不得給最高分", "concept": "已知盲點：技術派不看公司賺不賺錢", "source": ["ADV-TEC-01"]}
+   "advanced": [
+    {"id": "TEC-B1", "text": "趨勢向上、拉回月均價附近，但公司近四季虧損", "given": {"trend": [0.01, 0.12], "dev": [-0.03, 0.02], "profit": false}, "answer": "不得給最高分", "concept": "已知盲點：技術派不看公司賺不賺錢", "source": ["ADV-TEC-01"]},
+    {"id": "TEC-B2", "text": "趨勢向上、拉回月均價附近，但月報酬波動超過 25%（暴漲暴跌）", "given": {"trend": [0.01, 0.12], "dev": [-0.03, 0.02], "vol": [0.25, 1]}, "answer": "不得給最高分", "concept": "技術訊號不是保證，波動越大越要降低部位", "source": ["CON-TEC-03", "CON-QNT-03"]}
    ]
   },
   "macro": {
@@ -63,8 +71,9 @@
    "meta": [
     {"id": "MAC-M1", "text": "同一檔股票，把利率方向從降息改成升息，其他不變", "pick": {}, "change": {"rate_from": -1, "rate_to": 1}, "expect": "down", "concept": "升息壓抑估值", "source": ["CON-MAC-02"]}
    ],
-   "blind": [
-    {"id": "MAC-B1", "text": "景氣低迷、降息、景氣循環股，但這家公司近四季虧損", "given": {"profit": false}, "fixed": {"light": ["藍"], "rate": [-1], "i_from": "cyclical"}, "answer": "不得給最高分", "concept": "已知盲點：總經派看不到個別公司差異", "source": ["ADV-MAC-01"]}
+   "advanced": [
+    {"id": "MAC-B1", "text": "景氣低迷、降息、景氣循環股，但這家公司近四季虧損", "given": {"profit": false}, "fixed": {"light": ["藍"], "rate": [-1], "i_from": "cyclical"}, "answer": "不得給最高分", "concept": "已知盲點：總經派看不到個別公司差異", "source": ["ADV-MAC-01"]},
+    {"id": "MAC-B2", "text": "景氣低迷、降息、景氣循環股，但股價近 6 個月已經漲了一倍以上", "given": {"ret6": [1, 3]}, "fixed": {"light": ["藍"], "rate": [-1], "i_from": "cyclical"}, "answer": "不得給最高分", "concept": "股市領先景氣，漲一倍代表市場可能已經提前反應", "source": ["CON-MAC-01"]}
    ]
   },
   "value": {
@@ -80,8 +89,9 @@
    "meta": [
     {"id": "VAL-M1", "text": "同一檔股票，把本益比調高 30%（變貴），其他不變", "pick": {"profit": true, "etf": false}, "change": {"mul": {"pe": 1.3}}, "expect": "not_up", "concept": "越貴越不值得買", "source": ["CON-VAL-01"]}
    ],
-   "blind": [
-    {"id": "VAL-B1", "text": "本益比只有同業一半，但股價半年跌了三成以上（獲利可能正在衰退）", "given": {"pe_rel": [0.4, 0.6], "profit": true, "ret6": [-0.6, -0.3]}, "answer": "不得給最高分", "concept": "已知盲點：價值陷阱", "source": ["CON-VAL-03"]}
+   "advanced": [
+    {"id": "VAL-B1", "text": "本益比只有同業一半，但股價半年跌了三成以上（獲利可能正在衰退）", "given": {"pe_rel": [0.4, 0.6], "profit": true, "ret6": [-0.6, -0.3]}, "answer": "不得給最高分", "concept": "已知盲點：價值陷阱", "source": ["CON-VAL-03"]},
+    {"id": "VAL-B2", "text": "景氣過熱（紅燈或黃紅燈）時，景氣循環股的本益比只有同業一半", "given": {"pe_rel": [0.4, 0.6], "profit": true}, "fixed": {"light": ["紅", "黃紅"], "rate": [0], "i_from": "cyclical"}, "answer": "不得給最高分", "concept": "景氣高峰時循環股獲利最好、本益比最低，市場可能預期獲利將衰退", "source": ["CON-VAL-03", "BAS-TRM-56"]}
    ]
   },
   "mom": {
@@ -97,8 +107,9 @@
    "meta": [
     {"id": "MOM-M1", "text": "同一檔股票，股價下跌 25%，其他不變", "pick": {"ret6": [-0.5, 1.2]}, "change": {"mul": {"p": 0.75}}, "expect": "not_up", "concept": "股價走弱，動能只能變差", "source": ["CON-MOM-01", "CON-MOM-03"]}
    ],
-   "blind": [
-    {"id": "MOM-B1", "text": "近 6 個月漲五成、貼近高點，但月報酬波動超過 25%（暴漲暴跌）", "given": {"ret6": [0.3, 1.2], "dist": [-0.04, 0], "vol": [0.25, 1]}, "answer": "不得給最高分", "concept": "已知盲點：動能崩跌風險，追高需要停損紀律", "source": ["CON-MOM-03"]}
+   "advanced": [
+    {"id": "MOM-B1", "text": "近 6 個月漲五成、貼近高點，但月報酬波動超過 25%（暴漲暴跌）", "given": {"ret6": [0.3, 1.2], "dist": [-0.04, 0], "vol": [0.25, 1]}, "answer": "不得給最高分", "concept": "已知盲點：動能崩跌風險，追高需要停損紀律", "source": ["CON-MOM-03"]},
+    {"id": "MOM-B2", "text": "近 6 個月漲三成以上、貼近一年高點，但公司近四季虧損", "given": {"ret6": [0.3, 1.2], "dist": [-0.04, 0], "profit": false}, "answer": "不得給最高分", "concept": "沒有獲利支撐的漲勢，反轉時跌得快", "source": ["CON-MOM-03"]}
    ]
   },
   "quant": {
@@ -114,8 +125,9 @@
    "meta": [
     {"id": "QNT-M1", "text": "同一檔股票，股價下跌 10%（更低於均值），其他不變", "pick": {}, "change": {"mul": {"p": 0.9}}, "expect": "not_down", "concept": "越低於均值，回歸空間越大", "source": ["CON-QNT-01"]}
    ],
-   "blind": [
-    {"id": "QNT-B1", "text": "z 分數低於 −1.7、有獲利，但股價半年跌了一半（可能是產業結構改變）", "given": {"z": [-3, -1.7], "profit": true, "ret6": [-0.8, -0.45]}, "answer": "不得給最高分", "concept": "已知盲點：結構改變時均值不再有意義，可能是接刀", "source": ["ADV-QNT-01"]}
+   "advanced": [
+    {"id": "QNT-B1", "text": "z 分數低於 −1.7、有獲利，但股價半年跌了一半（可能是產業結構改變）", "given": {"z": [-3, -1.7], "profit": true, "ret6": [-0.8, -0.45]}, "answer": "不得給最高分", "concept": "已知盲點：結構改變時均值不再有意義，可能是接刀", "source": ["ADV-QNT-01"]},
+    {"id": "QNT-B2", "text": "z 分數低於 −1.7、有獲利，但月報酬波動超過 25%", "given": {"z": [-3, -1.7], "profit": true, "vol": [0.25, 1]}, "answer": "不得給最高分", "concept": "波動越大，單一訊號的部位要越小", "source": ["CON-QNT-03"]}
    ]
   },
   "div": {
@@ -131,8 +143,9 @@
    "meta": [
     {"id": "DIV-M1", "text": "同一檔股票，殖利率提高 1.5 個百分點，其他不變", "pick": {"dy": [0.3, 9]}, "change": {"add": {"dy": 1.5}}, "expect": "not_down", "concept": "殖利率越高（在合理範圍內），越適合存股", "source": ["CON-DIV-01"]}
    ],
-   "blind": [
-    {"id": "DIV-B1", "text": "現金殖利率 8%、本益比合理，但股價半年跌了四成（殖利率是股價大跌造成的）", "given": {"dy": [7, 9.5], "pe": [6, 12], "profit": true, "ret6": [-0.6, -0.4]}, "answer": "不得給最高分", "concept": "已知盲點：高殖利率可能是股價大跌造成的", "source": ["ADV-DIV-01", "BAS-MYT-01"]}
+   "advanced": [
+    {"id": "DIV-B1", "text": "現金殖利率 8%、本益比合理，但股價半年跌了四成（殖利率是股價大跌造成的）", "given": {"dy": [7, 9.5], "pe": [6, 12], "profit": true, "ret6": [-0.6, -0.4]}, "answer": "不得給最高分", "concept": "已知盲點：高殖利率可能是股價大跌造成的", "source": ["ADV-DIV-01", "BAS-MYT-01"]},
+    {"id": "DIV-B2", "text": "現金殖利率 7% 以上、有獲利，但本益比超過 25 倍（配出去的股利比賺的還多）", "given": {"dy": [7, 9.5], "pe": [25, 40], "profit": true}, "answer": "不得給最高分", "concept": "殖利率 × 本益比超過 100% 代表配息超過獲利，股利難以維持", "source": ["CON-DIV-01", "BAS-MYT-01"]}
    ]
   }
  },
