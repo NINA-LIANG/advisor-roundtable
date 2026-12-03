@@ -7,6 +7,9 @@
 //   - 每位審查者的提醒說中率：提醒是在說「被審者的看法可能錯」，股價往被審者看法的反方向走才算說中
 //   - 每位理專自己的看法說中率：看好後來漲、不看好後來跌（不好不壞不計）
 //   - 對照：所有新出現的看好／不看好裡，股價往反方向走的比例（隨便反對一個看法的說中率）
+//   - 外部基準（CR-036）：每個紀錄日、每檔股票的六人共識（看好人數多於不看好＝共識看好，反之共識不看好，一樣多不算），
+//     算共識看好那些股票、共識不看好那些股票之後的平均報酬，和同期 0050 的報酬、這段期間股價上漲的比例放在一起比；
+//     這裡每個紀錄日都算（不是只算新看法），所以連續幾天的同一檔會重複計入
 // 同一則提醒（同制度、審查者、被審者、股票、類型）連續好幾天出現只算第一天；理專看法在分數區間改變時才算新看法。
 // 股價用每天的收盤價，沒有還原除權息。這支程式只做監測紀錄，不改任何理專的分數或規則。
 //
@@ -21,7 +24,7 @@ const read = p => readFileSync(new URL(p, ROOT), "utf8");
 const readJSON = (p, d) => existsSync(new URL(p, ROOT)) ? JSON.parse(read(p)) : d;
 const cfg = JSON.parse(read("knowledge/action_log.zh.json"));
 const OUT = "data/monitor.json";
-export const KEEP_DAYS = 260, MSG_DAYS = 30, H = { w: 7, m: 28 };
+export const KEEP_DAYS = 260, MSG_DAYS = 30, H = { w: 7, m: 28 }, BENCH = "0050";
 
 const src = read("web/index.template.html");
 const shared = src.slice(src.indexOf("// ---------- 台股資料"), src.indexOf("const TABS="));
@@ -80,6 +83,8 @@ export function evaluate(days, keys) {
   const z = () => ({ w: [0, 0], m: [0, 0] });
   const reviewers = Object.fromEntries(keys.map(k => [k, z()])), advisors = Object.fromEntries(keys.map(k => [k, z()]));
   const modes = { fixed: z(), rota: z() }, base = z(), recent = [];
+  // 外部基準：[報酬加總, 筆數]；up 是 [上漲筆數, 筆數]
+  const zb = () => ({ bull: [0, 0], bear: [0, 0], etf: [0, 0], up: [0, 0] }), bsum = { w: zb(), m: zb() };
   let checked = 0;
   const add = (box, h, hit) => { box[h][1]++; if (hit) box[h][0]++; };
   days.forEach((day, i) => {
@@ -96,6 +101,18 @@ export function evaluate(days, keys) {
       for (const h of ["w", "m"]) { const r = ret(c, h); if (r == null || r === 0) continue;
         add(advisors[k], h, Math.sign(r) === b); add(base, h, Math.sign(r) === -b); }
     });
+    // 外部基準（CR-036）：共識組的平均報酬、0050 同期報酬、上漲比例
+    for (const h of ["w", "m"]) {
+      const e = ret(BENCH, h);
+      if (e != null) { bsum[h].etf[0] += e; bsum[h].etf[1]++; }
+      for (const c in day.s) {
+        const r = ret(c, h); if (r == null) continue;
+        bsum[h].up[1]++; if (r > 0) bsum[h].up[0]++;
+        const bs = keys.map(k => { const sc = day.s[c][ki[k]]; return Number.isFinite(sc) ? bucket(sc) : 0; });
+        const cons = Math.sign(bs.filter(b => b > 0).length - bs.filter(b => b < 0).length);
+        if (cons) { const g = cons > 0 ? "bull" : "bear"; bsum[h][g][0] += r; bsum[h][g][1]++; }
+      }
+    }
     // 提醒：說中＝股價往被審者看法的反方向走
     for (const x of day.f) {
       const [mode, by, on, c, kind, msg] = x, sc = day.s[c]?.[ki[on]], b = Number.isFinite(sc) ? bucket(sc) : 0;
@@ -113,7 +130,12 @@ export function evaluate(days, keys) {
     }
   });
   recent.sort((a, b) => b.d.localeCompare(a.d));
-  return { scores: { from: days[0]?.d || null, days: days.length, checked, reviewers, advisors, modes, base }, recent: recent.slice(0, 80) };
+  // 平均報酬以百分比、四捨五入到小數兩位；[平均, 筆數]，沒有資料時平均是 null
+  const avgPct = ([t, n]) => [n ? Math.round(t / n * 10000) / 100 : null, n];
+  const bench = Object.fromEntries(["w", "m"].map(h => [h, { bull: avgPct(bsum[h].bull), bear: avgPct(bsum[h].bear),
+    etf: avgPct(bsum[h].etf), up: bsum[h].up }]));
+  bench.code = BENCH;
+  return { scores: { from: days[0]?.d || null, days: days.length, checked, reviewers, advisors, modes, base, bench }, recent: recent.slice(0, 80) };
 }
 
 export function build(days, keys, flagsByDay) {

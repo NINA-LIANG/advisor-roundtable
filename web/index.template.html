@@ -665,6 +665,8 @@ function monitor(){const R={};lastRes.forEach(r=>R[r.a.key]=r);
 const MON_LV={ok:"🟢",warn:"🟡",bad:"🔴",none:"⚪"};
 const pctS=x=>x==null?"—":(x>0?"+":"")+(x*100).toFixed(1)+"%";
 function rateCell(v){if(!v||!v[1])return `<span class="muted">待驗證</span>`;return v[1]<10?`${v[0]}/${v[1]}<span class="muted">（樣本不足）</span>`:`<b class="num">${Math.round(v[0]/v[1]*100)}%</b> <span class="muted num">${v[0]}/${v[1]}</span>`}
+// CR-036 外部基準：[平均報酬 %, 筆數]
+function benchCell(v){if(!v||!v[1]||v[0]==null)return `<span class="muted">待驗證</span>`;const t=`<b class="num">${v[0]>0?"+":""}${v[0].toFixed(2)}%</b> <span class="muted num">${v[1]} 筆</span>`;return v[1]<10?t+`<span class="muted">（樣本不足）</span>`:t}
 function monLayers(m){
  const cc=MON&&MON.data_check,ccLv=!cc?"none":cc.mismatches?"bad":cc.skipped?"warn":"ok";
  const hl=Object.values(m.H).map(h=>h.lv),dLv=hl.includes("bad")||ccLv==="bad"?"bad":hl.includes("warn")||ccLv==="warn"?"warn":"ok";
@@ -699,6 +701,13 @@ function renderMonitor(){const m=monitor(),lv={ok:"🟢 正常",warn:"🟡 注�
   <div class="log-box"><table class="log"><thead><tr><th>理專</th><th>約一週後</th><th>約一個月後</th></tr></thead><tbody>
   ${ADVISORS.map(a=>`<tr><td>${a.emoji} ${a.name}</td><td>${rateCell(sc.advisors[a.key]?.w)}</td><td>${rateCell(sc.advisors[a.key]?.m)}</td></tr>`).join("")}</tbody></table></div>
   <p class="muted" style="margin:0">看好的後來漲、不看好的後來跌才算說中；「不好不壞」不計。觀察清單 ${MON.watch} 檔加上每位理專當天前三名。</p>
+  ${sc.bench?`<div class="eyebrow" style="margin-top:6px">📐 外部基準：理專們的共識有沒有比放著不動好</div>
+  <div class="log-box"><table class="log"><thead><tr><th>比較對象</th><th>約一週後</th><th>約一個月後</th></tr></thead><tbody>
+  <tr><td>👍 共識看好的股票，平均報酬</td><td>${benchCell(sc.bench.w.bull)}</td><td>${benchCell(sc.bench.m.bull)}</td></tr>
+  <tr><td>👎 共識不看好的股票，平均報酬</td><td>${benchCell(sc.bench.w.bear)}</td><td>${benchCell(sc.bench.m.bear)}</td></tr>
+  <tr class="base"><td>📦 對照：同期買 0050 放著</td><td>${benchCell(sc.bench.w.etf)}</td><td>${benchCell(sc.bench.m.etf)}</td></tr>
+  <tr class="base"><td>📈 對照：這段期間股價上漲的比例</td><td>${rateCell(sc.bench.w.up)}</td><td>${rateCell(sc.bench.m.up)}</td></tr></tbody></table></div>
+  <p class="muted" style="margin:0">六位理專裡看好的人數多於不看好算「共識看好」，反之算「共識不看好」，一樣多不算。共識看好的平均報酬要高過共識不看好、也高過同期 0050，理專們的共識才有參考價值。每個紀錄日都算，連續幾天的同一檔會重複計入；股價沒有還原除權息；過去的報酬不代表未來。</p>`:""}
   <div class="eyebrow" style="margin-top:6px">${label(state)} 過去被提醒的紀錄</div>
   ${own.length?`<ul class="reviews">${own.map(x=>`<li><span>${x.w==null?"⏳":x.hit_w?"🎯":"❌"}</span><span><span class="tag">${x.d}｜${nm(x.by).emoji} ${nm(x.by).name} → ${nm(x.on).emoji} ${nm(x.on).name}</span><br>${x.msg}<br><span class="muted">一週後 ${pctS(x.w)}，一個月後 ${pctS(x.m)}${x.w==null?"（還沒到驗證日）":""}</span></span></li>`).join("")}</ul>`:`<p class="muted" style="margin:0">這檔最近沒有輪值審查的提醒紀錄（只記觀察清單與理專前三名）。</p>`}`}
  // 流程層
