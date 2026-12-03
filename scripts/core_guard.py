@@ -38,6 +38,9 @@ CORE = [
     ("每日動作紀錄與晨報（觀察清單）", "knowledge/action_log.zh.json", None, None),
     ("理專辦公室：日誌、互評對話與虛擬帳戶", "scripts/advisor_desk.mjs", None, None),
     ("理專辦公室：補記", "scripts/backfill_desk.mjs", None, None),
+    # CR-034 互相監測：輪值審查班表與提醒條件、事後對帳的算法，改了會改變監測結果與論文資料
+    ("互相監測：輪值審查", "web/index.template.html", "// ---------- 輪值審查（CR-034）", "// ---------- 輪值審查結束"),
+    ("互相監測：事後對帳", "scripts/monitor_ledger.mjs", None, None),
     ("機器閘門", "tests/test_charter.py", None, None),
     ("機器閘門", ".github/workflows/*.yml", None, None),
     # CR-016 文件庫：論文實驗的治理條件，改了會改變研究設計
@@ -57,6 +60,8 @@ CORE = [
     # CR-020 子頁面：存檔頁與首頁同一套保守型遮蔽；存檔寫過不改
     ("KYC 風險上限（存檔頁擋個股）", "scripts/site_pages.py", "// 理專憲章第四條「守風險」", "// 守風險：存檔頁結束"),
     ("每日存檔", "scripts/archive_days.py", None, None),
+    # CR-029 理專記憶：記什麼、怎麼濃縮與遺忘、學習筆記與自省提案的門檻，改了要變更單
+    ("理專記憶", "scripts/advisor_memory.mjs", None, None),
 ]
 
 

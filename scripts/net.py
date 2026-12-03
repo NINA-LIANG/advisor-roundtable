@@ -5,6 +5,7 @@
 """
 
 import http.client
+import http.cookiejar
 import sys
 import time
 import urllib.error
@@ -12,6 +13,14 @@ import urllib.request
 
 WAITS = (2, 4, 8)
 UA = "Mozilla/5.0 (compatible; advisor-roundtable; +https://github.com/NINA-LIANG/advisor-roundtable)"
+
+
+def with_cookies(req, timeout):
+    """CR-034：證交所網站有時先回 307 轉址、要求帶著它給的 cookie 再來一次；
+    urllib 預設不記 cookie，會在同一個網址來回轉到放棄（2026-12-01 起「HTTP Error 307」）。改用會記 cookie 的連線再試一次。"""
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+    with opener.open(req, timeout=timeout) as r:
+        return r.read()
 
 
 def fetch(url, data=None, headers=None, timeout=60, waits=WAITS):
@@ -22,9 +31,21 @@ def fetch(url, data=None, headers=None, timeout=60, waits=WAITS):
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
-            if wait is None or (e.code < 500 and e.code != 429):
-                raise
-            err = e
+            if 300 <= e.code < 400:
+                try:
+                    return with_cookies(req, timeout)
+                except urllib.error.HTTPError as e2:
+                    e = e2
+                except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead) as e2:
+                    e = urllib.error.URLError(e2)
+            if not isinstance(e, urllib.error.HTTPError):
+                if wait is None:
+                    raise e
+                err = e
+            elif wait is None or (e.code < 500 and e.code != 429):
+                raise e
+            else:
+                err = e
         # IncompleteRead：大檔（例如證交所 ISIN 清單約 5 MB）下載到一半連線被切斷，重抓通常就好
         except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead) as e:
             if wait is None:

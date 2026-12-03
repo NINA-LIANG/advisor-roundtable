@@ -79,6 +79,7 @@ li{margin-bottom:4px}
       <button class="tab" role="tab" type="button" data-p="office">📓 辦公室</button>
       <button class="tab" role="tab" type="button" data-p="report">📊 意見報表</button>
       <button class="tab" role="tab" type="button" data-p="books">🐷 六人帳戶</button>
+      <button class="tab" role="tab" type="button" data-p="memory">🧠 員工檔案</button>
     </div>
   </header>
 
@@ -162,12 +163,19 @@ li{margin-bottom:4px}
     <h2>持股與交易</h2>
     <div class="cards" id="acards"></div>
   </section>
+
+  <!-- 員工檔案（CR-029 理專記憶） -->
+  <section data-panel="memory" class="box" hidden>
+    <p class="notice">每位理專每天下班前，把今天做的事記進自己的工作筆記：前三名、換股、帳戶成交、提醒同事與被同事提醒、週考成績。最近 30 個上班日逐日保留，更早的濃縮成每週、每季摘要；週考、里程碑與學習筆記不會忘記。<b>記憶只影響理專怎麼說、怎麼反省，選股規則與週考都不讀記憶</b>（<a href="charter.html">理專憲章</a>第二條「依規則」）；自省提案只是草稿，沒有經需求者核准的變更單就不會生效。這裡不排名、不比較誰比較厲害。</p>
+    <p class="muted" id="msub"></p>
+    <div class="cards" id="mcards"></div>
+  </section>
 </div>
 
 <script>
 // CR-014：舊紀錄裡的「規則強烈偏多／規則偏多／規則中性／規則偏空」顯示時換成白話（很看好／有點看好／不好不壞／不看好）
 const PLAIN={"規則強烈偏多":"很看好","規則偏多":"有點看好","規則中性":"不好不壞","規則偏空":"不看好"},plainAll=x=>JSON.parse(JSON.stringify(x).replace(/規則強烈偏多|規則偏多|規則中性|規則偏空/g,m=>PLAIN[m]));
-const DESK=plainAll(/*DESK*/), BOOKS=/*BOOKS*/, ADV=/*ADVISORS*/;
+const DESK=plainAll(/*DESK*/), BOOKS=/*BOOKS*/, ADV=/*ADVISORS*/, MEM=/*MEMORY*/;
 const KEYS=ADV.map(a=>a.key), A=Object.fromEntries(ADV.map(a=>[a.key,a]));
 // 理專憲章第四條「守風險」：和首頁、晨報一樣，保守型使用者看不到個股（非 ETF）的意見與交易
 const KYC_BLOCK="保守型";
@@ -299,7 +307,34 @@ function renderBooks(){
       <div class="sec"><b>待成交</b><p>${esc(pend)}</p></div>
       <details><summary>最近的交易（${(B.trades[k]||[]).length} 筆）</summary>${tr.length?`<ul>${tr.map(t=>hideC(t.c)?`<li class="hidden-line">${esc(t.d)} ${HIDDEN}</li>`:`<li>${esc(t.d)} ${t.side==="買"?"買進":"賣出"} ${esc(t.c)} ${esc(t.n)} ${t.sh.toLocaleString()} 股 @ ${t.p}（手續費 ${t.fee}${t.tax?`、證交稅 ${t.tax}`:""}）<br><small class="muted">${esc(t.why)}（${esc(t.decided)} 決定）</small></li>`).join("")}</ul>`:'<p class="muted">還沒有成交。</p>'}</details></article>`}).join("");
 }
-renderOffice();renderReport();renderBooks();show(panel);
+// ---------- 員工檔案（CR-029 理專記憶）：只顯示，選股規則不讀這份資料 ----------
+const codes=xs=>xs.length?xs.map(c=>hideC(c)?HIDDEN:esc(c)).filter((x,i,a)=>a.indexOf(x)===i).join("、"):"";
+function renderMemory(){
+  const M=MEM||{};const any=KEYS.some(k=>M[k]?.tenure?.days);
+  $("msub").textContent=any?`記憶更新到 ${M[KEYS[0]].asof}。`:"第一份工作筆記會在下一次每日更新後出現。";
+  if(!any){$("mcards").innerHTML="";return}
+  $("mcards").innerHTML=KEYS.map(k=>{const m=M[k],a=A[k];if(!m||!m.tenure.days)return "";
+    const notes=m.notes.length?`<ul>${m.notes.map(n=>`<li><span class="pill">${esc(n.status)}</span> ${esc(n.text)}</li>`).join("")}</ul>`:'<p class="muted">還沒有重複出現的模式。</p>';
+    const ex=m.exams.length?`<ul>${m.exams.slice(-8).reverse().map(x=>`<li>${esc(x.week)}：${x.score??"缺考"} 分${x.pass===true?"（及格）":x.pass===false?"（未及格）":""}${x.wrong.length?`，錯的題型 ${esc(x.wrong.join("、"))}`:""}${x.validation?`；上週看法事後回顧 ${x.validation.hits}/${x.validation.total}（不計分）`:""}</li>`).join("")}</ul>`:'<p class="muted">還沒有週考紀錄。</p>';
+    const rv=m.review.length?`<p>下週要複習的題型：${esc(m.review.join("、"))}</p>`:"";
+    const pr=m.proposals.length?m.proposals.map(p=>`<p class="hidden-line">📝 ${esc(p.text)}<br><small>${esc(p.status)}・${esc(p.since)} 起</small></p>`).join(""):'<p class="muted">沒有提案。</p>';
+    const ms=`<ul>${m.milestones.slice().reverse().slice(0,12).map(x=>`<li>${esc(x.d)}　${esc(x.text)}</li>`).join("")}</ul>`;
+    const rec=`<ul>${m.recent.slice(0,10).map(e=>{const bits=[`前三名 ${codes(e.top)||"—"}`];
+      if(e.in.length)bits.push(`換進 ${codes(e.in)}`);if(e.trades)bits.push(`成交 ${e.trades} 筆`);
+      if(e.gave.length)bits.push(`提醒 ${e.gave.map(g=>esc(A[g.on]?.name||g.on)).join("、")}`);
+      if(e.got.length)bits.push(`被 ${e.got.map(g=>esc(A[g.by]?.name||g.by)+"提醒"+esc(g.risk)).join("、")}`);
+      return `<li>${esc(e.d)}　${bits.join("；")}</li>`}).join("")}</ul>`;
+    const sum=xs=>xs.length?`<ul>${xs.map(w=>`<li>${esc(w.id)}（${esc(w.from)}～${esc(w.to)}）：上班 ${w.days} 天、換股 ${w.changes} 次、提醒同事 ${w.gave} 次、被提醒 ${w.got} 次</li>`).join("")}</ul>`:"";
+    return `<article class="card" style="--tape:${a.tape}"><header><span class="av" aria-hidden="true">${a.emoji}</span><div><h3>${esc(a.name)}</h3><small>${esc(m.tenure.start)} 到職・上班 ${m.tenure.days} 天</small></div></header>
+      <div class="sec" data-gl><b>這週</b>${(m.this_week?.text||[]).map(t=>`<p>${esc(t)}</p>`).join("")}</div>
+      <div class="sec" data-gl><b>學習筆記</b>${notes}${rv}</div>
+      <details><summary>週考紀錄（${m.exams.length} 次）</summary>${ex}</details>
+      <details><summary>自省提案（${m.proposals.length}）</summary>${pr}</details>
+      <details><summary>里程碑</summary>${ms}</details>
+      <details><summary>最近的工作紀錄</summary>${rec}${sum(m.weeks)?`<b>每週摘要</b>${sum(m.weeks)}`:""}${sum(m.quarters)?`<b>每季摘要</b>${sum(m.quarters)}`:""}</details>
+      <p class="sign" data-gl>${esc(m.sign)}</p></article>`}).join("");
+}
+renderOffice();renderReport();renderBooks();renderMemory();show(panel);
 addEventListener("resize",()=>{if(panel==="books")drawChart()});
 </script>
 <!--SITE-FOOT-->

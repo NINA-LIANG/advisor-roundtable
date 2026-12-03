@@ -55,10 +55,8 @@ for _p in ("duty.html", "help.html", "feedback.html", "calendar.html", "class.ht
            "discipline.html"):
     ARTIFACT_URLS[SITE_URL + _p] = _p
 PAGE_URL = {rel: url for url, rel in ARTIFACT_URLS.items()}
-# 全站導覽：依使用者要做的事分三組
-NAV = [("學", [("learn.html", "入門教室"), ("class.html", "每天一課"), ("news.html", "人氣小報")]),
-       ("查", [("market.html", "台股全覽"), ("calendar.html", "行事曆"), ("dividend.html", "除權息"), ("rates.html", "存款利率")]),
-       ("做", [("desk.html", "理專辦公室"), ("sim.html", "百萬模擬倉"), ("lab.html", "理專考場"), ("exam.html", "理專週考")])]  # 理專圓桌（首頁）就是左邊的站名
+# 全站導覽（CR-028）：桌機是四個下拉選單，內容與左側目錄同一份（DRAWER），手機收進左側目錄
+MENU_LABEL = {"學": "學習", "查": "查資料", "做": "練習", "站": "關於"}
 # 實驗頁不放導覽列與目錄：論文第七版不含使用者實驗，倫理審查也還沒辦，只能透過研究者發的連結進入（目前暫停收資料）
 # 左側目錄：分組標題、副標，每項的圖示（數字由 pages() 依資料算）
 DRAWER = [("學", "打好基本功", [("learn.html", "🌱", "入門教室"), ("class.html", "📖", "每天一課"), ("mood.html", "🎐", "今天的心情"), ("news.html", "📰", "人氣小報")]),
@@ -130,10 +128,27 @@ SHELL = '<!doctype html>\n<html lang="zh-Hant">\n<head>\n{head}\n</head>\n<body>
 
 
 
+def monitor_json():
+    """CR-034 互相監測：首頁只放摘要（班表、對帳成績、最近提醒、稽核紀錄），每日明細 days 不放進網頁"""
+    p = ROOT / "data" / "monitor.json"
+    if not p.exists():
+        return "null"
+    d = json.loads(read(p))
+    d.pop("days", None)
+    return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
+
+
 def optional_json(name, default):
     """還沒產生的資料檔（例如第一次每日更新前的晨報）用預設值，網站照樣能建置"""
     p = ROOT / "data" / name
     return json.dumps(json.loads(read(p)) if p.exists() else default, ensure_ascii=False, separators=(",", ":"))
+
+
+def memory_json():
+    """CR-029 理專記憶：data/memory/<理專>.json 合成一份給理專辦公室「員工檔案」分頁；還沒產生就給空的"""
+    d = ROOT / "data" / "memory"
+    out = {p.stem: json.loads(read(p)) for p in sorted(d.glob("*.json")) if p.stem != "index"} if d.exists() else {}
+    return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
 
 
 def active_etfs():
@@ -267,11 +282,6 @@ def read(path):
     return path.read_text(encoding="utf-8")
 
 
-def link(rel, text, cur):
-    attr = ' aria-current="page"' if rel == cur else ""
-    return f'<a href="{PAGE_URL[rel]}" target="_blank" rel="noopener"{attr}>{text}</a>'
-
-
 def drawer(cur, counts):
     groups = []
     for g, sub, items in DRAWER:
@@ -304,13 +314,19 @@ def sharebar(cur, url=None, title=None):
 def chrome(html, cur, asof, basics, counts, share=None):
     """把共用導覽列、樣式、頁尾聲明與名詞提示放進頁面"""
     css = read(WEB / "_shared.css")
-    groups = "".join(f'<div class="grp"><span>{g}</span>{"".join(link(r, t, cur) for r, t in items)}</div>'
-                     for g, items in NAV)
+    menus = []
+    for g, sub, items in DRAWER:
+        here = any(rel == cur for rel, _, _ in items)
+        rows = "".join(
+            f'<a href="{PAGE_URL[rel]}" target="_blank" rel="noopener"{" aria-current=\"page\"" if rel == cur else ""}>'
+            f'<i aria-hidden="true">{ic}</i>{t}</a>' for rel, ic, t in items)
+        menus.append(f'<details class="dd"{" data-here" if here else ""}><summary>{MENU_LABEL[g]}</summary>'
+                     f'<div class="ddm"><small>{sub}</small>{rows}</div></details>')
     badge = f'<span class="asofb" data-asof="{asof}" title="資料日期 {asof}">資料 {asof[5:]}</span>' if asof else ""
-    nav = (f"<style>{css}</style>\n<a class=\"skip\" href=\"#main\">跳到主要內容</a>\n{drawer(cur, counts)}\n<nav class=\"sitenav\" aria-label=\"網站導覽\">"
+    nav = (f"<style>{css}</style>\n<a class=\"skip\" href=\"#main\">跳到主要內容</a>\n{drawer(cur, counts)}\n<nav class=\"sitenav\" aria-label=\"網站導覽\"><div class=\"navin\">"
            '<button class="navbtn" type="button" aria-controls="sitedrawer" aria-expanded="false" aria-label="打開目錄">☰</button>'
            f'<a class="brand" href="{PAGE_URL["index.html"]}" target="_blank" rel="noopener"{' aria-current="page"' if cur == "index.html" else ""}>✨ 理專圓桌</a>'
-           f'{groups}{link("about.html", "關於本站", cur)}{badge}</nav>')
+           f'<div class="menus">{"".join(menus)}</div>{badge}</div></nav>')
     gl = {"terms": basics["terms"], "url": PAGE_URL["learn.html"]}
     crisis = {**json.loads(read(ROOT / "knowledge" / "crisis.zh.json")), "url": PAGE_URL["help.html"]}
     crisis.pop("_note", None)
@@ -335,6 +351,7 @@ def pages():
                 .replace("/*PROFILES*/", profiles)
                 .replace("/*INSIDER*/", insider)
                 .replace("/*SHELF*/", shelf)
+                .replace("/*MONITOR*/", monitor_json())
                 .replace("__ASOF__", json.loads(tw)["asof"]))
     # 模擬倉共用理專圓桌的資料與六位理專的規則
     shared = src[src.index("// ---------- 台股資料"):src.index("const TABS=")]
@@ -394,7 +411,8 @@ def pages():
            "report.html": read(WEB / "report.template.html").replace("/*REPORT*/", optional_json("morning_report.json", {"days": []}))
                           .replace("/*ACTIONLOG*/", optional_json("action_log.json", {})),
            "desk.html": read(WEB / "desk.template.html").replace("/*DESK*/", optional_json("desk.json", {"days": []}))
-                        .replace("/*BOOKS*/", optional_json("advisor_books.json", None)).replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False)),
+                        .replace("/*BOOKS*/", optional_json("advisor_books.json", None)).replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False))
+                        .replace("/*MEMORY*/", memory_json()),
            "exam.html": read(WEB / "exam.template.html").replace("/*EXAM*/", json.dumps(exam, ensure_ascii=False, separators=(",", ":")))
                         .replace("/*KNOWLEDGE*/", json.dumps(exam_kn, ensure_ascii=False, separators=(",", ":")))
                         .replace("/*EXAMINDEX*/", json.dumps(exam_idx, ensure_ascii=False, separators=(",", ":")))
