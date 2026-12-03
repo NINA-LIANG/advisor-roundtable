@@ -120,6 +120,11 @@ jobs:
         id: desk
         run: node scripts/advisor_desk.mjs
         continue-on-error: true
+      # CR-034 互相監測：輪值兩人審查與舊制固定配對的提醒記進稽核紀錄，過一週、一個月回頭對帳（不改理專分數）
+      - name: 互相監測對帳
+        id: monitor
+        run: node scripts/monitor_ledger.mjs
+        continue-on-error: true
       # CR-020 每日存檔：晨報與日誌每天另存一份 data/archive/日期.json，寫過就不再改
       - name: 每日存檔
         run: python scripts/archive_days.py

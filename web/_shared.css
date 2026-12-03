@@ -1,19 +1,43 @@
 /* 全站共用：導覽列、資料日期、名詞提示、表格、漲跌符號、觸控大小、頁尾聲明。由 build_site.py 嵌入每一頁。 */
-.sitenav{display:flex;align-items:center;gap:6px 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:#fffdfa;border:2px solid #f1e2d6;border-radius:22px;padding:8px 14px;
-  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:14px;line-height:1.4;color:#4a3b32;box-shadow:0 4px 0 rgba(74,59,50,.05)}
-.sitenav a{color:#4a3b32;text-decoration:none;border-radius:999px;padding:4px 8px;white-space:nowrap}
-.sitenav a:hover{background:#fff1e3}
-.sitenav a[aria-current="page"]{background:#ffd9a0;font-weight:700}
-.sitenav .brand{font-family:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;font-size:17px;padding-left:2px}
-.sitenav .grp{display:flex;align-items:center;gap:0;flex:none}
-.sitenav::-webkit-scrollbar{display:none}
-.sitenav .grp>span{font-size:11.5px;color:#7a675a;background:#f6efe8;border-radius:6px;padding:1px 6px;margin-right:2px}
+/* CR-028 頂端導覽列：滿版、捲動時固定在上方；內容對齊 1120 寬的主內容。桌機四個下拉選單，手機只留 ☰、站名、資料日期 */
+html{overflow-x:clip;scroll-padding-top:76px}
+body{padding-top:0}
+.wrap{max-width:1120px}
+.sitenav{position:sticky;top:env(safe-area-inset-top,0px);z-index:60;width:100vw;margin-left:calc(50% - 50vw);background:rgba(255,253,250,.96);border-bottom:2px solid #f1e2d6;
+  box-shadow:0 4px 14px rgba(74,59,50,.05);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-size:15px;line-height:1.4;color:#4a3b32}
+.sitenav .navin{max-width:1152px;margin:0 auto;padding:9px max(16px,env(safe-area-inset-right,0px)) 9px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:6px;min-height:58px}
+.sitenav a{color:#4a3b32;text-decoration:none}
+.sitenav .brand{font-family:"Huninn","PingFang TC","Microsoft JhengHei",sans-serif;font-size:19px;padding:4px 10px 4px 2px;margin-right:8px;white-space:nowrap;border-radius:999px}
+.sitenav .brand[aria-current="page"]{font-weight:700}
+.sitenav .menus{display:flex;align-items:center;gap:2px}
+.sitenav .dd{position:relative}
+.sitenav .dd>summary{list-style:none;cursor:pointer;padding:7px 13px;border-radius:999px;white-space:nowrap;user-select:none}
+.sitenav .dd>summary::-webkit-details-marker{display:none}
+.sitenav .dd>summary::after{content:"▾";font-size:.8em;color:#7a675a;margin-left:5px}
+.sitenav .dd>summary:hover,.sitenav .dd[open]>summary{background:#fff1e3}
+.sitenav .dd[data-here]>summary{background:#ffd9a0;font-weight:700}
+.sitenav .ddm{position:absolute;top:calc(100% + 8px);left:0;min-width:230px;background:#fffdfa;border:2px solid #f1e2d6;border-radius:20px;box-shadow:0 12px 30px rgba(74,59,50,.16);padding:8px;display:flex;flex-direction:column;z-index:61}
+.sitenav .ddm small{font-size:12px;color:#7a675a;padding:2px 10px 6px}
+.sitenav .ddm a{display:flex;align-items:center;gap:10px;min-height:42px;padding:6px 10px;border-radius:12px;white-space:nowrap}
+.sitenav .ddm a i{font-style:normal;width:22px;text-align:center}
+.sitenav .ddm a:hover{background:#fff1e3}
+.sitenav .ddm a[aria-current="page"]{background:#ffd9a0;font-weight:700}
 .sitenav .asofb{margin-left:auto;font-size:12.5px;color:#4c7439;background:#eef6e6;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .sitenav .asofb.stale{color:#9a5a00;background:#ffe8c4}
+.sitenav .navbtn{display:none}
 @media (max-width:760px){
-  .sitenav{border-radius:18px}
-  .sitenav .asofb{margin-left:0}
+  .sitenav .navin{min-height:54px}
+  .sitenav .menus{display:none}
+  .sitenav .navbtn{display:block;width:44px;height:44px}
+  .sitenav .brand{font-size:18px}
 }
+
+/* 人氣小報的報紙外框上緣有 22px 內距：導覽列往上貼齊視窗頂端 */
+.paper>.sitenav{margin-top:-22px;margin-bottom:14px}
+
+/* CR-028 每頁頁首一致：標題靠左、同一個字級 */
+main>header:not(.mast){text-align:left}
+main>header:not(.mast) h1{font-size:clamp(26px,3.4vw,34px);line-height:1.25;letter-spacing:.02em}
 
 /* 名詞提示 */
 .gl-term{text-decoration:underline dotted #7a675a;text-underline-offset:3px;cursor:help}
@@ -39,13 +63,12 @@
 
 /* 觸控裝置：按鈕、晶片至少 44 像素高 */
 @media (pointer:coarse){
-  .chip,.tab,.pager button,.more,select,.sitenav a{min-height:44px;display:inline-flex;align-items:center}
+  .chip,.tab,.pager button,.more,select,.sitenav .brand,.sitenav .dd>summary{min-height:44px;display:inline-flex;align-items:center}
 }
 
 .sitefoot{max-width:1200px;margin:22px auto 0;font-size:12.5px;line-height:1.7;color:#7a675a;text-align:center;
   font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
 .sitefoot a{color:#3d6f94}
-.paper>.sitenav{margin-bottom:14px}
 
 /* 左側目錄：從左邊滑出，分組、圖示、右側數字 */
 .navbtn{border:none;background:#fff1e3;border-radius:12px;width:36px;height:36px;font-size:18px;line-height:1;color:#4a3b32;cursor:pointer;flex:none}

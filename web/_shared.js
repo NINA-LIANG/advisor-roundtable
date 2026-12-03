@@ -18,9 +18,11 @@
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!dr.hidden)show(false)});
   }
 
-  // 手機上導覽列可橫滑：把目前這一頁捲到看得見的位置
-  const nv=document.querySelector(".sitenav"),cur=nv&&nv.querySelector("[aria-current]");
-  if(cur&&nv.scrollWidth>nv.clientWidth)nv.scrollLeft=cur.offsetLeft-nv.clientWidth/2+cur.offsetWidth/2;
+  // CR-028 導覽列下拉選單：一次只開一個；點選單外面或按 Esc 關閉，Esc 後焦點回到選單標題
+  const dds=[...document.querySelectorAll(".sitenav .dd")];
+  dds.forEach(d=>d.addEventListener("toggle",()=>{if(d.open)dds.forEach(o=>{if(o!==d)o.open=false})}));
+  document.addEventListener("click",e=>{if(!e.target.closest(".sitenav .dd"))dds.forEach(d=>d.open=false)});
+  document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const d=dds.find(x=>x.open);if(d){d.open=false;d.querySelector("summary").focus()}});
 
   // 名詞提示：表頭、統計卡標題與 data-gl 元素裡出現的名詞加底線，點一下看白話解釋
   const GL=window.__GL__||{terms:[],url:""};
