@@ -12,9 +12,9 @@
   openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_AVG_ALL  個股收盤與月平均價
   openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL         本益比、殖利率、淨值比
   openapi.twse.com.tw/v1/opendata/t187ap03_L               上市公司基本資料（產業別）
-  www.twse.com.tw/exchangeReport/MI_INDEX                  指定日期的全市場收盤（取月收盤）
+  www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX            指定日期的全市場收盤（取月收盤；失敗改用舊網址 exchangeReport/）
   www.twse.com.tw/rwd/zh/exRight/TWT49U                    除權息計算結果（ETF 配息與還原股價）
-  www.twse.com.tw/exchangeReport/BWIBBU_d                  指定日期的本益比、殖利率、淨值比
+  www.twse.com.tw/rwd/zh/afterTrading/BWIBBU_d            指定日期的本益比、殖利率、淨值比（同上）
 OpenAPI 偶爾會停在某一天好幾天不更新（2026-10 曾停在 10/22），這時改用證交所網站的 MI_INDEX、BWIBBU_d 補上最新交易日。
 個股：成交值超過 1 億元、代號為四碼數字的普通股。
 同業本益比中位數（ind_pe、mkt_pe）用全部上市普通股計算，不受成交值門檻影響；成交值門檻只決定推薦名單，
@@ -53,6 +53,15 @@ TPE = dt.timezone(dt.timedelta(hours=8))
 
 def get(url):
     return json.loads(fetch(url).decode("utf-8"))
+
+
+def site_get(name, query):
+    """證交所網站的盤後資料：先用現行網址 /rwd/zh/afterTrading/，失敗再用舊網址 /exchangeReport/（CR-034）"""
+    try:
+        return get(f"https://www.twse.com.tw/rwd/zh/afterTrading/{name}?{query}")
+    except Exception as e:  # noqa: BLE001
+        print(f"retry 舊網址 {name}（{e}）", file=sys.stderr)
+        return get(f"https://www.twse.com.tw/exchangeReport/{name}?{query}")
 
 
 def num(x):
@@ -133,7 +142,7 @@ def peer_pe(bw, ind):
 
 def close_table(day):
     """證交所網站某天的全市場收盤表，回傳 (欄位, 資料列)；當天休市回傳 ([], [])。"""
-    d = get(f"https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&type=ALLBUT0999&date={day:%Y%m%d}")
+    d = site_get("MI_INDEX", f"response=json&type=ALLBUT0999&date={day:%Y%m%d}")
     for t in d.get("tables", []):
         f = t.get("fields", [])
         if "證券代號" in f and "收盤價" in f:
@@ -168,7 +177,7 @@ def site_day_all(day):
 
 def site_bwibbu(day):
     """證交所網站某天的本益比、殖利率、淨值比，欄位名稱和 OpenAPI BWIBBU_ALL 相同。"""
-    d = get(f"https://www.twse.com.tw/exchangeReport/BWIBBU_d?response=json&date={day:%Y%m%d}&selectType=ALL")
+    d = site_get("BWIBBU_d", f"response=json&date={day:%Y%m%d}&selectType=ALL")
     f = d.get("fields", [])
     if not d.get("data") or "證券代號" not in f:
         return {}

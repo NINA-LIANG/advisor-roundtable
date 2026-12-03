@@ -95,15 +95,29 @@ def test_real_day_is_reproducible_and_clean(day):
         assert all(j["lines"][k] for k in ("seen", "view", "trade", "sign"))
 
 
+def mentions(text, code, name):
+    n = re.escape(name)
+    return re.search(rf"(?<![\d.]){code}\s*{n}|{n}（{code}）", text) is not None
+
+
+def test_mentions_needs_code_next_to_name():
+    assert mentions("今天的前三名：1303 南亞（這個月的平均價 267.0）", "1303", "南亞")
+    assert mentions("賣出 TPK-KY（3673）4983 股", "3673", "TPK-KY")
+    assert not mentions("跌到三個月平均 3673 以下就轉為不看好", "3673", "TPK-KY")
+
+
 def test_lines_tag_every_stock_they_mention(day):
     """保守型使用者看不到個股內容：每句話提到的代號都要列在 c，頁面才擋得到"""
     d = day["day"]
     codes = {r["c"] for r in d["report"]["rows"]}
+    names = {r["c"]: r["n"] for r in d["report"]["rows"]}
     for j in d["journals"].values():
         for k, lines in j["lines"].items():
             for line in lines:
                 for c in re.findall(r"\b\d{4,6}[A-Z]?\b", line["t"]):
-                    if c in codes:
+                    # CR-031：數字要和股票名稱連在一起（「1303 南亞」或「南亞（1303）」）才算提到這檔；
+                    # 均價、股數剛好等於某個代號（例如「近三個月平均 3673」）不是提到 TPK-KY
+                    if c in codes and mentions(line["t"], c, names[c]):
                         assert c in line["c"], (j["key"], k, line["t"])
     for t in d["talks"]:
         assert "etf" in t and t["c"] in codes
