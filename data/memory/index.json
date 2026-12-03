@@ -1,0 +1,49 @@
+{
+ "asof": "2026-12-01",
+ "keys": [
+  "tech",
+  "macro",
+  "value",
+  "mom",
+  "quant",
+  "div"
+ ],
+ "advisors": {
+  "tech": {
+   "name": "陳怡君",
+   "days": 18,
+   "notes": 1,
+   "proposals": 1
+  },
+  "macro": {
+   "name": "林思遠",
+   "days": 18,
+   "notes": 1,
+   "proposals": 1
+  },
+  "value": {
+   "name": "王建明",
+   "days": 18,
+   "notes": 1,
+   "proposals": 1
+  },
+  "mom": {
+   "name": "周以恆",
+   "days": 18,
+   "notes": 1,
+   "proposals": 1
+  },
+  "quant": {
+   "name": "張雅雯",
+   "days": 18,
+   "notes": 1,
+   "proposals": 1
+  },
+  "div": {
+   "name": "劉淑芬",
+   "days": 18,
+   "notes": 0,
+   "proposals": 0
+  }
+ }
+}
