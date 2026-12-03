@@ -136,6 +136,13 @@ def optional_json(name, default):
     return json.dumps(json.loads(read(p)) if p.exists() else default, ensure_ascii=False, separators=(",", ":"))
 
 
+def memory_json():
+    """CR-029 理專記憶：data/memory/<理專>.json 合成一份給理專辦公室「員工檔案」分頁；還沒產生就給空的"""
+    d = ROOT / "data" / "memory"
+    out = {p.stem: json.loads(read(p)) for p in sorted(d.glob("*.json")) if p.stem != "index"} if d.exists() else {}
+    return json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+
+
 def active_etfs():
     """模擬倉的主動型 ETF 練習區：全部主動式 ETF 的收盤（universe.json）＋前三大持股（etf_holdings.json）"""
     uni = json.loads(read(ROOT / "data" / "universe.json"))
@@ -392,7 +399,8 @@ def pages():
            "report.html": read(WEB / "report.template.html").replace("/*REPORT*/", optional_json("morning_report.json", {"days": []}))
                           .replace("/*ACTIONLOG*/", optional_json("action_log.json", {})),
            "desk.html": read(WEB / "desk.template.html").replace("/*DESK*/", optional_json("desk.json", {"days": []}))
-                        .replace("/*BOOKS*/", optional_json("advisor_books.json", None)).replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False)),
+                        .replace("/*BOOKS*/", optional_json("advisor_books.json", None)).replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False))
+                        .replace("/*MEMORY*/", memory_json()),
            "exam.html": read(WEB / "exam.template.html").replace("/*EXAM*/", json.dumps(exam, ensure_ascii=False, separators=(",", ":")))
                         .replace("/*EXAMINDEX*/", json.dumps(exam_idx, ensure_ascii=False, separators=(",", ":")))
                         .replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False))}
