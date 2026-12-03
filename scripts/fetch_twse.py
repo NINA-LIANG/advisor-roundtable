@@ -22,6 +22,10 @@ OpenAPI 偶爾會停在某一天好幾天不更新（2026-10 曾停在 10/22）�
 ETF：代號 00 開頭、成交值超過 3000 萬元，另存在 "etfs"，多了 "t"（類型）與 "cd"（近一年配息）。
 月收盤 "m" 已依除權息還原，讓報酬與均值不會因配息而失真。
 CR-017：證交所網站連不上、抓不到月收盤時，沿用上一份的 "m" 與 "cd"，只更新最新收盤，並多寫 "m_asof"（月收盤是哪天那份算的）。
+CR-033：月均價 "ma" 改成「最近 20 個交易日收盤平均」。原本直接用 STOCK_DAY_AVG_ALL 的「月平均價」，
+那其實是「本月到今天為止」的平均，每月第一個交易日只有一天，月均價就等於收盤、月線乖離全部變成 0%
+（2026-12-01 全部 319 檔都是這樣）。每天的收盤另存在 data/closes.json（最近 20 個交易日），
+滿 10 天才用自己算的平均；不滿 10 天（新上市或剛開始累積）才退回證交所的月平均價。
 """
 
 import datetime as dt
@@ -35,6 +39,10 @@ from net import fetch
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "tw.json"
+CLOSES = ROOT / "data" / "closes.json"
+MA_DAYS = 20  # 月線：最近 20 個交易日
+MA_MIN_DAYS = 10  # 少於 10 天就不算，避免又出現「只有一天的月均價」
+MA_SPAN = 31  # 中間漏跑幾天時，也不拿超過一個月前的收盤來湊
 OPENAPI = "https://openapi.twse.com.tw/v1"
 MIN_TV = 1e8
 MIN_TV_ETF = 3e7
@@ -251,6 +259,45 @@ def previous_history(prev, asof, err):
     return dates[:12], {s["c"]: s for s in prev.get("stocks", []) + prev.get("etfs", [])}
 
 
+def update_closes(store, day, rows):
+    """CR-033：把當天全市場收盤加進 {"dates": [YYYY-MM-DD...], "c": {代號: [收盤或 None，對齊 dates]}}，
+    只留最近 MA_DAYS 天、而且在 MA_SPAN 個日曆天之內。
+
+    同一天重跑會覆蓋那一天；比最後一天還舊的資料不加（不讓重跑舊資料打亂順序）。
+    """
+    dates, table = list(store.get("dates") or []), {k: list(v) for k, v in (store.get("c") or {}).items()}
+    closes = {}
+    for r in rows:
+        code, p = r["Code"], num(r.get("ClosingPrice"))
+        if p and (code.startswith("00") or (len(code) == 4 and code.isdigit())):
+            closes[code] = p
+    if day in dates:
+        i = dates.index(day)
+    elif dates and day < dates[-1]:
+        return {"dates": dates, "c": table}
+    else:
+        dates.append(day)
+        i = len(dates) - 1
+        for v in table.values():
+            v.append(None)
+    for code, p in closes.items():
+        table.setdefault(code, [None] * len(dates))[i] = p
+    for code in table:
+        if code not in closes:
+            table[code][i] = None
+    oldest = f"{dt.date.fromisoformat(dates[-1]) - dt.timedelta(days=MA_SPAN):%Y-%m-%d}"
+    cut = max(len(dates) - MA_DAYS, sum(d < oldest for d in dates), 0)
+    dates = dates[cut:]
+    table = {k: v[cut:] for k, v in table.items() if any(x is not None for x in v[cut:])}
+    return {"dates": dates, "c": table}
+
+
+def moving_avg(store, code):
+    """最近 MA_DAYS 個交易日的收盤平均；有收盤的天數不到 MA_MIN_DAYS 回傳 None。"""
+    vals = [v for v in (store.get("c") or {}).get(code, []) if v is not None]
+    return round(sum(vals) / len(vals), 2) if len(vals) >= MA_MIN_DAYS else None
+
+
 def main():
     rows, asof, from_site = latest_day_all()
     day_all = {r["Code"]: r for r in rows}
@@ -259,6 +306,8 @@ def main():
     bw = bw or {r["Code"]: r for r in get(f"{OPENAPI}/exchangeReport/BWIBBU_ALL")}
     ind = {r["公司代號"]: r["產業別"] for r in get(f"{OPENAPI}/opendata/t187ap03_L")}
     prev_data = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
+    old_closes = json.loads(CLOSES.read_text(encoding="utf-8")) if CLOSES.exists() else {}
+    closes = update_closes(old_closes, f"{asof:%Y-%m-%d}", rows)
     reused = None  # CR-017：沿用上一份月收盤時，{代號: 上一份那一列}
     try:
         dates, months = month_history(asof)
@@ -294,7 +343,7 @@ def main():
             "c": code, "n": r["Name"], "p": p,
             "chg": round(chg / (p - chg) * 100, 2) if p != chg else 0,
             "tv": round(tv / 1e8, 2),
-            "ma": num(avg.get(code, {}).get("MonthlyAveragePrice")) or p,
+            "ma": moving_avg(closes, code) or num(avg.get(code, {}).get("MonthlyAveragePrice")) or p,
             "m": m,
         }
         if is_etf:
@@ -321,6 +370,7 @@ def main():
     if reused is not None:
         out["m_asof"] = prev_data.get("m_asof") or prev  # 月收盤實際是哪一份資料算的
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    CLOSES.write_text(json.dumps(closes, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(f"ok  個股 {len(stocks)} 檔、ETF {len(etfs)} 檔，資料日 {asof}")
 
 
