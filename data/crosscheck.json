@@ -1,9 +1,9 @@
 {
- "asof": "2026-12-01",
- "checked_at": "2026-12-03 00:51",
+ "asof": "2026-12-03",
+ "checked_at": "2026-12-03 20:56",
  "source": [
-  "https://www.twse.com.tw/exchangeReport/MI_INDEX",
-  "https://www.twse.com.tw/exchangeReport/BWIBBU_d"
+  "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
+  "https://www.twse.com.tw/rwd/zh/afterTrading/BWIBBU_d"
  ],
  "tolerance": {
   "p": 0,
@@ -11,7 +11,6 @@
   "dy": 0.01,
   "pb": 0.01
  },
- "skipped": "抓不到證交所網站：HTTP Error 307: Temporary Redirect",
- "checked": 0,
+ "checked": 351,
  "mismatches": []
 }
