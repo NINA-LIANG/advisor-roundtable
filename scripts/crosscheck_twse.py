@@ -56,7 +56,7 @@ def main():
     tw = json.loads(TW.read_text(encoding="utf-8"))
     day = dt.date.fromisoformat(tw["asof"])
     out = {"asof": tw["asof"], "checked_at": dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M"),
-           "source": ["https://www.twse.com.tw/exchangeReport/MI_INDEX", "https://www.twse.com.tw/exchangeReport/BWIBBU_d"],
+           "source": ["https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX", "https://www.twse.com.tw/rwd/zh/afterTrading/BWIBBU_d"],
            "tolerance": {"p": 0, **TOL}}
     try:
         closes = {r["Code"]: r for r in site_day_all(day)}

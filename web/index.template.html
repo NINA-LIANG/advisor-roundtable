@@ -131,10 +131,16 @@ details.kb summary{cursor:pointer;color:var(--matcha-deep);font-weight:700}
 .votes{font-size:13px;color:var(--ink-soft)}
 .votes b{font-size:18px;color:var(--pink-deep);font-family:var(--f-display);font-weight:400}
 
-/* monitoring */
-.mon-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:18px;margin-top:14px}
-@media (max-width:840px){.mon-grid{grid-template-columns:1fr}}
-.mon-grid>*{min-width:0;display:flex;flex-direction:column;gap:10px}
+/* monitoring（CR-033 四層面板） */
+.mon-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+@media (max-width:840px){.mon-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mon-chip{display:flex;gap:8px;align-items:flex-start;background:#fff9f4;border-radius:16px;padding:9px 11px;font-size:12.5px;color:inherit;text-decoration:none;min-width:0}
+.mon-chip b{display:block;font-size:13.5px}
+.mon-layer{border-top:1px dashed #f1d9de;padding-top:10px;margin-top:10px}
+.mon-layer>summary{cursor:pointer;font-weight:700;margin-bottom:10px}
+.mon-layer[open]{display:flex;flex-direction:column;gap:10px}
+.reviews li.flag2{background:#ffe6ec}
+.log tr.base td{color:var(--ink-soft)}
 .escalate{border-radius:22px;padding:14px 16px;font-size:14px}
 .escalate.need{background:#ffe6ec;border:2px solid var(--pink-deep)}
 .escalate.ok{background:#eef6e6;border:2px solid var(--matcha-deep)}
@@ -315,23 +321,29 @@ footer{font-size:12px;color:var(--ink-soft);max-width:80ch;margin:0 auto;text-al
 
   <section class="box" aria-label="互相監測中心" id="monitor">
     <h2>🛡️ 互相監測中心</h2>
-    <p class="muted" style="margin:6px 0 0;max-width:75ch;font-size:13.5px">理專之間互相檢查：每位都有固定的審查者，來自不同投資期間以降低串通。系統也會檢查每位的資料是否足夠，全員意見太一致時同樣會警示。只有觸發升級條件時才需要你出手。</p>
-    <div class="mon-grid">
-      <div>
-        <div class="escalate" id="escalate"></div>
-        <div class="eyebrow">💓 健康檢查（看門狗）</div>
-        <div class="health" id="health"></div>
+    <p class="muted" style="margin:6px 0 0;max-width:75ch;font-size:13.5px">分成四層檢查：資料對不對、理專的推理有沒有矛盾、事後看準不準、流程有沒有照做。每位理專每週由兩位不同投資期間的同事輪流審查，兩人都提醒才算強警示；審查者自己的提醒準不準，也會在事後對帳。監測只負責提醒，不會改任何理專的分數。只有觸發升級條件時才需要你出手。</p>
+    <div class="escalate" id="escalate" style="margin-top:12px"></div>
+    <nav class="mon-sum" id="mon-sum" aria-label="四層檢查摘要"></nav>
+    <details class="mon-layer" id="mon-data" open><summary>🗂️ 資料層：資料夠不夠、對不對</summary>
+      <div class="health" id="health"></div>
+      <p class="muted" id="mon-cc" style="margin:0;font-size:13px"></p>
+    </details>
+    <details class="mon-layer" id="mon-reason" open><summary>🧠 推理層：輪值互評（兩位審查者 → 被審者）</summary>
+      <p class="muted" id="mon-rota" style="margin:0;font-size:13px"></p>
+      <ul class="reviews" id="reviews"></ul>
+    </details>
+    <details class="mon-layer" id="mon-result"><summary>🎯 結果層：事後對帳，提醒後來說中了嗎</summary>
+      <div id="mon-score" style="display:flex;flex-direction:column;gap:10px"></div>
+    </details>
+    <details class="mon-layer" id="mon-process"><summary>📋 流程層：稽核紀錄</summary>
+      <div class="eyebrow">🤖 自動稽核紀錄（每日更新產生，觀察清單與理專前三名）</div>
+      <div class="log-box"><table class="log"><thead><tr><th>資料日</th><th>檢查檔數</th><th>強警示</th><th>一般警示</th><th>觸發升級的股票</th></tr></thead><tbody id="mon-audit"></tbody></table></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px">
+        <div class="eyebrow">📝 我的抽查紀錄（存在這台裝置，最多 20 筆）</div>
+        <div style="display:flex;gap:8px"><button class="btn" id="logBtn" type="button">記錄這次結果</button><button class="btn ghost" id="logClear" type="button">清空</button></div>
       </div>
-      <div>
-        <div class="eyebrow">🔍 指定互評（審查者 → 被審者）</div>
-        <ul class="reviews" id="reviews"></ul>
-      </div>
-    </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px">
-      <div class="eyebrow">📝 稽核紀錄（存在這台裝置，最多 20 筆）</div>
-      <div style="display:flex;gap:8px"><button class="btn" id="logBtn" type="button">記錄這次結果</button><button class="btn ghost" id="logClear" type="button">清空</button></div>
-    </div>
-    <div class="log-box"><table class="log"><thead><tr><th>時間</th><th>標的</th><th>共識</th><th>分歧度</th><th>互評警示</th><th>是否升級</th></tr></thead><tbody id="log"></tbody></table></div>
+      <div class="log-box"><table class="log"><thead><tr><th>時間</th><th>標的</th><th>共識</th><th>分歧度</th><th>互評警示</th><th>是否升級</th></tr></thead><tbody id="log"></tbody></table></div>
+    </details>
   </section>
 
   <section aria-label="理專意見" id="advisor-cards">
@@ -605,23 +617,93 @@ function health(d){const H={},ok=(m)=>({lv:"ok",msg:m});
  H.macro=d.pmi<30||d.pmi>70?{lv:"warn",msg:`PMI ${d.pmi} 超出常見範圍，請確認`}:!macroSet()?{lv:"warn",msg:"總經條件仍是預設值，不是最新公布值，請在上方設定"}:ok("總經指標為你設定的值");
  lastRes.forEach(r=>{if(!Number.isFinite(r.s)||Math.abs(r.s)>2)H[r.a.key]={lv:"bad",msg:"輸出分數異常"}});
  return H}
+// ---------- 輪值審查（CR-033） ----------
+// 每位理專每週由兩位審查者檢查，審查者一定和被審者的投資期間不同，每週一依資料日自動換班。
+// 每位審查者用自己在意的角度看同事（ROTA_LENS）；角度沒有發現問題時，再看雙方看法是否差 2 分以上。
+// 這段只負責監測：不改任何理專的分數、規則或門檻。後台 scripts/monitor_ledger.mjs 也執行同一段，記成每日稽核紀錄。
+function rotaWeek(asof){const t=Date.UTC(+asof.slice(0,4),+asof.slice(5,7)-1,+asof.slice(8,10))/864e5;return Math.floor((t+3)/7)}
+function rotaMonday(asof){const w=rotaWeek(asof);return new Date((w*7-3)*864e5).toISOString().slice(0,10)}
+// 長期派（總經、價值、存股）由短中期派（技術、動能、量化）審查，短中期派由長期派審查；
+// 每位被審者每週由同一組裡的兩位審查，每位審查者每週剛好審兩位，班表每週一換，9 週一輪。
+function rotaPairs(asof){const w=rotaWeek(asof),P={},L=ADVISORS.filter(a=>a.horizon==="long").map(a=>a.key),S=ADVISORS.filter(a=>a.horizon!=="long").map(a=>a.key);
+ const assign=(on,by,sh)=>on.forEach((k,i)=>{P[k]=[by[(i+sh+1)%by.length],by[(i+sh+2)%by.length]]});
+ assign(L,S,w%3);assign(S,L,Math.floor(w/3)%3);
+ return {week:w,from:rotaMonday(asof),pairs:P}}
+const ROTA_LABEL=s=>s>=1.5?"很看好":s>=0.5?"有點看好":s>-0.5?"不好不壞":"不看好";
+const ROTA_OK=(R,k)=>!!R[k]&&Number.isFinite(R[k].s);
+const ROTA_BULL=(R,k)=>ROTA_OK(R,k)&&R[k].s>=1;
+const ROTA_LENS={
+ value:(X,R,d,nm)=>ROTA_BULL(R,X)&&ROTA_OK(R,"value")&&R.value.s<=-1?`${nm(X)}看好，但用本益比看已經是同業的 ${R.value.metrics["同業比"]}，不便宜，再漲的空間有限`:null,
+ tech:(X,R,d,nm)=>ROTA_BULL(R,X)&&ROTA_OK(R,"tech")&&R.tech.s<=-1?`${nm(X)}看好，但這檔股價還在往下走，現在進場可能太早`:null,
+ mom:(X,R,d,nm)=>{if(!ROTA_BULL(R,X)||!ROTA_OK(R,"mom"))return null;const r=parseFloat(R.mom.metrics["6月報酬"]);
+  return r<-10?`${nm(X)}看好，但近 6 個月跌了 ${R.mom.metrics["6月報酬"]}，小心是公司變差才便宜（價值陷阱）`:R.mom.s<=-1?`${nm(X)}看好，但股價還在一路往下，可能是「接落下的刀子」，越買越跌`:null},
+ quant:(X,R,d,nm)=>ROTA_BULL(R,X)&&ROTA_OK(R,"quant")&&R.quant.s<=-1?`${nm(X)}看好，但股價比一年平均高出 ${R.quant.metrics.z} 個標準差，統計上偏貴`:null,
+ div:(X,R,d,nm)=>ROTA_BULL(R,X)&&ROTA_OK(R,"tech")&&parseFloat(R.tech.metrics["月線乖離"])>8?`${nm(X)}看好，但股價已經比月平均價高 ${R.tech.metrics["月線乖離"]}，追高風險大`:null,
+ macro:(X,R,d,nm)=>ROTA_BULL(R,X)&&["紅","黃紅"].includes(d.light)?`${nm(X)}看好，但景氣在「${d.light}燈」的高峰，之後可能轉弱`:null
+};
+// R：{理專: {s, why, metrics}}；d：這檔股票加上總經條件；回傳每位被審者的兩則審查結果
+function rotaReview(R,d,pairs,nm){return ADVISORS.map(a=>{const X=a.key,by=pairs[X];
+ if(!ROTA_OK(R,X))return {on:X,by,flags:[],level:"ok"};
+ const flags=by.map(r=>{if(!ROTA_OK(R,r))return null;const m=ROTA_LENS[r](X,R,d,nm);if(m)return {by:r,kind:"lens",msg:m};
+  if(Math.abs(R[X].s-R[r].s)>=2)return {by:r,kind:"dir",msg:`方向相反：${nm(X)}「${ROTA_LABEL(R[X].s)}」，${nm(r)}「${ROTA_LABEL(R[r].s)}」（${String((R[r].why||[])[0]||"").replace(/<[^>]+>/g,"")}）`};
+  return null}).filter(Boolean);
+ return {on:X,by,flags,level:flags.length>=2?"strong":flags.length?"weak":"ok"}})}
+// ---------- 輪值審查結束 ----------
+const MON=/*MONITOR*/;
 function monitor(){const R={};lastRes.forEach(r=>R[r.a.key]=r);
- const reviews=ADVISORS.map(a=>{const rev=REVIEWER[a.key],own=R[a.key],other=R[rev];
-  let msg=CHECKS[a.key](R,state);if(!msg&&Math.abs(own.s-other.s)>=2)msg=`方向相反：${own.a.name}「${LABEL(own.s)[0]}」，${other.a.name}「${LABEL(other.s)[0]}」（${other.why[0]}）`;
-  return {a,rev:byKey(rev),msg}});
+ const nm=k=>byKey(k).name,rota=rotaPairs(TW.asof),reviews=rotaReview(R,state,rota.pairs,nm);
  const H=health(state),act=lastRes.filter(r=>weights[r.a.key]>0),sp=act.length?std(act.map(r=>r.s)):0;
  const same=act.length>=3&&new Set(act.map(r=>LABEL(r.s)[1])).size===1;
- const reasons=[];const flags=reviews.filter(r=>r.msg).length;
+ const strong=reviews.filter(r=>r.level==="strong"),flagged=reviews.filter(r=>r.flags.length),flags=reviews.reduce((t,r)=>t+r.flags.length,0);
+ const reasons=[];
  if(sp>1.2)reasons.push(`分歧度 σ = ${sp.toFixed(2)}，超過 1.2`);
- if(flags>=2)reasons.push(`互評出現 ${flags} 則警示`);
+ if(strong.length)reasons.push(`${strong.map(r=>nm(r.on)).join("、")} 被兩位審查者同時提醒`);
+ else if(flagged.length>=2)reasons.push(`互評有 ${flagged.length} 位理專被提醒`);
  const bad=ADVISORS.filter(a=>H[a.key].lv==="bad");if(bad.length)reasons.push(`${bad.map(a=>a.name).join("、")} 的資料不足`);
  if(same)reasons.push("全員意見完全一致，可能共用同一個盲點，請抽查一位的理由");
- return {reviews,H,reasons,flags,sp}}
-function renderMonitor(){const m=monitor(),lv={ok:"🟢 正常",warn:"🟡 注意",bad:"🔴 異常"};
+ return {reviews,rota,H,reasons,flags,strong,flagged,sp}}
+const MON_LV={ok:"🟢",warn:"🟡",bad:"🔴",none:"⚪"};
+const pctS=x=>x==null?"—":(x>0?"+":"")+(x*100).toFixed(1)+"%";
+function rateCell(v){if(!v||!v[1])return `<span class="muted">待驗證</span>`;return v[1]<10?`${v[0]}/${v[1]}<span class="muted">（樣本不足）</span>`:`<b class="num">${Math.round(v[0]/v[1]*100)}%</b> <span class="muted num">${v[0]}/${v[1]}</span>`}
+function monLayers(m){
+ const cc=MON&&MON.data_check,ccLv=!cc?"none":cc.mismatches?"bad":cc.skipped?"warn":"ok";
+ const hl=Object.values(m.H).map(h=>h.lv),dLv=hl.includes("bad")||ccLv==="bad"?"bad":hl.includes("warn")||ccLv==="warn"?"warn":"ok";
+ const rLv=m.strong.length?"bad":m.flagged.length?"warn":"ok";
+ const sc=MON&&MON.scores,checked=sc?sc.checked:0,resLv=!MON?"none":checked?"ok":"none";
+ const pLv=!MON?"none":MON.asof<TW.asof?"warn":"ok";
+ return {cc,ccLv,dLv,rLv,resLv,pLv,checked}}
+function renderMonitor(){const m=monitor(),lv={ok:"🟢 正常",warn:"🟡 注意",bad:"🔴 異常"},L=monLayers(m),nm=k=>byKey(k),c=state.c;
  $("escalate").className="escalate "+(m.reasons.length?"need":"ok");
- $("escalate").innerHTML=m.reasons.length?`<b>🙋 需要你介入</b>系統偵測到以下情況，建議你看完理由再決定：<ul>${m.reasons.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<b>🤖 代理自行通過</b>分歧在可接受範圍、互評警示少於 2 則、資料都正常。你只要偶爾抽查即可。`;
+ $("escalate").innerHTML=m.reasons.length?`<b>🙋 需要你介入</b>系統偵測到以下情況，建議你看完理由再決定：<ul>${m.reasons.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<b>🤖 代理自行通過</b>分歧在可接受範圍、沒有被兩位審查者同時提醒的理專、資料都正常。你只要偶爾抽查即可。`;
+ $("mon-sum").innerHTML=[["data","🗂️ 資料層",L.dLv,"資料夠不夠、和證交所對不對得上"],["reason","🧠 推理層",L.rLv,m.flags?`${m.flags} 則提醒`:"互評沒有發現矛盾"],["result","🎯 結果層",L.resLv,L.checked?`已驗證 ${L.checked} 則`:"資料累積中"],["process","📋 流程層",L.pLv,MON?`自動稽核到 ${MON.asof}`:"還沒有自動紀錄"]]
+  .map(([k,t,l,d])=>`<a class="mon-chip" href="#mon-${k}"><span>${MON_LV[l]}</span><span><b>${t}</b><span class="muted">${d}</span></span></a>`).join("");
+ // 資料層
  $("health").innerHTML=ADVISORS.map(a=>`<div class="hc"><b>${a.emoji} ${a.name}</b>${lv[m.H[a.key].lv]}<div class="muted">${m.H[a.key].msg}</div></div>`).join("");
- $("reviews").innerHTML=m.reviews.map(r=>`<li class="${r.msg?"flag":""}"><span>${r.msg?"⚠️":"✅"}</span><span><span class="tag">${r.rev.emoji} ${r.rev.name} → ${r.a.emoji} ${r.a.name}</span><br>${r.msg||"檢查通過，沒有發現矛盾"}</span></li>`).join("");
+ $("mon-cc").innerHTML=!L.cc?"還沒有和證交所比對的紀錄。":L.cc.skipped?`🟡 ${L.cc.asof} 這次沒有比對成功（${L.cc.skipped}），不影響網站更新，下次每日更新會再試。`:L.cc.mismatches?`🔴 ${L.cc.asof} 有 ${L.cc.mismatches} 項和證交所公告不符，當天沒有發佈。`:`🟢 ${L.cc.asof} 的 ${L.cc.checked} 檔收盤價、本益比、殖利率都和證交所公告一致。`;
+ // 推理層
+ $("mon-rota").innerHTML=`本週（${m.rota.from} 起）的審查班表：${ADVISORS.map(a=>`${a.emoji}${a.name} ← ${m.rota.pairs[a.key].map(k=>nm(k).emoji+nm(k).name).join("、")}`).join("；")}。每週一換班；長期派由短中期派審查、短中期派由長期派審查，每人每週剛好審兩位。`;
+ $("reviews").innerHTML=m.reviews.map(r=>{const a=nm(r.on),tag=r.level==="strong"?"⚠️⚠️":r.level==="weak"?"⚠️":"✅";
+  return `<li class="${r.level==="strong"?"flag2":r.level==="weak"?"flag":""}"><span>${tag}</span><span><span class="tag">${r.by.map(k=>nm(k).emoji+" "+nm(k).name).join("、")} → ${a.emoji} ${a.name}${r.level==="strong"?"（兩人都提醒，強警示）":""}</span>${r.flags.length?r.flags.map(f=>`<br>${nm(f.by).name}：${f.msg}`).join(""):"<br>兩位都檢查通過，沒有發現矛盾"}</span></li>`}).join("");
+ // 結果層
+ const sc=MON&&MON.scores;
+ if(!sc){$("mon-score").innerHTML=`<p class="muted">每日更新還沒產生對帳資料，下次更新後就會出現。</p>`}else{
+  const own=(MON.recent||[]).filter(x=>x.c===c).slice(0,6);
+  $("mon-score").innerHTML=`<p class="muted" style="margin:0">每則提醒都是在說「被審者的看法可能錯」。過了約一週（7 天後第一個交易日）和約一個月（28 天後），回頭看股價是不是真的往被審者看法的反方向走。紀錄從 ${sc.from} 開始，共 ${sc.days} 個交易日；同一則提醒連續出現只算第一天；股價沒有還原除權息。</p>
+  <div class="log-box"><table class="log"><thead><tr><th>審查者</th><th>約一週後說中</th><th>約一個月後說中</th></tr></thead><tbody>
+  ${ADVISORS.map(a=>`<tr><td>${a.emoji} ${a.name}</td><td>${rateCell(sc.reviewers[a.key]?.w)}</td><td>${rateCell(sc.reviewers[a.key]?.m)}</td></tr>`).join("")}
+  <tr class="base"><td>📏 對照：隨便挑一個看法反對它</td><td>${rateCell(sc.base.w)}</td><td>${rateCell(sc.base.m)}</td></tr>
+  <tr class="base"><td>🔁 舊制固定配對（同期間）</td><td>${rateCell(sc.modes.fixed.w)}</td><td>${rateCell(sc.modes.fixed.m)}</td></tr>
+  <tr class="base"><td>🔀 新制輪值兩人（同期間）</td><td>${rateCell(sc.modes.rota.w)}</td><td>${rateCell(sc.modes.rota.m)}</td></tr></tbody></table></div>
+  <p class="muted" style="margin:0">審查者的說中率要高過「對照」那一列，提醒才有參考價值。照理專順序列出，不排名。</p>
+  <div class="eyebrow" style="margin-top:6px">理專自己的看法後來準不準</div>
+  <div class="log-box"><table class="log"><thead><tr><th>理專</th><th>約一週後</th><th>約一個月後</th></tr></thead><tbody>
+  ${ADVISORS.map(a=>`<tr><td>${a.emoji} ${a.name}</td><td>${rateCell(sc.advisors[a.key]?.w)}</td><td>${rateCell(sc.advisors[a.key]?.m)}</td></tr>`).join("")}</tbody></table></div>
+  <p class="muted" style="margin:0">看好的後來漲、不看好的後來跌才算說中；「不好不壞」不計。觀察清單 ${MON.watch} 檔加上每位理專當天前三名。</p>
+  <div class="eyebrow" style="margin-top:6px">${label(state)} 過去被提醒的紀錄</div>
+  ${own.length?`<ul class="reviews">${own.map(x=>`<li><span>${x.w==null?"⏳":x.hit_w?"🎯":"❌"}</span><span><span class="tag">${x.d}｜${nm(x.by).emoji} ${nm(x.by).name} → ${nm(x.on).emoji} ${nm(x.on).name}</span><br>${x.msg}<br><span class="muted">一週後 ${pctS(x.w)}，一個月後 ${pctS(x.m)}${x.w==null?"（還沒到驗證日）":""}</span></span></li>`).join("")}</ul>`:`<p class="muted" style="margin:0">這檔最近沒有輪值審查的提醒紀錄（只記觀察清單與理專前三名）。</p>`}`}
+ // 流程層
+ const au=(MON&&MON.audit)||[];
+ $("mon-audit").innerHTML=au.length?au.map(x=>`<tr><td class="num">${x.d}</td><td class="num">${x.n}</td><td class="num">${x.strong}</td><td class="num">${x.weak}</td><td>${x.esc.length?`${x.esc.length} 檔；強警示最多：${x.esc.slice(0,5).map(e=>`${e.c} ${e.n}${e.k?`（${e.k}）`:""}`).join("、")}`:"—"}</td></tr>`).join(""):`<tr><td colspan="5" class="muted">還沒有自動稽核紀錄，下次每日更新後就會出現。</td></tr>`;
  lastMon=m}
 let lastMon=null,auditLog=store.get("audit",[]);
 function renderLog(){$("log").innerHTML=auditLog.length?auditLog.map(x=>`<tr><td class="num">${x.t}</td><td>${x.stock}</td><td>${x.verdict}</td><td class="num">${x.sp}</td><td class="num">${x.flags}</td><td>${x.esc?"🙋 是":"🤖 否"}</td></tr>`).join(""):`<tr><td colspan="6" class="muted">還沒有紀錄。按「記錄這次結果」存下當時的判斷與收盤價，之後可以回頭比對理專準不準。</td></tr>`}
