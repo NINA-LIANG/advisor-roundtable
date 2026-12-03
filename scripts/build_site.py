@@ -128,6 +128,16 @@ SHELL = '<!doctype html>\n<html lang="zh-Hant">\n<head>\n{head}\n</head>\n<body>
 
 
 
+def monitor_json():
+    """CR-034 互相監測：首頁只放摘要（班表、對帳成績、最近提醒、稽核紀錄），每日明細 days 不放進網頁"""
+    p = ROOT / "data" / "monitor.json"
+    if not p.exists():
+        return "null"
+    d = json.loads(read(p))
+    d.pop("days", None)
+    return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
+
+
 def optional_json(name, default):
     """還沒產生的資料檔（例如第一次每日更新前的晨報）用預設值，網站照樣能建置"""
     p = ROOT / "data" / name
@@ -341,6 +351,7 @@ def pages():
                 .replace("/*PROFILES*/", profiles)
                 .replace("/*INSIDER*/", insider)
                 .replace("/*SHELF*/", shelf)
+                .replace("/*MONITOR*/", monitor_json())
                 .replace("__ASOF__", json.loads(tw)["asof"]))
     # 模擬倉共用理專圓桌的資料與六位理專的規則
     shared = src[src.index("// ---------- 台股資料"):src.index("const TABS=")]
