@@ -1,4 +1,4 @@
-// CR-033 互相監測：事後對帳與自動稽核紀錄。
+// CR-034 互相監測：事後對帳與自動稽核紀錄。
 //
 // 每天把「觀察清單＋每位理專當天前三名」的收盤價、六位理專分數、兩套互評提醒記進 data/monitor.json：
 //   - rota：新制輪值兩人審查（首頁模板「輪值審查」那一段，和網頁同一份程式）
@@ -25,7 +25,7 @@ export const KEEP_DAYS = 260, MSG_DAYS = 30, H = { w: 7, m: 28 };
 
 const src = read("web/index.template.html");
 const shared = src.slice(src.indexOf("// ---------- 台股資料"), src.indexOf("const TABS="));
-const rotaSrc = src.slice(src.indexOf("// ---------- 輪值審查（CR-033）"), src.indexOf("// ---------- 輪值審查結束"));
+const rotaSrc = src.slice(src.indexOf("// ---------- 輪值審查（CR-034）"), src.indexOf("// ---------- 輪值審查結束"));
 export const ROTA = vm.runInNewContext(shared.replace("/*TW*/", JSON.stringify({ asof: "", dates: [], stocks: [], etfs: [] }))
   .replace("/*PROFILES*/", read("knowledge/advisors.zh.json")).replace("/*SHELF*/", read("knowledge/bookshelf.zh.json"))
   + rotaSrc + ";({rotaPairs,rotaReview,ROTA_LABEL})", {}, { timeout: 30000 });
@@ -125,7 +125,7 @@ export function build(days, keys, flagsByDay) {
   const cc = readJSON("data/crosscheck.json", null);
   const last = days.at(-1);
   return {
-    _note: "CR-033 互相監測的每日稽核紀錄與事後對帳（scripts/monitor_ledger.mjs 產生，請勿手改）。只做監測，不影響理專分數。",
+    _note: "CR-034 互相監測的每日稽核紀錄與事後對帳（scripts/monitor_ledger.mjs 產生，請勿手改）。只做監測，不影響理專分數。",
     asof: last?.d || null, watch: cfg.watchlist.length, horizons: H, rota: last?.rota || null,
     data_check: cc && { asof: cc.asof, checked: cc.checked || 0, mismatches: (cc.mismatches || []).length, skipped: cc.skipped || null },
     scores, recent, audit: days.slice(-10).reverse().map(d => d.audit),

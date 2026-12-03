@@ -1,4 +1,4 @@
-"""CR-033 互相監測改版：輪值兩人審查、事後對帳、四層面板、證交所轉址"""
+"""CR-034 互相監測改版：輪值兩人審查、事後對帳、四層面板、證交所轉址"""
 import json
 import shutil
 import subprocess
@@ -84,7 +84,7 @@ def test_review_section_lives_outside_the_engine_hash():
         pytest.skip("沒有 origin/main 可比較")
     cut = lambda s: (s[s.index("// ---------- 台股資料"):s.index("const TABS=")], s[s.index("const REVIEWER="):s.index("function health(")])
     assert cut(src) == cut(old.stdout)
-    assert src.index("function health(") < src.index("// ---------- 輪值審查（CR-033）")
+    assert src.index("function health(") < src.index("// ---------- 輪值審查（CR-034）")
 
 
 def test_index_page_gets_summary_without_daily_rows():

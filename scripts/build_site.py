@@ -129,7 +129,7 @@ SHELL = '<!doctype html>\n<html lang="zh-Hant">\n<head>\n{head}\n</head>\n<body>
 
 
 def monitor_json():
-    """CR-033 互相監測：首頁只放摘要（班表、對帳成績、最近提醒、稽核紀錄），每日明細 days 不放進網頁"""
+    """CR-034 互相監測：首頁只放摘要（班表、對帳成績、最近提醒、稽核紀錄），每日明細 days 不放進網頁"""
     p = ROOT / "data" / "monitor.json"
     if not p.exists():
         return "null"

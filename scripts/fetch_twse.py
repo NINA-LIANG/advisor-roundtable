@@ -48,7 +48,7 @@ def get(url):
 
 
 def site_get(name, query):
-    """證交所網站的盤後資料：先用現行網址 /rwd/zh/afterTrading/，失敗再用舊網址 /exchangeReport/（CR-033）"""
+    """證交所網站的盤後資料：先用現行網址 /rwd/zh/afterTrading/，失敗再用舊網址 /exchangeReport/（CR-034）"""
     try:
         return get(f"https://www.twse.com.tw/rwd/zh/afterTrading/{name}?{query}")
     except Exception as e:  # noqa: BLE001

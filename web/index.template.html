@@ -131,7 +131,7 @@ details.kb summary{cursor:pointer;color:var(--matcha-deep);font-weight:700}
 .votes{font-size:13px;color:var(--ink-soft)}
 .votes b{font-size:18px;color:var(--pink-deep);font-family:var(--f-display);font-weight:400}
 
-/* monitoring（CR-033 四層面板） */
+/* monitoring（CR-034 四層面板） */
 .mon-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}
 @media (max-width:840px){.mon-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mon-chip{display:flex;gap:8px;align-items:flex-start;background:#fff9f4;border-radius:16px;padding:9px 11px;font-size:12.5px;color:inherit;text-decoration:none;min-width:0}
@@ -617,7 +617,7 @@ function health(d){const H={},ok=(m)=>({lv:"ok",msg:m});
  H.macro=d.pmi<30||d.pmi>70?{lv:"warn",msg:`PMI ${d.pmi} 超出常見範圍，請確認`}:!macroSet()?{lv:"warn",msg:"總經條件仍是預設值，不是最新公布值，請在上方設定"}:ok("總經指標為你設定的值");
  lastRes.forEach(r=>{if(!Number.isFinite(r.s)||Math.abs(r.s)>2)H[r.a.key]={lv:"bad",msg:"輸出分數異常"}});
  return H}
-// ---------- 輪值審查（CR-033） ----------
+// ---------- 輪值審查（CR-034） ----------
 // 每位理專每週由兩位審查者檢查，審查者一定和被審者的投資期間不同，每週一依資料日自動換班。
 // 每位審查者用自己在意的角度看同事（ROTA_LENS）；角度沒有發現問題時，再看雙方看法是否差 2 分以上。
 // 這段只負責監測：不改任何理專的分數、規則或門檻。後台 scripts/monitor_ledger.mjs 也執行同一段，記成每日稽核紀錄。

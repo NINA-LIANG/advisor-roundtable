@@ -16,7 +16,7 @@ UA = "Mozilla/5.0 (compatible; advisor-roundtable; +https://github.com/NINA-LIAN
 
 
 def with_cookies(req, timeout):
-    """CR-033：證交所網站有時先回 307 轉址、要求帶著它給的 cookie 再來一次；
+    """CR-034：證交所網站有時先回 307 轉址、要求帶著它給的 cookie 再來一次；
     urllib 預設不記 cookie，會在同一個網址來回轉到放棄（2026-12-01 起「HTTP Error 307」）。改用會記 cookie 的連線再試一次。"""
     opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     with opener.open(req, timeout=timeout) as r:
