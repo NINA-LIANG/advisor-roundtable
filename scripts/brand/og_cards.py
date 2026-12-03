@@ -13,6 +13,8 @@ import build_site as B  # noqa: E402
 
 ICONS = {rel: (ic, t) for _, _, items in B.DRAWER for rel, ic, t in items}
 ICONS["about.html"] = ("📖", "關於本站")
+# CR-035 合併頁：每一頁的分享卡用自己的分頁名稱（例如「抓錯練習」），不用整組的導覽名稱
+ICONS.update({rel: (ic, t) for _, items in B.TABS for rel, ic, t, _ in items})
 
 
 EN_SUB = {"about.html": "Six fictional AI advisors judge Taiwan stocks and ETFs with fixed, open rules.",

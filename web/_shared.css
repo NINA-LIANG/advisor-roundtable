@@ -126,3 +126,14 @@ button,select,[role="button"],input[type="checkbox"],input[type="radio"]{min-hei
 .sharebar a,.sharebar button{display:inline-flex;align-items:center;min-height:40px;border:2px solid #f1e2d6;border-radius:999px;background:#fffdfa;padding:4px 14px;
   color:#4a3b32;text-decoration:none;font:inherit;cursor:pointer}
 .sharebar a:hover,.sharebar button:hover{background:#fff1e3}
+/* CR-035 合併頁的分頁列：同一組的頁面放在一起，點分頁切換；目前這頁用杏桃色底 */
+.tabbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:4px 0 2px;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+.tabbar .tabname{font-size:13px;color:#7a675a;white-space:nowrap}
+.tabbar .tabs{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 auto}
+.tabbar a{display:flex;flex-direction:column;gap:2px;min-height:44px;justify-content:center;padding:7px 16px;border:2px solid #f1e2d6;border-radius:18px;background:#fffdfa;color:#4a3b32;text-decoration:none;max-width:320px}
+.tabbar a b{font-size:15px;white-space:nowrap}.tabbar a i{font-style:normal;margin-right:5px}
+.tabbar a small{font-size:12px;color:#7a675a;line-height:1.35}
+.tabbar a:hover{background:#fff1e3}
+.tabbar a[aria-current="page"]{background:#ffd9a0;border-color:#f3b867}
+.tabbar a[aria-current="page"] b{font-weight:700}
+@media (max-width:640px){.tabbar .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabbar a{flex:0 0 auto;max-width:72vw}.tabbar a small{display:none}}

@@ -1,4 +1,4 @@
-<title>理專考場</title>
+<title>抓錯練習</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=JetBrains+Mono:wght@500&display=swap">
@@ -127,7 +127,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:680px}
   <!--SITE-NAV-->
   <header>
     <div class="eyebrow">參考 AIOpsLab（Chen et al., 2025, arXiv:2501.06706）</div>
-    <h1>理專考場 🧪</h1>
+    <h1>抓錯練習 🧪</h1>
     <p class="lead">理專的判斷只會跟資料一樣可靠。這裡故意把一檔股票的資料弄壞，看誰先發現、找得到哪裡壞、說得出為什麼、選得對怎麼修：你、兩隻看門狗，還是 Claude。</p>
   </header>
 
@@ -233,7 +233,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:680px}
     <h2>📄 論文怎麼說、這頁怎麼做</h2>
     <p>AIOpsLab 是微軟等團隊提出的框架：在微服務系統裡故意注入故障，讓 AI 代理透過一組固定的查看工具（Agent-Cloud Interface）去偵測、定位、找根因、修復，並自動記錄正確率、步數與耗時。理專圓桌的「系統」是資料管線，所以把故障注入的對象換成股票資料。</p>
     <div class="scroll"><table class="cmp" style="min-width:620px">
-      <thead><tr><th>AIOpsLab</th><th>理專考場</th></tr></thead>
+      <thead><tr><th>AIOpsLab</th><th>抓錯練習</th></tr></thead>
       <tbody>
         <tr><td>問題 P = ⟨任務 T, 情境 C, 標準答案 S⟩</td><td>每題 = 四層任務 ＋ 一檔股票的資料（可能被弄壞）＋ 標準答案</td></tr>
         <tr><td>故障庫：Symptomatic／Functional faults，用 ChaosMesh 注入</td><td>6 種資料故障：2 種表面症狀、4 種功能故障，在瀏覽器裡注入真實收盤資料的複本</td></tr>
