@@ -1,6 +1,6 @@
 {
  "asof": "2026-12-05",
- "generated": "2026-12-05 03:31",
+ "generated": "2026-12-05 18:53",
  "keep_days": 14,
  "posts": [
   {
@@ -34,12 +34,62 @@
    "runs": [
     {
      "date": "2026-12-05",
+     "t": "18:52",
+     "post": "每日更新",
+     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
+     "ev": "手動",
+     "state": "in_progress",
+     "min": null,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47511594101"
+    },
+    {
+     "date": "2026-12-05",
+     "t": "18:50",
+     "post": "理專週考",
+     "what": "幫六位理專各考 20 題，改考卷、公布成績",
+     "ev": "排程",
+     "state": "success",
+     "min": 2,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47511439236"
+    },
+    {
+     "date": "2026-12-05",
+     "t": "05:31",
+     "post": "上線巡檢",
+     "what": "用真的瀏覽器打開網站每一頁（手機與電腦），確認沒壞",
+     "ev": "接續",
+     "state": "success",
+     "min": 4,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47429494738"
+    },
+    {
+     "date": "2026-12-05",
+     "t": "05:31",
+     "post": "每日更新",
+     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
+     "ev": "排程",
+     "state": "success",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47429441722"
+    },
+    {
+     "date": "2026-12-05",
+     "t": "03:32",
+     "post": "上線巡檢",
+     "what": "用真的瀏覽器打開網站每一頁（手機與電腦），確認沒壞",
+     "ev": "接續",
+     "state": "success",
+     "min": 4,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47409275649"
+    },
+    {
+     "date": "2026-12-05",
      "t": "03:27",
      "post": "每日更新",
      "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
      "ev": "排程",
-     "state": "in_progress",
-     "min": null,
+     "state": "success",
+     "min": 4,
      "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47408537532"
     }
    ]

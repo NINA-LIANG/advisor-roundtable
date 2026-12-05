@@ -432,10 +432,23 @@
  ],
  "weeks": [],
  "quarters": [],
- "exams": [],
+ "exams": [
+  {
+   "week": "2026-W49",
+   "score": null,
+   "pass": null,
+   "wrong": [
+    "DIV-B1"
+   ],
+   "repeat": [],
+   "validation": null
+  }
+ ],
  "notes": [],
  "proposals": [],
- "review": [],
+ "review": [
+  "DIV-B1"
+ ],
  "milestones": [
   {
    "d": "2026-10-22",
@@ -446,6 +459,11 @@
    "d": "2026-11-11",
    "kind": "workdays",
    "text": "上班滿 10 天。"
+  },
+  {
+   "d": "2026-12-04",
+   "kind": "first_exam",
+   "text": "第一次參加週考：缺考 分。"
   },
   {
    "d": "2026-12-04",

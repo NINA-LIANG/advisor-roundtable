@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-05 03:31",
+ "checked": "2026-12-05 18:52",
  "ok": true,
  "datasets": [
   {
@@ -12,7 +12,7 @@
    "age": 1,
    "state": "ok",
    "note": "",
-   "step": "success"
+   "step": "skipped"
   },
   {
    "key": "universe",
@@ -24,7 +24,7 @@
    "age": 1,
    "state": "ok",
    "note": "",
-   "step": "success"
+   "step": "skipped"
   },
   {
    "key": "dividends",
@@ -36,7 +36,7 @@
    "age": 1,
    "state": "ok",
    "note": "",
-   "step": "success"
+   "step": "skipped"
   },
   {
    "key": "rates",
@@ -48,7 +48,7 @@
    "age": 1,
    "state": "ok",
    "note": "",
-   "step": "success"
+   "step": "skipped"
   },
   {
    "key": "etf_holdings",
@@ -60,7 +60,7 @@
    "age": 4,
    "state": "ok",
    "note": "",
-   "step": "success"
+   "step": "skipped"
   },
   {
    "key": "financials",
@@ -72,7 +72,7 @@
    "age": 1,
    "state": "ok",
    "note": "",
-   "step": "success"
+   "step": "skipped"
   },
   {
    "key": "popular",
@@ -84,7 +84,7 @@
    "age": 3,
    "state": "ok",
    "note": "",
-   "step": "success"
+   "step": "skipped"
   }
  ],
  "knowledge": [
@@ -94,14 +94,14 @@
  "errors": [],
  "warnings": [],
  "steps": {
-  "twse": "success",
-  "crosscheck": "success",
-  "rates": "success",
-  "universe": "success",
-  "dividends": "success",
-  "holdings": "success",
-  "financials": "success",
-  "popular": "success"
+  "twse": "skipped",
+  "crosscheck": "skipped",
+  "rates": "skipped",
+  "universe": "skipped",
+  "dividends": "skipped",
+  "holdings": "skipped",
+  "financials": "skipped",
+  "popular": "skipped"
  },
- "run": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47408537532"
+ "run": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47511594101"
 }
