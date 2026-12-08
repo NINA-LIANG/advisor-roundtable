@@ -11,9 +11,9 @@ def nav_rels():
     return [rel for _, _, items in build_site.DRAWER for rel, _, _ in items]
 
 
-def test_nav_has_19_entries_and_each_group_once():
+def test_nav_has_13_entries_and_each_group_once():
     rels = nav_rels()
-    assert len(rels) == 19 and len(set(rels)) == 19
+    assert len(rels) == 13 and len(set(rels)) == 13   # CR-037 再併四組：19→13
     for name, items in build_site.TABS:
         members = [rel for rel, *_ in items]
         assert members[0] in rels, name                      # 第一頁是導覽入口
@@ -36,5 +36,5 @@ def test_every_tab_page_shows_tabbar_and_marks_itself():
 
 
 def test_pages_outside_groups_have_no_tabbar():
-    for rel in ("index.html", "market.html", "sim.html", "about.html"):
+    for rel in ("index.html", "market.html", "rates.html", "news.html"):
         assert 'class="tabbar"' not in (WEB / rel).read_text(encoding="utf-8"), rel

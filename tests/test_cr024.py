@@ -21,6 +21,6 @@ def test_discipline_prices_come_from_universe():
 
 
 def test_discipline_in_nav():
-    rels = [rel for _, _, items in build_site.DRAWER for rel, _, _ in items]
-    assert "discipline.html" in rels and "discipline.html" in build_site.META
+    # CR-037：和百萬模擬倉併成「自己練習」一組，從模擬倉頁首的分頁列進入
+    assert build_site.TAB_OF["discipline.html"][0] == "自己練習" and "discipline.html" in build_site.META
     assert re.search(r"discipline\.html", build_site.PAGE_URL["discipline.html"])

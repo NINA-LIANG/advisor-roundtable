@@ -1,0 +1,77 @@
+<title>理專內行筆記</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+/* Layout: 理專內行筆記（CR-037，原本在首頁下半部）：業內規矩與警訊（分頁）→ 本站用語 → 理專書庫。內容來自 knowledge/insider.zh.json、basics.zh.json 與 web/kb.js 的 SRC。 */
+/*BASECSS*/
+.tab{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-family:var(--f-display);font-size:16px;box-shadow:0 3px 0 var(--line)}
+.tab[aria-selected=true]{background:var(--sky);border-color:var(--sky-deep);box-shadow:0 3px 0 #8fbadb}
+.gloss{margin-top:12px}.gloss summary{cursor:pointer;font-weight:700;font-size:14px}
+.gloss dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin:10px 0 0}
+.gloss dl>div{background:#fff9f4;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.gloss dt{font-weight:700}.gloss dd{margin:2px 0 0;font-size:13.5px;line-height:1.6}
+.ins-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ins-tabs .tab{font-size:14px;padding:6px 13px}
+.ins-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+@media (max-width:640px){.ins-list{grid-template-columns:1fr}}
+.ins-item{background:#fff9f4;border-radius:20px;padding:12px 16px;min-width:0}
+.ins-item b{font-family:var(--f-display);font-size:16px}
+.ins-item p{margin:6px 0;font-size:14px;line-height:1.6}
+.ins-item label{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:var(--ink);margin:0}
+.ins-src{font-size:12px;color:var(--ink-soft)}
+.ins-src a{color:var(--sky-deep)}
+.ins-alert{margin-top:10px;border-radius:16px;padding:9px 14px;font-size:14px;background:#fff0f3;color:#9b4a5d}
+.ins-alert.ok{background:#eef7e6;color:#4f6b3c}
+.lib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px;font-size:13.5px;margin-top:12px}
+@media (max-width:640px){.lib{grid-template-columns:1fr}}
+.lib div{min-width:0}
+</style>
+
+<div class="wrap">
+  <!--SITE-NAV-->
+  <header>
+    <h1>理專內行筆記 🔍</h1>
+    <p class="muted">理專這行的規矩、警訊與台股常識，整理自金管會、銀行公會、金融消費評議中心等公開資料，每條都附出處。整理日期 <span id="insAsof"></span>，法規如有修正以官方公告為準。台股重要日期請看<a href="calendar.html">投資行事曆</a>，風險屬性小測驗在<a href="index.html#insider">理專圓桌首頁</a>。</p>
+  </header>
+  <section class="box" aria-label="業內規矩與警訊">
+    <div class="ins-tabs" role="tablist" id="insTabs"></div>
+    <div class="ins-list" id="insList"></div>
+  </section>
+  <section class="box" aria-labelledby="h-gloss">
+    <h2 id="h-gloss">📖 本站用語</h2>
+    <p class="muted">加權共識、分歧度、互評、規則條件……網站上這些詞的意思。內容和<a href="learn.html#terms">名詞小抄</a>是同一份；網站上有虛線底線的字，點一下也能看解釋。</p>
+    <div class="gloss"><dl id="site-gloss"></dl></div>
+  </section>
+  <section class="box">
+    <h2>📚 理專書庫</h2>
+    <p class="muted">每位理專的「知識依據」是自行整理的概念卡，延伸閱讀全部來自可合法放進 AI 系統的公有領域原典與美國證管會出版品。OpenStax 等免費教科書的授權禁止用於 AI，因此只列給你自己閱讀，不放進系統。</p>
+    <div class="lib" id="lib"></div>
+  </section>
+</div>
+
+<script>
+const INS=/*INSIDER*/;
+const SRC=/*SRC*/;
+const ADV=/*ADVISORS*/;
+const $=id=>document.getElementById(id);
+const nameOf=k=>(ADV.find(a=>a.key===k)||{name:k}).name;
+(function(){
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const src=a=>a.length?`<div class="ins-src">出處：${a.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join("、")}</div>`:"";
+  let cur=INS.sections[0].id;
+  $("insAsof").textContent=INS.asof;
+  function draw(){
+    $("insTabs").innerHTML=INS.sections.map(s=>`<button class="tab" role="tab" type="button" data-s="${s.id}" aria-selected="${s.id===cur}">${s.icon} ${esc(s.title.split("：")[0])}</button>`).join("");
+    const s=INS.sections.find(x=>x.id===cur);
+    const flag=s.id==="redflags";
+    $("insList").innerHTML=`<div class="ins-item" style="grid-column:1/-1"><b>${s.icon} ${esc(s.title)}</b>${flag?'<p class="muted">勾選你遇過的情況，自我檢查用，資料只留在你的瀏覽器畫面上。</p>':""}</div>`+
+      s.items.map(it=>`<div class="ins-item">${flag?`<label><input type="checkbox" class="rf"><b>${esc(it.t)}</b></label>`:`<b>${esc(it.t)}</b>`}<p>${esc(it.b)}</p>${src(it.src)}</div>`).join("")+
+      (flag?'<div class="ins-item" style="grid-column:1/-1" id="rfOut"></div>':"");
+    if(flag){const upd=()=>{const n=document.querySelectorAll(".rf:checked").length;$("rfOut").innerHTML=n?`<div class="ins-alert">勾了 ${n} 項。建議先向銀行客服或該分行主管確認帳戶與交易紀錄，必要時向金融消費評議中心（0800-789-885）諮詢。</div>`:'<div class="ins-alert ok">目前沒有勾選。定期核對銀行寄來的對帳單，是最簡單的保護。</div>';};document.querySelectorAll(".rf").forEach(c=>c.onchange=upd);upd();}
+  }
+  $("insTabs").onclick=e=>{const b=e.target.closest("[data-s]");if(b){cur=b.dataset.s;draw();}};
+  draw();
+})();
+$("lib").innerHTML=Object.values(SRC).map(x=>`<div>📖 <a href="${x.u}" target="_blank" rel="noopener">${x.t}</a><div class="ins-src">${x.a}・${x.adv.map(nameOf).join("、")}</div></div>`).join("");
+</script>
+<!--SITE-FOOT-->

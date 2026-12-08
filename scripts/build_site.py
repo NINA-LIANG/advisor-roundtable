@@ -52,32 +52,44 @@ ARTIFACT_URLS[SITE_URL + "desk.html"] = "desk.html"
 ARTIFACT_URLS[SITE_URL + "exam.html"] = "exam.html"
 # CR-019：值勤紀錄、求助專線、意見箱只在 GitHub Pages 上
 for _p in ("duty.html", "help.html", "feedback.html", "calendar.html", "class.html", "mood.html", "weekly.html", "academy.html",
-           "discipline.html"):
+           "discipline.html", "insider.html"):
     ARTIFACT_URLS[SITE_URL + _p] = _p
 PAGE_URL = {rel: url for url, rel in ARTIFACT_URLS.items()}
 # 全站導覽（CR-028）：桌機是四個下拉選單，內容與左側目錄同一份（DRAWER），手機收進左側目錄
 MENU_LABEL = {"學": "學習", "查": "查資料", "做": "練習", "站": "關於"}
 # 實驗頁不放導覽列與目錄：論文第七版不含使用者實驗，倫理審查也還沒辦，只能透過研究者發的連結進入（目前暫停收資料）
 # 左側目錄：分組標題、副標，每項的圖示（數字由 pages() 依資料算）
-DRAWER = [("學", "打好基本功", [("class.html", "📖", "投資教室"), ("mood.html", "🎐", "今天的心情"), ("news.html", "📰", "人氣小報")]),
+DRAWER = [("學", "打好基本功", [("class.html", "📖", "投資教室"), ("news.html", "📰", "人氣小報")]),
           ("查", "看懂市場資料", [("market.html", "📇", "台股全覽"), ("calendar.html", "📅", "行事曆"), ("rates.html", "🏦", "存款利率")]),
-          ("做", "練習自己判斷", [("index.html", "✨", "理專圓桌"), ("desk.html", "🗂️", "理專辦公室"), ("sim.html", "🐷", "百萬模擬倉"),
-                             ("exam.html", "📝", "理專考場"), ("discipline.html", "🧭", "我的投資紀律")]),
-          ("站", "認識這個網站", [("about.html", "📖", "關於本站"), ("academy.html", "🎓", "研究室"), ("charter.html", "📜", "理專憲章"), ("corrections.html", "🔍", "勘誤紀錄"), ("kb.html", "📚", "文件庫"),
-                                 ("report.html", "🩺", "每日檢查紀錄"), ("help.html", "☎️", "求助專線"), ("feedback.html", "💌", "意見箱")])]
+          ("做", "練習自己判斷", [("index.html", "✨", "理專圓桌"), ("desk.html", "🗂️", "理專辦公室"), ("sim.html", "🐷", "自己練習"),
+                             ("exam.html", "📝", "理專考場")]),
+          ("站", "認識這個網站", [("about.html", "📖", "關於本站"), ("academy.html", "🎓", "研究與文件"),
+                                 ("report.html", "🩺", "每日檢查紀錄"), ("help.html", "☎️", "求助與意見")])]
 # CR-035 合併重複頁面：同一組在導覽只留一個入口（第一頁），頁首一排分頁切換；每頁網址不變，舊連結、分享與搜尋收錄都不受影響
+# CR-037 再併四組（關於、研究與文件、求助與意見、自己練習），今天的心情與理專內行筆記併進投資教室：導覽 19→13 項
 # 每組：(組名, [(頁面, 圖示, 分頁名稱, 一句話說明)])
 TABS = [("投資教室", [("class.html", "📖", "每天一課", "每天一個小觀念，三分鐘讀完"),
-                    ("learn.html", "🌱", "一頁看完重點", "心法、新手步驟、費用、迷思與名詞小抄，一次看完")]),
+                    ("learn.html", "🌱", "一頁看完重點", "心法、新手步驟、費用、迷思與名詞小抄，一次看完"),
+                    ("insider.html", "🔍", "理專內行筆記", "理專這行的規矩、警訊、本站用語與延伸閱讀"),
+                    ("mood.html", "🎐", "今天的心情", "選一種心情，讀一段老書、聽六位理專各說一句")]),
         ("理專辦公室", [("desk.html", "🗂️", "今天的辦公室", "日誌、圓桌會議、共識表與虛擬帳戶"),
                      ("weekly.html", "🗒️", "每週回顧", "每週替六位理專各寫一段")]),
+        ("自己練習", [("sim.html", "🐷", "百萬模擬倉", "用 100 萬虛擬資金跟著理專買賣"),
+                    ("discipline.html", "🧭", "我的投資紀律", "記下自己的持股與紀律，資料只留在你的瀏覽器")]),
         ("理專考場", [("exam.html", "📝", "理專週考", "考六位理專：每週六自動考三科"),
                     ("lab.html", "🧪", "抓錯練習", "考你：資料被故意弄壞，看你抓不抓得到")]),
         ("行事曆", [("calendar.html", "📅", "投資行事曆", "月營收、財報、央行與聯準會、ETF 除權息"),
                   ("dividend.html", "💰", "除權息", "全部個股與 ETF 的除權息預告、填息與殖利率排行")]),
+        ("關於本站", [("about.html", "📖", "關於本站", "六位理專的規則、資料來源、隱私與限制"),
+                    ("charter.html", "📜", "理專憲章", "理專必須遵守的原則與衝突時的優先順序"),
+                    ("corrections.html", "🔍", "勘誤紀錄", "錯在哪裡、為什麼錯、怎麼修正")]),
+        ("研究與文件", [("academy.html", "🎓", "研究室", "這個網站一路怎麼改、怎麼補洞的治理個案"),
+                     ("kb.html", "📚", "文件庫", "規章、變更紀錄、法規重點，有代號、出處與版本")]),
         ("每日檢查紀錄", [("report.html", "📋", "理專檢查", "理專晨報：資料、分數、禁語、數字有沒有對"),
                       ("duty.html", "🕯️", "排程紀錄", "每個自動排程幾點跑、成功或失敗"),
-                      ("status.html", "🩺", "資料日期", "每份資料更新到哪一天、公開下載")])]
+                      ("status.html", "🩺", "資料日期", "每份資料更新到哪一天、公開下載")]),
+        ("求助與意見", [("help.html", "☎️", "求助專線", "遇到詐騙、借錢投資或心裡很苦時可以打的專線"),
+                     ("feedback.html", "💌", "意見箱", "匿名告訴我們哪裡不清楚或有錯")])]
 TAB_OF = {rel: (name, items) for name, items in TABS for rel, *_ in items}
 DISCLAIMER = ("示範與教育用途，非投資建議。資料來自證交所、櫃買中心等公開資料（盤後快照，非即時）。"
               "理專皆為虛構角色，選股是固定規則的計算結果，不保證準確。本站不收費、不收廣告、不提供個人化推介；"
@@ -110,6 +122,7 @@ META = {
     "weekly.html": ("理專週觀察｜理專圓桌", "每週替六位 AI 理專各寫一段：上班幾天、前三名換了幾次、和同事互相提醒幾次、週考幾分。不比報酬、不排名。"),
     "academy.html": ("研究室：依規則，不依理專｜理專圓桌", "一人加 AI 打造多代理理專網站的治理個案：快速迭代中出現的缺口、補上的四層機制，以及人在流程中的位置。"),
     "discipline.html": ("我的投資紀律｜理專圓桌", "寫下自己的緊急預備金、比重上限與賣出條件，買賣前用六題自我檢查，再拿持股比重對照自己的規則。全部在瀏覽器裡計算，不上傳、不推薦標的。"),
+    "insider.html": ("理專內行筆記｜理專圓桌", "理專這行的法規底線、業內規矩、警訊、利益衝突與證照，每條附出處；加上本站用語解釋與公有領域的延伸閱讀書單。"),
     "help.html": ("求助專線｜理專圓桌", "遇到投資詐騙、借錢投資或心裡很苦時的固定提醒與專線：165 反詐騙、金融消費評議中心、法律扶助、安心專線 1925。"),
     "feedback.html": ("意見箱｜理專圓桌", "給理專圓桌的匿名意見：數字不對、說法看不懂、想要的新功能。不公開、不需要留名字。"),
     "study.html": ("理專圓桌研究｜投資判斷實驗", "論文使用者實驗：用歷史股市資料判斷要不要買，研究人如何使用 AI 理專的建議。"),
@@ -371,7 +384,9 @@ def pages():
     tw = read(ROOT / "data" / "tw.json").strip()
     profiles = read(ROOT / "knowledge" / "advisors.zh.json").strip()
     shelf = json.dumps(json.loads(read(ROOT / "knowledge" / "bookshelf.zh.json")), ensure_ascii=False)
-    insider = json.dumps(json.loads(read(ROOT / "knowledge" / "insider.zh.json")), ensure_ascii=False)
+    ins = json.loads(read(ROOT / "knowledge" / "insider.zh.json"))
+    # CR-037：首頁只留風險屬性小測驗，內行筆記其他內容搬到 insider.html
+    insider = json.dumps({"quiz": ins["quiz"]}, ensure_ascii=False)
     src = read(WEB / "index.template.html")
     index = (src.replace("/*KB*/", read(WEB / "kb.js").strip())
                 .replace("/*TW*/", tw)
@@ -445,10 +460,11 @@ def pages():
                         .replace("/*EXAMINDEX*/", json.dumps(exam_idx, ensure_ascii=False, separators=(",", ":")))
                         .replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False))}
     out.update(new_pages(st))
-    for k in ("duty.html", "help.html", "feedback.html", "calendar.html", "class.html", "mood.html", "weekly.html", "academy.html", "discipline.html"):
+    for k in ("duty.html", "help.html", "feedback.html", "calendar.html", "class.html", "mood.html", "weekly.html", "academy.html", "discipline.html",
+              "insider.html"):
         asof[k] = json.loads(optional_json("duty.json", {})).get("asof", "") if k == "duty.html" else ""
     div = json.loads(read(ROOT / "data" / "dividends.json"))
-    counts = {"duty.html": "每日", "help.html": "", "feedback.html": "", "calendar.html": len(CAL_EVENTS()), "class.html": calendar_lessons.lessons()["total"], "mood.html": "6 種", "weekly.html": "每週", "academy.html": "", "discipline.html": "","learn.html": len(basics["terms"]), "news.html": "月刊",
+    counts = {"duty.html": "每日", "help.html": "", "feedback.html": "", "calendar.html": len(CAL_EVENTS()), "class.html": calendar_lessons.lessons()["total"], "mood.html": "6 種", "insider.html": "", "weekly.html": "每週", "academy.html": "", "discipline.html": "","learn.html": len(basics["terms"]), "news.html": "月刊",
               "market.html": f'{len(uni["stock"]) + len(uni["etf"]):,}',
               "dividend.html": sum(1 for e in div["up"] if e[0] >= div["asof"]),
               "rates.html": len(json.loads(read(ROOT / "data" / "rates.json"))["banks"]), "index.html": 6, "sim.html": "100萬", "lab.html": "48 題", "study.html": "30 分鐘", "charter.html": "v1.1", "kb.html": json.loads(read(ROOT / "knowledge" / "governance" / "catalog.json"))["count"], "report.html": "每日", "desk.html": "每日", "exam.html": "每週", "corrections.html": len(json.loads(read(ROOT / "knowledge" / "corrections.zh.json"))["items"]),
@@ -477,7 +493,17 @@ def new_pages(st):
             "academy.html": academy(),
             "class.html": tpl("class.template.html").replace("/*LESSONS*/", json.dumps(calendar_lessons.lessons(), ensure_ascii=False, separators=(",", ":"))),
             "feedback.html": tpl("feedback.template.html").replace("<!--FEEDBACK-BUTTON-->", btn),
-            "discipline.html": tpl("discipline.template.html").replace("/*PX*/", discipline_px())}
+            "discipline.html": tpl("discipline.template.html").replace("/*PX*/", discipline_px()),
+            "insider.html": insider_page()}
+
+
+def insider_page():
+    """CR-037 理專內行筆記：原本在首頁下半部的業內規矩與警訊、本站用語、理專書庫"""
+    ins = json.loads(read(ROOT / "knowledge" / "insider.zh.json"))
+    ins = {k: ins[k] for k in ("asof", "sections")}
+    src = re.search(r"^const SRC=(\{.*\});\s*$", read(WEB / "kb.js"), re.M).group(1)
+    return (tpl("insider.template.html").replace("/*INSIDER*/", json.dumps(ins, ensure_ascii=False, separators=(",", ":")))
+            .replace("/*SRC*/", src).replace("/*ADVISORS*/", json.dumps(advisors_meta(), ensure_ascii=False)))
 
 
 def discipline_px():
@@ -596,7 +622,7 @@ def main():
         for name, html in out.items():
             if name in ("404.html", "status.html", "study.html", "charter.html", "corrections.html", "report.html", "desk.html", "kb.html", "exam.html",
                         "duty.html", "help.html", "feedback.html", "calendar.html", "class.html", "mood.html", "weekly.html", "academy.html",
-                        "discipline.html"):
+                        "discipline.html", "insider.html"):
                 continue
             (dest / name).write_text(html, encoding="utf-8")
             print(f"ok  {dest / name}")
