@@ -162,6 +162,46 @@ def monitor_json():
     return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
 
 
+# CR-038 大頁面變輕：這幾頁的大份資料不再塞進網頁，改成打開頁面後讀 web/data/ 的 JSON（publish_data 會放上去）
+# 頁面 → [(模板裡的佔位符, 網站上的資料檔)]；資料檔內容由 PAGE_DATA 產生
+DEFERRED = {"market.html": [("/*UNIVERSE*/", "universe.json"), ("/*HOLDINGS*/", "etf_holdings.json"), ("/*FIN*/", "financials.json")],
+            "dividend.html": [("/*DIVIDENDS*/", "dividends.json"), ("/*UNIVERSE*/", "universe.json")],
+            "desk.html": [("/*DESK*/", "desk.json"), ("/*BOOKS*/", "advisor_books.json"), ("/*MEMORY*/", "memory.json")]}
+PAGE_DATA = {"universe.json": lambda: optional_json("universe.json", None),
+             "etf_holdings.json": lambda: optional_json("etf_holdings.json", None),
+             "financials.json": lambda: optional_json("financials.json", None),
+             "dividends.json": lambda: optional_json("dividends.json", None),
+             "desk.json": lambda: optional_json("desk.json", {"days": []}),
+             "advisor_books.json": lambda: optional_json("advisor_books.json", None),
+             "memory.json": lambda: memory_json()}
+# 除權息頁要的每檔 [收盤, 產業／類型, s 股或 e ETF, 市場]
+PX_JS = ('(u=>{const o={};for(const r of u.stock)o[r[0]]=[r[4],r[3],"s",r[2]];'
+         'for(const r of u.etf)o[r[0]]=[r[4],r[3],"e",r[2]];return o})(/*UNIVERSE*/)')
+# --bare（Claude Artifact 版）沒有 data/ 資料夾可讀，照舊把資料塞進網頁
+INLINE_DATA = False
+DATA_LOADER = ('<script>(function(){const F=%s,ready=new Promise(r=>document.readyState==="loading"?document.addEventListener("DOMContentLoaded",r):r());'
+               'Promise.all([Promise.all(F.map(f=>fetch("data/"+f).then(r=>{if(!r.ok)throw new Error(f+" HTTP "+r.status);return r.json()}))),ready])'
+               '.then(([d])=>{window.__D=Object.fromEntries(F.map((f,i)=>[f,d[i]]));const s=document.querySelector("script[data-deferred]"),n=document.createElement("script");'
+               'n.textContent=s.textContent;s.replaceWith(n)})'
+               '.catch(e=>{const p=document.createElement("p");p.className="box";p.setAttribute("role","alert");'
+               'p.textContent="資料載入失敗（"+e.message+"），請重新整理頁面再試一次。";(document.getElementById("main")||document.body).prepend(p)})})();</script>\n')
+
+
+def deferred(html, page):
+    """CR-038：把模板裡的資料佔位符換成 __D["檔名"]，主程式先不執行（type=text/plain），由前面的小程式讀完資料再執行"""
+    items = DEFERRED[page]
+    if INLINE_DATA:
+        for ph, f in items:
+            html = html.replace(ph, PAGE_DATA[f]())
+        return html
+    k = html.index(items[0][0])
+    i = html.rindex("<script>", 0, k)
+    assert all(html.index(ph) > i and html.find("</script>", i) > html.index(ph) for ph, _ in items), page
+    for ph, f in items:
+        html = html.replace(ph, f'__D["{f}"]')
+    return html[:i] + DATA_LOADER % json.dumps([f for _, f in items]) + '<script type="text/plain" data-deferred>' + html[i + len("<script>"):]
+
+
 def optional_json(name, default):
     """還沒產生的資料檔（例如第一次每日更新前的晨報）用預設值，網站照樣能建置"""
     p = ROOT / "data" / name
@@ -406,15 +446,10 @@ def pages():
         json.loads(read(ROOT / "data" / "popular.json")), ensure_ascii=False, separators=(",", ":")))
     learn = read(WEB / "learn.template.html").replace("/*LEARN*/", json.dumps(
         json.loads(read(ROOT / "knowledge" / "basics.zh.json")), ensure_ascii=False, separators=(",", ":")))
-    compact = lambda name: json.dumps(json.loads(read(ROOT / "data" / name)), ensure_ascii=False, separators=(",", ":"))
-    market = (read(WEB / "market.template.html").replace("/*UNIVERSE*/", compact("universe.json"))
-              .replace("/*HOLDINGS*/", compact("etf_holdings.json")).replace("/*FIN*/", compact("financials.json")))
-    # 除權息頁只需要每檔的收盤、產業／類型、股或 ETF、市場
+    market = deferred(read(WEB / "market.template.html"), "market.html")
     uni = json.loads(read(ROOT / "data" / "universe.json"))
-    px = {r[0]: [r[4], r[3], "s", r[2]] for r in uni["stock"]}
-    px.update({r[0]: [r[4], r[3], "e", r[2]] for r in uni["etf"]})
-    dividend = (read(WEB / "dividend.template.html").replace("/*DIVIDENDS*/", compact("dividends.json"))
-                .replace("/*PX*/", json.dumps(px, ensure_ascii=False, separators=(",", ":"))))
+    # 每檔的收盤、產業／類型、股或 ETF、市場：瀏覽器從 universe.json 自己整理（CR-038，原本由這裡算好塞進網頁）
+    dividend = deferred(read(WEB / "dividend.template.html").replace("/*PX*/", PX_JS), "dividend.html")
     # 關於本站：理專的名字、樣式從首頁的 ADVISORS 抓
     adv = [dict(zip(("key", "name", "emoji", "tape", "style"), m)) for m in re.findall(
         r'\{key:"(\w+)",name:"([^"]+)",emoji:"([^"]+)",tape:"([^"]+)".*?style:"([^"]+)"', src)]
@@ -452,9 +487,7 @@ def pages():
                           .replace("/*TAXONOMY*/", json.dumps(json.loads(read(ROOT / "knowledge" / "governance" / "taxonomy.json")), ensure_ascii=False, separators=(",", ":"))),
            "report.html": read(WEB / "report.template.html").replace("/*REPORT*/", optional_json("morning_report.json", {"days": []}))
                           .replace("/*ACTIONLOG*/", optional_json("action_log.json", {})),
-           "desk.html": read(WEB / "desk.template.html").replace("/*DESK*/", optional_json("desk.json", {"days": []}))
-                        .replace("/*BOOKS*/", optional_json("advisor_books.json", None)).replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False))
-                        .replace("/*MEMORY*/", memory_json()),
+           "desk.html": deferred(read(WEB / "desk.template.html").replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False)), "desk.html"),
            "exam.html": read(WEB / "exam.template.html").replace("/*EXAM*/", json.dumps(exam, ensure_ascii=False, separators=(",", ":")))
                         .replace("/*KNOWLEDGE*/", json.dumps(exam_kn, ensure_ascii=False, separators=(",", ":")))
                         .replace("/*EXAMINDEX*/", json.dumps(exam_idx, ensure_ascii=False, separators=(",", ":")))
@@ -612,10 +645,15 @@ def publish_data():
     for _, fname, *_ in DATASETS:
         shutil.copy2(ROOT / "data" / fname, dest / fname)
     (dest / "status.json").write_text(json.dumps(status(), ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"ok  web/data/（{len(DATASETS) + 1} 個 JSON）")
+    # CR-038：大頁面另外讀的資料（壓成一行；與上面同名的檔案內容相同，只是去掉縮排）
+    for f, make in PAGE_DATA.items():
+        (dest / f).write_text(make(), encoding="utf-8")
+    print(f"ok  web/data/（{len(set(f for _, f, *_ in DATASETS) | set(PAGE_DATA)) + 1} 個 JSON）")
 
 
 def main():
+    global INLINE_DATA
+    INLINE_DATA = len(sys.argv) == 3 and sys.argv[1] == "--bare"
     out, asof = pages()
     if len(sys.argv) == 3 and sys.argv[1] == "--bare":
         dest = Path(sys.argv[2])
