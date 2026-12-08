@@ -1,0 +1,47 @@
+# CR-037：PR 合併後，自動把 PR 說明裡的變更單（CR-nnn）從「待核准」改成「已核准 #PR」，並重建文件庫目錄
+# 以前每次合併都要再開一個 PR 補改變更紀錄；現在合併當下就改好，直接推到 main
+name: cr-approve
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cr-approve
+  cancel-in-progress: false
+
+jobs:
+  approve:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 變更單改已核准
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          MERGED_AT: ${{ github.event.pull_request.merged_at }}
+        run: |
+          d=$(TZ=Asia/Taipei date -d "$MERGED_AT" +%F)
+          python scripts/cr_approve.py "$PR_NUMBER" "$d"
+          git diff --quiet docs/ && exit 0
+          python scripts/build_catalog.py
+          git config user.name "cr-approve-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/變更紀錄.md knowledge/governance/catalog.json
+          git commit -qm "變更紀錄：合併 #$PR_NUMBER 後自動改已核准"
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase -q origin main
+          done
+          exit 1
