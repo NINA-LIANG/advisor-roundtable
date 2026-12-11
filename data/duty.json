@@ -1,6 +1,6 @@
 {
- "asof": "2026-12-05",
- "generated": "2026-12-05 18:53",
+ "asof": "2026-12-11",
+ "generated": "2026-12-11 15:02",
  "keep_days": 14,
  "posts": [
   {
@@ -30,6 +30,246 @@
  ],
  "days": [
   {
+   "date": "2026-12-11",
+   "runs": [
+    {
+     "date": "2026-12-11",
+     "t": "14:40",
+     "post": "每日更新",
+     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
+     "ev": "排程",
+     "state": "in_progress",
+     "min": null,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/48730144014"
+    },
+    {
+     "date": "2026-12-11",
+     "t": "12:14",
+     "post": "上線巡檢",
+     "what": "用真的瀏覽器打開網站每一頁（手機與電腦），確認沒壞",
+     "ev": "接續",
+     "state": "skipped",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/48711764848"
+    },
+    {
+     "date": "2026-12-11",
+     "t": "11:53",
+     "post": "每日更新",
+     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
+     "ev": "排程",
+     "state": "failure",
+     "min": 21,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/48709173976"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-10",
+   "runs": [
+    {
+     "date": "2026-12-10",
+     "t": "12:38",
+     "post": "上線巡檢",
+     "what": "用真的瀏覽器打開網站每一頁（手機與電腦），確認沒壞",
+     "ev": "接續",
+     "state": "skipped",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/48473493140"
+    },
+    {
+     "date": "2026-12-10",
+     "t": "12:18",
+     "post": "每日更新",
+     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
+     "ev": "排程",
+     "state": "failure",
+     "min": 20,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/48470970912"
+    },
+    {
+     "date": "2026-12-10",
+     "t": "09:27",
+     "post": "上線巡檢",
+     "what": "用真的瀏覽器打開網站每一頁（手機與電腦），確認沒壞",
+     "ev": "接續",
+     "state": "skipped",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/48448489823"
+    },
+    {
+     "date": "2026-12-10",
+     "t": "09:07",
+     "post": "每日更新",
+     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
+     "ev": "排程",
+     "state": "failure",
+     "min": 19,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/48445763655"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "runs": [
+    {
+     "date": "2026-12-09",
+     "t": "08:29",
+     "post": "上線巡檢",
+     "what": "用真的瀏覽器打開網站每一頁（手機與電腦），確認沒壞",
+     "ev": "接續",
+     "state": "skipped",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/48196486167"
+    },
+    {
+     "date": "2026-12-09",
+     "t": "08:10",
+     "post": "每日更新",
+     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
+     "ev": "排程",
+     "state": "failure",
+     "min": 19,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/48193621885"
+    },
+    {
+     "date": "2026-12-09",
+     "t": "06:36",
+     "post": "上線巡檢",
+     "what": "用真的瀏覽器打開網站每一頁（手機與電腦），確認沒壞",
+     "ev": "接續",
+     "state": "skipped",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/48178209425"
+    },
+    {
+     "date": "2026-12-09",
+     "t": "06:05",
+     "post": "每日更新",
+     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
+     "ev": "排程",
+     "state": "failure",
+     "min": 31,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/48172495961"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "runs": [
+    {
+     "date": "2026-12-08",
+     "t": "13:49",
+     "post": "cr-approve",
+     "what": "",
+     "ev": "修改提案",
+     "state": "success",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47997230508"
+    },
+    {
+     "date": "2026-12-08",
+     "t": "13:49",
+     "post": "程式檢查",
+     "what": "每次修改都跑測試、檢查核心變更有沒有附變更單",
+     "ev": "合併後",
+     "state": "success",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47997230193"
+    },
+    {
+     "date": "2026-12-08",
+     "t": "12:09",
+     "post": "程式檢查",
+     "what": "每次修改都跑測試、檢查核心變更有沒有附變更單",
+     "ev": "修改提案",
+     "state": "success",
+     "min": 1,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47984303250"
+    },
+    {
+     "date": "2026-12-08",
+     "t": "12:07",
+     "post": "程式檢查",
+     "what": "每次修改都跑測試、檢查核心變更有沒有附變更單",
+     "ev": "修改提案",
+     "state": "success",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47984061621"
+    },
+    {
+     "date": "2026-12-08",
+     "t": "12:04",
+     "post": "cr-approve",
+     "what": "",
+     "ev": "修改提案",
+     "state": "success",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47983648091"
+    },
+    {
+     "date": "2026-12-08",
+     "t": "12:04",
+     "post": "程式檢查",
+     "what": "每次修改都跑測試、檢查核心變更有沒有附變更單",
+     "ev": "合併後",
+     "state": "success",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47983647761"
+    },
+    {
+     "date": "2026-12-08",
+     "t": "12:01",
+     "post": "程式檢查",
+     "what": "每次修改都跑測試、檢查核心變更有沒有附變更單",
+     "ev": "修改提案",
+     "state": "success",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47983301390"
+    },
+    {
+     "date": "2026-12-08",
+     "t": "11:24",
+     "post": "上線巡檢",
+     "what": "用真的瀏覽器打開網站每一頁（手機與電腦），確認沒壞",
+     "ev": "接續",
+     "state": "skipped",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47978520768"
+    },
+    {
+     "date": "2026-12-08",
+     "t": "11:03",
+     "post": "每日更新",
+     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
+     "ev": "排程",
+     "state": "failure",
+     "min": 21,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47975709686"
+    },
+    {
+     "date": "2026-12-08",
+     "t": "08:36",
+     "post": "上線巡檢",
+     "what": "用真的瀏覽器打開網站每一頁（手機與電腦），確認沒壞",
+     "ev": "接續",
+     "state": "skipped",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47955251428"
+    },
+    {
+     "date": "2026-12-08",
+     "t": "08:03",
+     "post": "每日更新",
+     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
+     "ev": "排程",
+     "state": "failure",
+     "min": 33,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47950206140"
+    }
+   ]
+  },
+  {
    "date": "2026-12-05",
    "runs": [
     {
@@ -38,8 +278,8 @@
      "post": "每日更新",
      "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
      "ev": "手動",
-     "state": "in_progress",
-     "min": null,
+     "state": "success",
+     "min": 1,
      "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/47511594101"
     },
     {
@@ -1011,186 +1251,6 @@
      "state": "success",
      "min": 4,
      "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/46058248836"
-    }
-   ]
-  },
-  {
-   "date": "2026-11-27",
-   "runs": [
-    {
-     "date": "2026-11-27",
-     "t": "06:26",
-     "post": "上線巡檢",
-     "what": "用真的瀏覽器打開網站每一頁（手機與電腦），確認沒壞",
-     "ev": "接續",
-     "state": "failure",
-     "min": 3,
-     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/45904822136"
-    },
-    {
-     "date": "2026-11-27",
-     "t": "06:26",
-     "post": "每日更新",
-     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
-     "ev": "排程",
-     "state": "success",
-     "min": 0,
-     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/45904798279"
-    },
-    {
-     "date": "2026-11-27",
-     "t": "03:54",
-     "post": "上線巡檢",
-     "what": "用真的瀏覽器打開網站每一頁（手機與電腦），確認沒壞",
-     "ev": "接續",
-     "state": "skipped",
-     "min": 0,
-     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/45887132201"
-    },
-    {
-     "date": "2026-11-27",
-     "t": "03:50",
-     "post": "每日更新",
-     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
-     "ev": "排程",
-     "state": "failure",
-     "min": 5,
-     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/45886559212"
-    }
-   ]
-  },
-  {
-   "date": "2026-11-26",
-   "runs": [
-    {
-     "date": "2026-11-26",
-     "t": "06:37",
-     "post": "上線巡檢",
-     "what": "用真的瀏覽器打開網站每一頁（手機與電腦），確認沒壞",
-     "ev": "接續",
-     "state": "failure",
-     "min": 3,
-     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/45714835012"
-    },
-    {
-     "date": "2026-11-26",
-     "t": "06:37",
-     "post": "每日更新",
-     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
-     "ev": "排程",
-     "state": "success",
-     "min": 0,
-     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/45714799299"
-    },
-    {
-     "date": "2026-11-26",
-     "t": "04:17",
-     "post": "上線巡檢",
-     "what": "用真的瀏覽器打開網站每一頁（手機與電腦），確認沒壞",
-     "ev": "接續",
-     "state": "skipped",
-     "min": 0,
-     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/45693517379"
-    },
-    {
-     "date": "2026-11-26",
-     "t": "04:12",
-     "post": "每日更新",
-     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
-     "ev": "排程",
-     "state": "failure",
-     "min": 5,
-     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/45692747739"
-    }
-   ]
-  },
-  {
-   "date": "2026-11-25",
-   "runs": [
-    {
-     "date": "2026-11-25",
-     "t": "07:06",
-     "post": "上線巡檢",
-     "what": "用真的瀏覽器打開網站每一頁（手機與電腦），確認沒壞",
-     "ev": "接續",
-     "state": "success",
-     "min": 3,
-     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/45507039390"
-    },
-    {
-     "date": "2026-11-25",
-     "t": "07:06",
-     "post": "每日更新",
-     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
-     "ev": "排程",
-     "state": "success",
-     "min": 0,
-     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/45506999970"
-    },
-    {
-     "date": "2026-11-25",
-     "t": "05:13",
-     "post": "上線巡檢",
-     "what": "用真的瀏覽器打開網站每一頁（手機與電腦），確認沒壞",
-     "ev": "接續",
-     "state": "success",
-     "min": 3,
-     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/45488974321"
-    },
-    {
-     "date": "2026-11-25",
-     "t": "04:52",
-     "post": "每日更新",
-     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
-     "ev": "排程",
-     "state": "success",
-     "min": 21,
-     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/45485341543"
-    }
-   ]
-  },
-  {
-   "date": "2026-11-24",
-   "runs": [
-    {
-     "date": "2026-11-24",
-     "t": "09:24",
-     "post": "上線巡檢",
-     "what": "用真的瀏覽器打開網站每一頁（手機與電腦），確認沒壞",
-     "ev": "接續",
-     "state": "skipped",
-     "min": 0,
-     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/45304752285"
-    },
-    {
-     "date": "2026-11-24",
-     "t": "09:01",
-     "post": "每日更新",
-     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
-     "ev": "排程",
-     "state": "failure",
-     "min": 22,
-     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/45301841563"
-    },
-    {
-     "date": "2026-11-24",
-     "t": "06:33",
-     "post": "上線巡檢",
-     "what": "用真的瀏覽器打開網站每一頁（手機與電腦），確認沒壞",
-     "ev": "接續",
-     "state": "skipped",
-     "min": 0,
-     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/45280829130"
-    },
-    {
-     "date": "2026-11-24",
-     "t": "06:15",
-     "post": "每日更新",
-     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
-     "ev": "排程",
-     "state": "failure",
-     "min": 19,
-     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/45277835173"
     }
    ]
   }
