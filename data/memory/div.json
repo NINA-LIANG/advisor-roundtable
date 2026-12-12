@@ -468,9 +468,37 @@
    ],
    "repeat": [],
    "validation": null
+  },
+  {
+   "week": "2026-W50",
+   "score": null,
+   "pass": null,
+   "wrong": [
+    "DIV-B1"
+   ],
+   "repeat": [],
+   "validation": {
+    "hits": 5,
+    "total": 5,
+    "rule": "仍然有現金股利（殖利率大於 0）"
+   }
   }
  ],
- "notes": [],
+ "notes": [
+  {
+   "id": "exam-DIV-B1",
+   "kind": "exam",
+   "topic": "DIV-B1",
+   "count": 2,
+   "first": "2026-12-04",
+   "last": "2026-12-11",
+   "status": "進行中",
+   "text": "週考有 2 週都錯在「DIV-B1」這類題目（最近一次 2026-W50）。下週考試前我先複習這類題目的出處。",
+   "refs": [
+    "DIV-B1"
+   ]
+  }
+ ],
  "proposals": [],
  "review": [
   "DIV-B1"
