@@ -108,6 +108,7 @@ def test_kb_page_built():
     import build_site
     out, _ = build_site.pages()
     html = out["kb.html"]
-    assert "研究問題一" in html and "RQ1" not in html
+    # CR-040：論文改題後，文件庫頁寫現行題目，不再列舊題目的研究問題
+    assert "需求者驗證與角色轉變研究" in html and "研究問題一" not in html and "RQ1" not in html
     assert "非投資建議" in html
     assert 'href="kb.html"' in out["about.html"] or build_site.SITE_URL + "kb.html" in out["about.html"]
