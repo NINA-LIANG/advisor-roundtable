@@ -45,6 +45,10 @@ def compare(tw, closes, bw):
                 continue  # 證交所本益比表本來就不含部分股票（例如新上市），網站此時也是空值
             for k, tol in TOL.items():
                 site, twse = s.get(k), num(b.get(FIELDS[k]))
+                if k == "dy":
+                    # 沒配息的股票：證交所有時寫 0.00、有時寫「-」或空白（兩個來源、不同天都不一樣），
+                    # 網站就可能是 None 對上證交所 0.0。殖利率 None 與 0 意思相同，當成一樣（CR-039）
+                    site, twse = site or 0.0, twse or 0.0
                 if site is None and twse is None:
                     continue
                 if site is None or twse is None or abs(site - twse) > tol + 1e-9:
