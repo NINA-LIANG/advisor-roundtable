@@ -1,6 +1,6 @@
 {
- "asof": "2026-12-13",
- "generated": "2026-12-13 01:00",
+ "asof": "2026-12-15",
+ "generated": "2026-12-15 14:08",
  "keep_days": 14,
  "posts": [
   {
@@ -30,6 +30,51 @@
  ],
  "days": [
   {
+   "date": "2026-12-15",
+   "runs": [
+    {
+     "date": "2026-12-15",
+     "t": "13:59",
+     "post": "每日更新",
+     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
+     "ev": "手動",
+     "state": "in_progress",
+     "min": null,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/49475399749"
+    },
+    {
+     "date": "2026-12-15",
+     "t": "13:58",
+     "post": "程式檢查",
+     "what": "每次修改都跑測試、檢查核心變更有沒有附變更單",
+     "ev": "合併後",
+     "state": "success",
+     "min": 1,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/49475373300"
+    },
+    {
+     "date": "2026-12-15",
+     "t": "13:58",
+     "post": "cr-approve",
+     "what": "",
+     "ev": "修改提案",
+     "state": "success",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/49475372322"
+    },
+    {
+     "date": "2026-12-15",
+     "t": "13:56",
+     "post": "程式檢查",
+     "what": "每次修改都跑測試、檢查核心變更有沒有附變更單",
+     "ev": "修改提案",
+     "state": "success",
+     "min": 0,
+     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/49475072567"
+    }
+   ]
+  },
+  {
    "date": "2026-12-13",
    "runs": [
     {
@@ -38,8 +83,8 @@
      "post": "每日更新",
      "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
      "ev": "手動",
-     "state": "in_progress",
-     "min": null,
+     "state": "success",
+     "min": 1,
      "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/49000999910"
     },
     {
@@ -1276,16 +1321,6 @@
      "state": "success",
      "min": 3,
      "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/46542193181"
-    },
-    {
-     "date": "2026-12-01",
-     "t": "07:43",
-     "post": "每日更新",
-     "what": "抓證交所收盤、銀行利率、財報與除權息，寫晨報與理專日誌，重建並發佈網站",
-     "ev": "排程",
-     "state": "success",
-     "min": 22,
-     "url": "https://github.com/NINA-LIANG/advisor-roundtable/actions/runs/46539115105"
     }
    ]
   }

@@ -1,6 +1,6 @@
 {
- "asof": "2026-12-11",
- "checked_at": "2026-12-11 14:42",
+ "asof": "2026-12-15",
+ "checked_at": "2026-12-15 14:01",
  "source": [
   "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
   "https://www.twse.com.tw/rwd/zh/afterTrading/BWIBBU_d"
@@ -11,6 +11,6 @@
   "dy": 0.01,
   "pb": 0.01
  },
- "checked": 355,
+ "checked": 325,
  "mismatches": []
 }
