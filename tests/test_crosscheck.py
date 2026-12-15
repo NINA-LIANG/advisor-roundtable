@@ -41,6 +41,16 @@ def test_ratio_rounding_is_tolerated_but_real_gap_is_not():
     assert [(b["c"], b["field"]) for b in bad] == [("2330", "pe")]
 
 
+def test_no_dividend_yield_none_equals_zero():
+    """CR-039：沒配息的股票，網站 None 對上證交所 0.00（或反過來）不算不符；真的有殖利率差距仍要擋"""
+    t = tw()
+    t["stocks"][1]["dy"] = None
+    assert compare(t, *twse())[1] == []
+    assert compare(tw(), *twse(**{"9999_DividendYield": "-"}))[1] == []
+    bad = compare(t, *twse(**{"9999_DividendYield": "3.50"}))[1]
+    assert [(b["c"], b["field"]) for b in bad] == [("9999", "dy")]
+
+
 def test_missing_ratio_on_one_side_fails():
     bad = compare(tw(), *twse(**{"9999_PEratio": "12.00"}))[1]
     assert [(b["c"], b["field"]) for b in bad] == [("9999", "pe")]
