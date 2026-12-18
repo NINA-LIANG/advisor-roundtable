@@ -8,869 +8,72 @@ X-WR-TIMEZONE:Asia/Taipei
 X-WR-CALDESC:月營收、財報期限、央行與聯準會利率決策、ET
  F 除權息。日期以官方公告為準，非投資建議。
 BEGIN:VEVENT
-UID:20261216-7135766@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00404A 主動聯博動能50 除息，現金股利 0.
- 3 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0040
- 4A.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00404A.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-6744172@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00687B 國泰20年美債 除息，現金股利 0.331
-  元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0068
- 7B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00687B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7857506@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00730 富邦臺灣優質高息 除息，現金股利
-  0.12 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0073
- 0.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00730.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7368869@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00740B 富邦全球投等債 除息，現金股利 0
- .185 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0074
- 0B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00740B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-8182092@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00741B 富邦全球非投等債 除息，現金股
- 利 0.199 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0074
- 1B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00741B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-6850244@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00764B 群益25年美債 除息，現金股利 0.347
-  元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0076
- 4B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00764B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7954503@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00772B 中信高評級公司債 除息，現金股
- 利 0.14 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0077
- 2B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00772B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7279166@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00773B 中信優先金融債 除息，現金股利 0
- .145 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0077
- 3B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00773B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7913286@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00777B 凱基AAA至A公司債 除息，現金股利 
- 0.14 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0077
- 7B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00777B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-6956088@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00778B 凱基金融債20+ 除息，現金股利 0.14
- 5 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0077
- 8B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00778B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-6214017@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00779B 凱基美債25+ 除息，現金股利 0.34 
- 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0077
- 9B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00779B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7061318@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00781B 國泰A級科技債 除息，現金股利 0.5
- 5 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0078
- 1B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00781B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7016925@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00792B 群益A級公司債 除息，現金股利 0.4
- 61 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0079
- 2B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00792B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7066976@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00840B 凱基IG精選15+ 除息，現金股利 0.13 
- 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0084
- 0B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00840B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7727222@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00853B 統一美債10年Aa-A 除息，現金股利 0
- .347 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0085
- 3B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00853B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7176454@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00859B 群益0-1年美債 除息，現金股利 0.53
-  元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0085
- 9B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00859B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7817383@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00862B 中信投資級公司債 除息，現金股
- 利 0.42 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0086
- 2B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00862B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7185879@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00863B 中信全球電信債 除息，現金股利 0
- .42 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0086
- 3B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00863B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7869588@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00881 國泰台灣科技龍頭 除息，現金股利
-  1.35 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0088
- 1.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00881.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7641437@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00890B 凱基ESG BBB債15+ 除息，現金股利 0.1
- 5 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0089
- 0B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00890B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7675646@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00896 中信綠能及電動車 除息，現金股利
-  0.3 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0089
- 6.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00896.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7828006@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00900 富邦特選高股息30 除息，現金股利 
- 0.125 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0090
- 0.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00900.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7573095@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00915 凱基優選高股息30 除息，現金股利 
- 0.6 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0091
- 5.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00915.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7896514@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00919 群益台灣精選高息 除息，現金股利
-  1.25 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0091
- 9.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00919.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7346094@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00921 兆豐龍頭等權重 除息，現金股利 0.
- 8 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0092
- 1.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00921.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-6851552@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00926 凱基全球菁英55 除息，現金股利 1.9
-  元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0092
- 6.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00926.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7656847@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00933B 國泰10Y+金融債 除息，現金股利 0.0
- 73 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0093
- 3B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00933B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7058984@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00934 中信成長高股息 除息，現金股利 0.
- 4 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0093
- 4.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00934.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-8012252@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00937B 群益ESG投等債20+ 除息，現金股利 0
- .072 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0093
- 7B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00937B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7828083@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00943 兆豐電子高息等權 除息，現金股利
-  0.22 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0094
- 3.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00943.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7811488@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00944 野村趨勢動能高息 除息，現金股利
-  0.109 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0094
- 4.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00944.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-8067841@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00945B 凱基美國非投等債 除息，現金股
- 利 0.097 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0094
- 5B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00945B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7933753@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00948B 中信優息投資級債 除息，現金股
- 利 0.045 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0094
- 8B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00948B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-6098299@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00952 凱基台灣AI50 除息，現金股利 0.12 
- 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0095
- 2.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00952.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-6139224@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00955 中信日本商社 除息，現金股利 1.1 
- 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0095
- 5.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00955.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-8230266@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00957B 兆豐US優選投等債 除息，現金股利
-  0.066 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0095
- 7B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00957B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7430083@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00961 FT臺灣永續高息 除息，現金股利 0.0
- 6 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0096
- 1.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00961.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-6934900@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00963 中信全球高股息 除息，現金股利 0.
- 1 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0096
- 3.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00963.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-6882015@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00964 中信亞太高股息 除息，現金股利 0.
- 08 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0096
- 4.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00964.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7989075@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00971 野村美國研發龍頭 除息，現金股利
-  1 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0097
- 1.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00971.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7749468@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00972 野村日本動能高息 除息，現金股利
-  0.22 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0097
- 2.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00972.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-6189980@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】009802 富邦旗艦50 除息，現金股利 0.189 
- 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
- 02.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/009802.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7159718@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】009803 玉山市值動能50 除息，現金股利 0.
- 19 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
- 03.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/009803.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7083342@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】009809 富邦淨零ESG50 除息，現金股利 0.215
-  元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
- 09.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/009809.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7870272@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00980D 主動聯博投等入息 除息，現金股
- 利 0.114 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
- 0D.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00980D.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7501748@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00980T 平衡凱基美國TOP 除息，現金股利 0
- .345 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
- 0T.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00980T.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-8027648@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00981A 主動統一台股增長 除息，現金股
- 利 0.16 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
- 1A.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00981A.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7901611@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00981D 主動中信非投等債 除息，現金股
- 利 0.072 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
- 1D.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00981D.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-8089205@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00981T 平衡凱基雙核收息 除息，現金股
- 利 0.082 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
- 1T.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00981T.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7156365@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00982B FT投資級債20+ 除息，現金股利 0.045
-  元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
- 2B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00982B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7814245@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00982D 主動富邦動態入息 除息，現金股
- 利 0.052 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
- 2D.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00982D.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-8093469@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00983D 主動富邦複合收益 除息，現金股
- 利 0.061 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
- 3D.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00983D.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-8054330@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00985D 主動貝萊德優投等 除息，現金股
- 利 0.061 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
- 5D.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00985D.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7470708@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00988B 玉山嚴選非投債 除息，現金股利 0
- .151 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
- 8B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00988B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7684763@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00991B 貝萊德A級公司債 除息，現金股利 
- 0.074 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0099
- 1B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00991B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-7299660@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00992B 街口優息非投債 除息，現金股利 0
- .1 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0099
- 2B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00992B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261216-8294408@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261216
-DTEND;VALUE=DATE:20261217
-SUMMARY:【除權息】00999A 主動野村臺灣高息 除息，現金股
- 利 0.132 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0099
- 9A.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00999A.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261217-6158338@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261217
-DTEND;VALUE=DATE:20261218
-SUMMARY:【總經】央行理監事會（會後記者會公布利率決策
- ）
-DESCRIPTION:出處：https://www.cbc.gov.tw/tw/cp-302-189514-82841-1.html
- （理專圓桌整理，日期以官方公告為準）
-URL:https://www.cbc.gov.tw/tw/cp-302-189514-82841-1.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261217-8082177@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261217
-DTEND;VALUE=DATE:20261218
-SUMMARY:【除權息】00710B 復華彭博非投等債 除息，現金股
- 利 0.39 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0071
- 0B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00710B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261217-7278749@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261217
-DTEND;VALUE=DATE:20261218
-SUMMARY:【除權息】00711B 復華彭博新興債 除息，現金股利 0
- .2 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0071
- 1B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00711B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261217-6818072@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261217
-DTEND;VALUE=DATE:20261218
-SUMMARY:【除權息】00712 復華富時不動產 除息，現金股利 0.
- 195 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0071
- 2.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00712.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261217-7471551@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261217
-DTEND;VALUE=DATE:20261218
-SUMMARY:【除權息】00929 復華台灣科技優息 除息，現金股利
-  0.38 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0092
- 9.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00929.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261217-8084523@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261217
-DTEND;VALUE=DATE:20261218
-SUMMARY:【除權息】00986D 主動復華金融債息 除息，現金股
- 利 0.09 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
- 6D.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00986D.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261217-8256324@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261217
-DTEND;VALUE=DATE:20261218
-SUMMARY:【除權息】00998A 主動復華金融股息 除息，現金股
- 利 0.38 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0099
- 8A.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00998A.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261218-6294037@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261218
-DTEND;VALUE=DATE:20261219
-SUMMARY:【除權息】00728 第一金工業30 除息，現金股利 2.706 
- 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0072
- 8.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00728.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261218-2957679@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261218
-DTEND;VALUE=DATE:20261219
-SUMMARY:【除權息】00918 大華優利高填息30 除息
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0091
- 8.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00918.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261218-8225256@advisor-roundtable
-DTSTAMP:20261216T064458Z
-DTSTART;VALUE=DATE:20261218
-DTEND;VALUE=DATE:20261219
-SUMMARY:【除權息】00981B 第一金優選非投債 除息，現金股
- 利 0.064 元
-DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
- 1B.html（理專圓桌整理，日期以官方公告為準）
-URL:https://nina-liang.github.io/advisor-roundtable/s/00981B.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
-UID:20261221-2029100@advisor-roundtable
-DTSTAMP:20261216T064458Z
+UID:20261221-6486621@advisor-roundtable
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20261221
 DTEND;VALUE=DATE:20261222
-SUMMARY:【除權息】00697B 元大美債7-10 除息
+SUMMARY:【除權息】00697B 元大美債7-10 除息，現金股利 0.33 
+ 元
 DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0069
  7B.html（理專圓桌整理，日期以官方公告為準）
 URL:https://nina-liang.github.io/advisor-roundtable/s/00697B.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:20261221-3232864@advisor-roundtable
-DTSTAMP:20261216T064458Z
+UID:20261221-7483097@advisor-roundtable
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20261221
 DTEND;VALUE=DATE:20261222
-SUMMARY:【除權息】00713 元大台灣高息低波 除息
+SUMMARY:【除權息】00713 元大台灣高息低波 除息，現金股利
+  1.25 元
 DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0071
  3.html（理專圓桌整理，日期以官方公告為準）
 URL:https://nina-liang.github.io/advisor-roundtable/s/00713.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:20261221-3042392@advisor-roundtable
-DTSTAMP:20261216T064458Z
+UID:20261221-7914622@advisor-roundtable
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20261221
 DTEND;VALUE=DATE:20261222
-SUMMARY:【除權息】00751B 元大AAA至A公司債 除息
+SUMMARY:【除權息】00751B 元大AAA至A公司債 除息，現金股利 
+ 0.43 元
 DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0075
  1B.html（理專圓桌整理，日期以官方公告為準）
 URL:https://nina-liang.github.io/advisor-roundtable/s/00751B.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:20261221-3287182@advisor-roundtable
-DTSTAMP:20261216T064458Z
+UID:20261221-8159352@advisor-roundtable
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20261221
 DTEND;VALUE=DATE:20261222
-SUMMARY:【除權息】00787B 元大10年IG醫療債 除息
+SUMMARY:【除權息】00787B 元大10年IG醫療債 除息，現金股利 
+ 0.41 元
 DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0078
  7B.html（理專圓桌整理，日期以官方公告為準）
 URL:https://nina-liang.github.io/advisor-roundtable/s/00787B.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:20261221-2485975@advisor-roundtable
-DTSTAMP:20261216T064458Z
+UID:20261221-6550953@advisor-roundtable
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20261221
 DTEND;VALUE=DATE:20261222
-SUMMARY:【除權息】00967B 元大優息美債 除息
+SUMMARY:【除權息】00967B 元大優息美債 除息，現金股利 0.03
+ 3 元
 DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0096
  7B.html（理專圓桌整理，日期以官方公告為準）
 URL:https://nina-liang.github.io/advisor-roundtable/s/00967B.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:20261221-2891149@advisor-roundtable
-DTSTAMP:20261216T064458Z
+UID:20261221-7163542@advisor-roundtable
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20261221
 DTEND;VALUE=DATE:20261222
-SUMMARY:【除權息】00968B 元大優息投等債 除息
+SUMMARY:【除權息】00968B 元大優息投等債 除息，現金股利 0
+ .043 元
 DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0096
  8B.html（理專圓桌整理，日期以官方公告為準）
 URL:https://nina-liang.github.io/advisor-roundtable/s/00968B.html
@@ -878,7 +81,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261223-2945770@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20261224
 SUMMARY:【除權息】00836B 永豐10年A公司債 除息
@@ -889,7 +92,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261223-3125252@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20261224
 SUMMARY:【除權息】00856B 永豐1-3年美公債 除息
@@ -900,7 +103,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261223-2963130@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20261224
 SUMMARY:【除權息】00857B 永豐20年美公債 除息
@@ -911,7 +114,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261223-2478227@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20261224
 SUMMARY:【除權息】00907 永豐優息存股 除息
@@ -922,7 +125,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261223-3126243@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20261224
 SUMMARY:【除權息】00958B 永豐ESG銀行債15+ 除息
@@ -933,7 +136,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20261223-3668497@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20261223
 DTEND;VALUE=DATE:20261224
 SUMMARY:【除權息】00990B 國泰收益非投等債 除息
@@ -944,7 +147,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270104-3327653@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20270104
 DTEND;VALUE=DATE:20270105
 SUMMARY:【除權息】00406A 主動中信台灣收益 除息
@@ -954,8 +157,96 @@ URL:https://nina-liang.github.io/advisor-roundtable/s/00406A.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:20270104-3373035@advisor-roundtable
+DTSTAMP:20261218T165722Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:【除權息】00939 統一台灣高息動能 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0093
+ 9.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00939.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270104-2579826@advisor-roundtable
+DTSTAMP:20261218T165722Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:【除權息】00950B 凱基A級公司債 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0095
+ 0B.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00950B.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270104-2977425@advisor-roundtable
+DTSTAMP:20261218T165722Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:【除權息】00959B 大華投等美債15Y+ 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0095
+ 9B.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00959B.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270104-2811836@advisor-roundtable
+DTSTAMP:20261218T165722Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:【除權息】00966B 統一ESG投等債15+ 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0096
+ 6B.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00966B.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270104-3043305@advisor-roundtable
+DTSTAMP:20261218T165722Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:【除權息】00983B 大華優利美公債20 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
+ 3B.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00983B.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270104-2773248@advisor-roundtable
+DTSTAMP:20261218T165722Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:【除權息】00984B 大華優利美A債15 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
+ 4B.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00984B.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270104-3572600@advisor-roundtable
+DTSTAMP:20261218T165722Z
+DTSTART;VALUE=DATE:20270104
+DTEND;VALUE=DATE:20270105
+SUMMARY:【除權息】00984D 主動聯博全球非投 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0098
+ 4D.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00984D.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:20270106-3636299@advisor-roundtable
+DTSTAMP:20261218T165722Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270107
+SUMMARY:【除權息】00946 群益科技高息成長 除息
+DESCRIPTION:出處：https://nina-liang.github.io/advisor-roundtable/s/0094
+ 6.html（理專圓桌整理，日期以官方公告為準）
+URL:https://nina-liang.github.io/advisor-roundtable/s/00946.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:20270110-2736726@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20270110
 DTEND;VALUE=DATE:20270111
 SUMMARY:【財報】上市櫃公司上個月營收公布期限
@@ -966,7 +257,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270128-15297806@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20270128
 DTEND;VALUE=DATE:20270129
 SUMMARY:【總經】美國聯準會 FOMC 利率決策（台灣時間清晨 
@@ -978,7 +269,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270210-2736726@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20270210
 DTEND;VALUE=DATE:20270211
 SUMMARY:【財報】上市櫃公司上個月營收公布期限
@@ -989,7 +280,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270310-2736726@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20270310
 DTEND;VALUE=DATE:20270311
 SUMMARY:【財報】上市櫃公司上個月營收公布期限
@@ -1000,7 +291,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270318-15297799@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20270318
 DTEND;VALUE=DATE:20270319
 SUMMARY:【總經】美國聯準會 FOMC 利率決策（台灣時間清晨 
@@ -1012,7 +303,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270331-3141311@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20270331
 DTEND;VALUE=DATE:20270401
 SUMMARY:【財報】上市櫃公司去年全年財報公布期限
@@ -1023,7 +314,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270410-2736726@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20270410
 DTEND;VALUE=DATE:20270411
 SUMMARY:【財報】上市櫃公司上個月營收公布期限
@@ -1034,7 +325,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270429-15297980@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20270429
 DTEND;VALUE=DATE:20270430
 SUMMARY:【總經】美國聯準會 FOMC 利率決策（台灣時間清晨 
@@ -1046,7 +337,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270510-2736726@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20270510
 DTEND;VALUE=DATE:20270511
 SUMMARY:【財報】上市櫃公司上個月營收公布期限
@@ -1057,7 +348,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270515-2806861@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20270515
 DTEND;VALUE=DATE:20270516
 SUMMARY:【財報】上市櫃公司第一季財報公布期限
@@ -1068,7 +359,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270610-15155512@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20270610
 DTEND;VALUE=DATE:20270611
 SUMMARY:【總經】美國聯準會 FOMC 利率決策（台灣時間清晨 
@@ -1080,7 +371,7 @@ TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:20270610-2736726@advisor-roundtable
-DTSTAMP:20261216T064458Z
+DTSTAMP:20261218T165722Z
 DTSTART;VALUE=DATE:20270610
 DTEND;VALUE=DATE:20270611
 SUMMARY:【財報】上市櫃公司上個月營收公布期限
