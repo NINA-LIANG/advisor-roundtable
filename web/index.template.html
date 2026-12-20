@@ -222,6 +222,12 @@ footer{font-size:12px;color:var(--ink-soft);max-width:80ch;margin:0 auto;text-al
 .sumtab td{padding:5px 4px;border-top:1px dashed #f1e2d6;vertical-align:middle}
 .sumtab td:first-child{white-space:nowrap}
 .sumtab .pill{font-size:12px;padding:2px 8px}
+/* CR-046 算式欄、CR-047 資料日與下載 */
+.sumtab td.calc{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums;line-height:1.5;min-width:220px}
+.sum-asof{margin:4px 0 0;font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.btn.sm{padding:4px 12px;font-size:12px;box-shadow:0 2px 0 #a7c591}
+.sumtab tr.calc-m{display:none}
+@media (max-width:640px){.sumtab th:nth-child(4),.sumtab td.calc{display:none}.sumtab tr.calc-m{display:table-row}.sumtab tr.calc-m td{white-space:normal;border-top:none;padding-top:0;font-size:12px;color:var(--ink-soft);line-height:1.5}}
 .sumtab .nums span{display:inline-block;margin-right:8px;font-variant-numeric:tabular-nums}
 .sumtab .no{font-weight:700;color:#8a2f45;white-space:nowrap}
 .sum .note{font-size:12px;color:var(--ink-soft);margin:6px 0 0}
@@ -255,7 +261,8 @@ footer{font-size:12px;color:var(--ink-soft);max-width:80ch;margin:0 auto;text-al
     <div>
       <div><label for="stock">🍙 想問哪一檔？（輸入代號或名稱）</label><input id="stock" list="stockList" autocomplete="off" style="width:100%;font:inherit;color:var(--ink);background:#fff9f4;border:2px solid var(--line);border-radius:16px;padding:8px 12px"><datalist id="stockList"></datalist></div>
       <div class="sum" id="sum" aria-labelledby="sumTitle"><div class="sum-head"><h2 id="sumTitle">六位理專怎麼看</h2><a href="#advisor-cards" data-jump="advisor-cards">看完整理由 ↓</a></div>
-        <table class="sumtab"><thead><tr><th scope="col">理專</th><th scope="col">看法</th><th scope="col">判斷用到的關鍵數字</th></tr></thead><tbody id="sumRows"></tbody></table>
+        <p class="sum-asof" id="sumAsof"></p>
+        <table class="sumtab"><thead><tr><th scope="col">理專</th><th scope="col">看法</th><th scope="col">判斷用到的關鍵數字</th><th scope="col">算式</th></tr></thead><tbody id="sumRows"></tbody></table>
         <p class="note" id="sumNote"></p></div>
       <p id="chartSay" style="margin:10px 0 4px;font-size:14px;font-weight:700"></p><div class="chart-box" id="chart"></div>
       <div class="legend"><span><i style="background:var(--ink)"></i>每月收盤（約每月 21 日）</span><span><i style="background:var(--matcha-deep)"></i>近一個月均價</span></div>
@@ -461,6 +468,32 @@ const ADVISORS=[
 ];
 
 const TABS=[["all","全部 🌈"],["short","短線波段 🍟"],["mid","中線趨勢 🧋"],["long","長線布局 🍱"]];
+// ---------- CR-046 算式欄（不在規則區內，不改 engine_sha）----------
+// 依 docs/規則規格表.md 把每位理專的中間值寫成算式給需求者驗算；最後的分數必須等於規則算出的分數
+// （tests/test_cr046_047.py 用黃金樣本全部股票檢查兩邊一致，不一致代表算式或規格表其中一個錯了）
+const f2=x=>(+x).toFixed(2);
+const sg=x=>x>0?`+${x}`:`${x}`;
+const monthVol=m=>std(m.slice(1).map((v,i)=>v/m[i]-1));
+const CALC={
+ tech(d){const ma=d.ma,m3=d.m.slice(-3),ma3=mean(m3),dev=d.p/ma-1,t1=ma>ma3?1:-1,t2=dev>0.08?-1:(ma>ma3&&dev>-0.04&&dev<0.03?1:0),s=clamp(t1+t2,-2,2);
+  return {s,text:`趨勢：月均 ${f2(ma)} ${ma>ma3?"＞":"≤"} 近三月均 (${m3.map(f2).join(" + ")}) ÷ 3 = ${f2(ma3)} → ${sg(t1)}；位置：乖離 = ${f2(d.p)} ÷ ${f2(ma)} − 1 = ${(dev*100).toFixed(2)}% → ${sg(t2)}；合計 ${sg(s)}`}},
+ macro(d){const L=LIGHTS.find(x=>x[0]===d.light)[2],ph=phaseOf(L),fav=isETF(d)?TILT_ETF[ph].includes(d.t):TILT[ph].includes(d.i),
+  t1=fav?1:-1,t2=d.rate<0?1:d.rate>0?-1:0,t3=d.pmi>=50&&L<=0?0.5:0,s=clamp(t1+t2+t3,-2,2);
+  return {s,text:`${d.light}燈 L = ${L}（${{low:"低迷",mid:"平穩",high:"過熱"}[ph]}）；${catOf(d)}${fav?"是":"不是"}偏好 → ${sg(t1)}；利率${d.rate<0?"降息":d.rate>0?"升息":"不變"} → ${sg(t2)}；PMI ${d.pmi}${t3?" ≥ 50 且 L ≤ 0":""} → ${sg(t3)}；合計 ${sg(s)}`}},
+ value(d){if(isETF(d))return {s:0,text:"ETF 不做估值 → 0"};if(!(d.pe>0))return {s:-1,text:"沒有本益比 → −1"};
+  const ip=IND_PE[d.i],peer=ip&&ip.n>=PE_MIN_PEERS,med=peer?ip.med:(MKT_PE||d.pe),rel=d.pe/med,s=rel<0.7?2:rel<0.9?1:rel<1.2?0:rel<1.6?-1:-2,cheap=d.p/d.pe*med*0.8;
+  return {s,text:`同業比 = ${f2(d.pe)} ÷ ${peer?`${indName(d.i)}中位數（${ip.n} 檔）`:`全市場中位數（同業 ${ip?ip.n:0} 檔，少於 ${PE_MIN_PEERS}）`} ${f2(med)} = ${rel.toFixed(4)} → ${sg(s)}；參考價 = ${f2(d.p)} ÷ ${f2(d.pe)} × ${f2(med)} × 0.8 = ${f2(cheap)}`}},
+ mom(d){const ret=d.p/d.m[6]-1,hi=Math.max(...d.m,d.p),dist=d.p/hi-1,t1=ret>1.5?0:ret>0.2?1:ret<-0.1?-1:0,t2=dist>-0.05?1:dist<-0.25?-1:0,s=clamp(t1+t2,-2,2);
+  return {s,text:`6 月報酬 = ${f2(d.p)} ÷ ${f2(d.m[6])} − 1 = ${(ret*100).toFixed(2)}% → ${sg(t1)}；距高點 = ${f2(d.p)} ÷ ${f2(hi)} − 1 = ${(dist*100).toFixed(2)}% → ${sg(t2)}；合計 ${sg(s)}`}},
+ quant(d){const mu=mean(d.m),sd=std(d.m),z=(d.p-mu)/sd,ok=d.pe>0||isETF(d),s=z<-1.5&&ok?2:z<-0.8?1:z>1.8?-2:z>1?-1:0;
+  return {s,text:`z = (${f2(d.p)} − 一年均值 ${f2(mu)}) ÷ 標準差 ${f2(sd)}（12 個月、母體）= ${z.toFixed(4)}${z<-1.5&&!ok?"（沒有本益比，不給 +2）":""} → ${sg(s)}`}},
+ div(d){const y=d.dy||0;if(!(d.pe>0)&&!isETF(d))return {s:-1,text:"沒有本益比 → −1"};
+  let s=y>=6&&(isETF(d)||d.pe<20)?2:y>=4.5?1:y>=3?0:-1;if(y>12)s=Math.min(s,1);
+  return {s,text:`殖利率 ${f2(y)}%${isETF(d)?"（ETF）":`、本益比 ${f2(d.pe)}`}${y>=6&&!(isETF(d)||d.pe<20)?"（≥ 6 但本益比 ≥ 20，不給 +2）":""}${y>12?"；高於 12% 最多 +1":""} → ${sg(s)}`}},
+};
+function calcOf(a,d){const v=view(a,d),c=CALC[a.key]?.(v);if(!c)return null;
+ if(isETF(d)&&["槓桿反向","期貨商品"].includes(d.t)){const s=Math.min(c.s,-1);return {s,text:`${c.text}；${d.t} ETF 最多 −1 → ${sg(s)}`}}
+ return c}
 // 票數只算這台裝置上投的票；不放模擬的初始票數，避免假的人氣影響使用者對理專的信任
 const SEED_VOTES={tech:0,macro:0,value:0,mom:0,quant:0,div:0};
 
@@ -555,14 +588,27 @@ $("routeX").addEventListener("click",()=>{store.set("routeDone",true);$("route")
 // ---------- CR-026 六位理專看法摘要（搜尋框正下方） ----------
 // 用網址 #代號 打開時，捲到搜尋框，讓搜尋框和摘要表一起出現在畫面上，不用自己往下找
 function showSum(){$("stock").parentElement.scrollIntoView({block:"start"})}
+// CR-047 輸入值下載：每位理專看得到的欄位（view 同一份）逐列列出，月收盤逐月展開並標月份；價值派另附比較基準
+const FIELD_NAME={p:"收盤價",ma:"月均價（近 20 交易日）",tv:"成交值（億）",pe:"本益比",dy:"殖利率%",pb:"淨值比",i:"產業代碼",t:"ETF 類型",cd:"近一年配息（元）",light:"景氣燈號",rate:"利率方向（-1 降 0 平 1 升）",pmi:"製造業 PMI"};
+function inputRows(d){const rows=[];ADVISORS.forEach(a=>{const v=view(a,d);Object.keys(v).filter(k=>k!=="c"&&k!=="n").forEach(k=>{
+  if(k==="m")v.m.forEach((x,i)=>rows.push([a.name,`m[${i}]`,`月收盤 ${TW.dates[i].slice(0,4)}/${TW.dates[i].slice(4,6)}（還原）`,x]));
+  else rows.push([a.name,k,FIELD_NAME[k]||k,v[k]??""])});
+ if(a.key==="value"&&!isETF(d)){const ip=IND_PE[d.i];rows.push([a.name,"ind_pe.med",`${indName(d.i)}同業本益比中位數`,ip?ip.med:""],[a.name,"ind_pe.n","同業有本益比檔數",ip?ip.n:0],[a.name,"mkt_pe","全市場本益比中位數",MKT_PE??""])}});
+ return rows}
+function inputCsv(d){const q=x=>{const t=String(x);return /[",\n]/.test(t)?`"${t.replace(/"/g,'""')}"`:t};
+ return "\ufeff"+[["資料日","代號","名稱","理專","欄位","說明","值"],...inputRows(d).map(r=>[TW.asof,d.c,d.n,...r])].map(r=>r.map(q).join(",")).join("\r\n")}
+document.addEventListener("click",e=>{if(!e.target.closest("#sumCsv"))return;const d=state;if(!d.c||kycBlocked(d))return;
+ const url=URL.createObjectURL(new Blob([inputCsv(d)],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=`${d.c}_${TW.asof}_輸入值.csv`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 // 只讀 render() 已算好的 lastRes，不另外計算；保守型看個股時 lastRes 是空的（renderBlocked），每位理專都顯示「不提供（保守型）」
 function renderSummary(){const s=state,blocked=kycBlocked(s);
  $("sumTitle").textContent=`六位理專怎麼看 ${s.n||""}`;
  const who=a=>`<a href="#card-${a.key}" data-jump="card-${a.key}">${a.emoji} ${a.name}</a>`;
- $("sumRows").innerHTML=blocked?ADVISORS.map(a=>`<tr><td>${who(a)}</td><td class="no">不提供（保守型）</td><td>—</td></tr>`).join("")
-  :lastRes.map(({a,s,metrics})=>{const [lab,cls]=LABEL(s);return `<tr><td>${who(a)}</td><td><span class="pill ${cls}">${lab}</span></td><td class="nums">${Object.entries(metrics).map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join("")}</td></tr>`}).join("");
+ $("sumRows").innerHTML=blocked?ADVISORS.map(a=>`<tr><td>${who(a)}</td><td class="no">不提供（保守型）</td><td>—</td><td>—</td></tr>`).join("")
+  :lastRes.map(({a,s,metrics})=>{const [lab,cls]=LABEL(s),c=calcOf(a,state),calc=c?c.text+(c.s===s?"":"　⚠ 算式和規則分數不一致，請回報"):"";return `<tr><td>${who(a)}</td><td><span class="pill ${cls}">${lab}</span></td><td class="nums">${Object.entries(metrics).map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join("")}</td><td class="calc">${calc||"—"}</td></tr><tr class="calc-m"><td colspan="3">🧮 ${calc||"—"}</td></tr>`}).join("");
+ // CR-047：先固定輸入再驗算。資料日寫在表上方，旁邊可下載這檔的輸入值（保守型看個股時不提供，避免繞過第四條）
+ $("sumAsof").innerHTML=`📅 資料日 <b>${TW.asof}</b>（自算請用這一天的數字）`+(blocked||!s.c?"":`　<button class="btn sm" type="button" id="sumCsv">⬇ 下載這檔的輸入值（CSV）</button>`);
  $("sumNote").innerHTML=blocked?`🛑 你的風險屬性小測驗結果是保守型，依<a href="https://nina-liang.github.io/advisor-roundtable/charter.html" target="_blank" rel="noopener">理專憲章</a>第四條「守風險」，六位理專不對個股提出意見；ETF 照常顯示。`
-  :`依每位理專的固定規則算出來的看法，不是買賣建議。資料日 ${TW.asof}。`}
+  :`依每位理專的固定規則算出來的看法，不是買賣建議。「算式」欄的數字和<a href="https://github.com/NINA-LIANG/advisor-roundtable/blob/main/docs/規則規格表.md" target="_blank" rel="noopener">規則規格表</a>同一套定義，可直接對照試算表。`}
 // 跳到理專卡片：用捲動而不改網址，網址上的 #代號 才不會被換掉；卡片被期間分頁藏起來時先切回「全部」
 document.addEventListener("click",e=>{const a=e.target.closest("a[data-jump]");if(!a)return;e.preventDefault();
  let el=document.getElementById(a.dataset.jump);
