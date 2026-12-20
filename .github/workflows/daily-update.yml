@@ -60,9 +60,16 @@ jobs:
       ONLY: ${{ inputs.only || 'all' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # CR-045：檢查直接推到 main 的提交要完整歷史
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # CR-045：機器閘門只在 PR 生效。沒經過 PR、改到核心又沒寫變更單的提交 → 不發佈（資料照常保存），由通知步驟開 Issue
+      - name: 直接改 main 的核心修改要有變更單
+        id: mainguard
+        run: python scripts/main_guard.py
+        continue-on-error: true
       # 每支抓取程式失敗都只沿用舊資料、不中斷；最後由品質檢查決定能不能發佈
       - name: 抓證交所資料
         id: twse
@@ -191,11 +198,14 @@ jobs:
           git diff --cached --quiet || { git commit -qm "history: $(date -u +%F)" && git push origin data-history; }
       - id: pages
         uses: actions/configure-pages@v5
+        if: steps.mainguard.outcome != 'failure'
       - uses: actions/upload-pages-artifact@v3
+        if: steps.mainguard.outcome != 'failure'
         with:
           path: web
       - id: deploy
         uses: actions/deploy-pages@v4
+        if: steps.mainguard.outcome != 'failure'
       # 有任何一步失敗就開 Issue（GitHub 會寄信）；之後成功一次就自動關閉
       - name: 通知
         if: always()

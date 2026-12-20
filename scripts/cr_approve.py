@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / "docs" / "變更紀錄.md"
 COLS = ["編號", "提出日期", "提出者", "變更內容", "憲章依據", "等級", "決定者與決定", "狀態", "PR"]
+EXTRA = ["需求來源（誰、何時、為何）", "驗收條件", "先紅後綠證據"]   # CR-044 加在最後三欄
 
 
 def approve(text, crs, pr, date):
@@ -23,7 +24,7 @@ def approve(text, crs, pr, date):
         m = re.match(r"\| (CR-\d{3}) \|", line)
         if m and m.group(1) in crs:
             cells = line.strip().strip("|").split(" | ")
-            if len(cells) == len(COLS) and cells[7].strip() == "待核准":
+            if len(cells) in (len(COLS), len(COLS) + len(EXTRA)) and cells[7].strip() == "待核准":
                 cells[6] = f"{cells[6].strip()}；{date} 合併 #{pr} 核准"
                 cells[7] = "已核准"
                 cells[8] = f"#{pr}"

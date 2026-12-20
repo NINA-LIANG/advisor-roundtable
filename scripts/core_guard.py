@@ -34,6 +34,9 @@ CORE = [
     ("資料品質與證交所比對", "scripts/validate_data.py", None, None),
     ("資料品質與證交所比對", "scripts/crosscheck_twse.py", None, None),
     ("機器閘門", "scripts/core_guard.py", None, None),
+    ("機器閘門（直接改 main）", "scripts/main_guard.py", None, None),
+    ("機器閘門（合併紀錄）", "scripts/merge_record.py", None, None),
+    ("機器閘門（先登錄再施工）", "scripts/cr_first.py", None, None),
     ("每日動作紀錄與晨報", "scripts/action_log.mjs", None, None),
     ("每日動作紀錄與晨報（觀察清單）", "knowledge/action_log.zh.json", None, None),
     ("理專辦公室：日誌、互評對話與虛擬帳戶", "scripts/advisor_desk.mjs", None, None),
@@ -62,7 +65,14 @@ CORE = [
     ("每日存檔", "scripts/archive_days.py", None, None),
     # CR-029 理專記憶：記什麼、怎麼濃縮與遺忘、學習筆記與自省提案的門檻，改了要變更單
     ("理專記憶", "scripts/advisor_memory.mjs", None, None),
+    # CR-042 規則規格表：六位理專規則的需求本身，改了等於改需求
+    ("六位理專規則規格表", "docs/規則規格表.md", None, None),
 ]
+
+# CR-042：規格表凍結之後，改六位理專規則的 PR 必須同時改規格表（先改需求、再改程式）
+RULE_SPEC = "docs/規則規格表.md"
+RULE_PARTS = ("六位理專的規則與資料", "理專互評條件")
+SPEC_EXEMPT = "規格表不變："   # 只改說明文字、不改判斷時，PR 說明寫「規格表不變：理由」
 
 
 def part(text, start, end):
@@ -108,6 +118,26 @@ def changed_core(base, read_old=old_text, read_new=new_text):
     return list(dict.fromkeys(hits))
 
 
+def spec_frozen(spec_text):
+    """規格表文末「凍結紀錄」最後一列的需求者確認欄不是「待確認」就算已凍結"""
+    if not spec_text or "## 凍結紀錄" not in spec_text:
+        return False
+    rows = [l for l in spec_text.split("## 凍結紀錄", 1)[1].splitlines() if l.startswith("| ") and not l.startswith("| 版本")]
+    return bool(rows) and "待確認" not in rows[-1].strip().strip("|").split("|")[-1]
+
+
+def spec_check(hits, body, spec_old, spec_new):
+    """CR-042：規格表已凍結時，改到理專規則就要一起改規格表，或在 PR 說明寫「規格表不變：理由」"""
+    if not spec_frozen(spec_old):
+        return []
+    if not any(h.startswith(RULE_PARTS) for h in hits):
+        return []
+    if spec_old != spec_new or SPEC_EXEMPT in (body or ""):
+        return []
+    return [f"這個 PR 改到六位理專的規則，但沒有修改 {RULE_SPEC}。依 CR-042，請先改規格表再改程式；"
+            f"若只改說明文字、不改任何判斷，請在 PR 說明寫「{SPEC_EXEMPT}理由」。"]
+
+
 def check(hits, body, log_text):
     """回傳錯誤訊息清單；空清單表示通過"""
     if not hits:
@@ -125,6 +155,7 @@ def main():
     base = sys.argv[1] if len(sys.argv) > 1 else "origin/main"
     hits = changed_core(base)
     errs = check(hits, os.environ.get("PR_BODY", ""), new_text(LOG))
+    errs += spec_check(hits, os.environ.get("PR_BODY", ""), old_text(base, RULE_SPEC), new_text(RULE_SPEC))
     for h in hits:
         print(f"core  {h}")
     if errs:
