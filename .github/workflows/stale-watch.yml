@@ -1,0 +1,47 @@
+# CR-050 網站停更的獨立察覺：和每日更新完全分開，每天台北時間 10:17（週二～週六，檢查前一個交易日）
+# 只讀正式網站首頁上的資料日；落後就開 Issue（標籤 site-stale，GitHub 會寄信），之後正常一次就自動關閉
+# 不讀 repo 裡的資料、不跑任何抓取或建置，所以每日更新整個沒跑時也抓得到（ERR-003）
+name: stale-watch
+
+on:
+  schedule:
+    - cron: "17 2 * * 2-6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/stale_watch.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 正式網站的資料日
+        id: watch
+        run: python scripts/stale_watch.py
+        continue-on-error: true
+      - name: 通知
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --label site-stale --state open --json number -q '.[0].number' 2>/dev/null || true)
+          if [ "${{ steps.watch.outcome }}" != "success" ]; then
+            echo "" >> stale_report.md; echo "執行紀錄：$RUN_URL" >> stale_report.md
+            if [ -n "$open" ]; then
+              gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body-file stale_report.md
+            else
+              gh label create site-stale --repo "$GITHUB_REPOSITORY" --color d73a4a --description "正式網站資料停更（獨立檢查）" --force
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "網站資料停更（$(date -u +%F)）" --label site-stale --body-file stale_report.md
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --repo "$GITHUB_REPOSITORY" --comment "✅ $(date -u +%F) 正式網站資料日正常，自動關閉。$RUN_URL"
+          fi
