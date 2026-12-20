@@ -76,7 +76,8 @@ def change_log():
     for r in md_tables(text)[0]:
         n = r["編號"].split("-")[1]
         body = (f"變更單 {r['編號']}。提出日期：{r['提出日期']}；提出者：{r['提出者']}。變更內容：{r['變更內容']}。"
-                f"憲章依據：{r['憲章依據']}。等級：{r['等級']}。決定者與決定：{r['決定者與決定']}。狀態：{r['狀態']}。對應 PR：{r['PR']}。")
+                f"憲章依據：{r['憲章依據']}。等級：{r['等級']}。決定者與決定：{r['決定者與決定']}。狀態：{r['狀態']}。對應 PR：{r['PR']}。"
+                + "".join(f"{k}：{r[k]}。" for k in ("需求來源（誰、何時、為何）", "驗收條件", "先紅後綠證據") if r.get(k)))
         out.append(unit(f"GOV-CR-{n}", f"變更單 {r['編號']}", body, "docs/變更紀錄.md", date=r["提出日期"], status=r["狀態"], sens="internal"))
     grading = (ROOT / "docs" / "變更分級與柱子地圖.md").read_text(encoding="utf-8")
     pillars, levels, versions = md_tables(grading)

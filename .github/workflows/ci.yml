@@ -38,3 +38,13 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: python scripts/core_guard.py "origin/${{ github.base_ref }}"
+      # CR-043 合併紀錄：需求者合併前要在 PR 說明填好檢查了什麼、依據什麼、哪些部分只能相信 AI（論文 3.6.3）
+      - name: 合併紀錄
+        if: always() && github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python scripts/merge_record.py
+      # CR-044 先登錄再施工：新 CR 第一次出現的提交只能改變更紀錄表；最後三欄要填
+      - name: 新變更單先登錄再施工
+        if: always() && github.event_name == 'pull_request'
+        run: python scripts/cr_first.py "origin/${{ github.base_ref }}" "${{ github.event.pull_request.head.sha }}"
