@@ -20,7 +20,7 @@ ALLOWED = {LOG}
 
 
 def git(*args):
-    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout
+    return subprocess.run(["git", "-c", "core.quotePath=false", *args], cwd=ROOT, capture_output=True, text=True).stdout
 
 
 def first_commits(base, head):
