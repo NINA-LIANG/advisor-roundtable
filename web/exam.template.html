@@ -47,6 +47,7 @@ ul{margin:0;padding-left:1.3em}li{margin-bottom:4px}
 .subj{font-size:13px;margin:12px 0 4px;font-weight:700}
 .opts{margin:4px 0 0;padding-left:1.4em;font-size:13px;color:var(--ink-soft)}
 .empty{padding:16px;border:2px dashed var(--line);border-radius:16px;text-align:center}
+.review-note{background:#fff4e0;border:1px dashed #e8b86a;border-radius:12px;padding:8px 12px;font-size:13px;margin:6px 0}.review-note.ok{background:#eef7ea;border-color:#a7c591}
 </style>
 
 <div class="wrap">
@@ -58,6 +59,7 @@ ul{margin:0;padding-left:1.3em}li{margin-bottom:4px}
 
   <section class="box">
     <h2>本週成績</h2>
+    <p class="review-note" id="reviewNote" hidden></p>
     <p class="muted" id="meta"></p>
     <div class="cards" id="cards"></div>
     <p class="muted" style="margin-top:10px">專業分數＝筆試 50%＋判斷 50%，60 分及格，而且底線檢查要全部通過。筆試沒考成（例如免費額度用完）記「缺考」，不記 0 分。週考不排名次：六個流派各有用處，考試只檢查各自有沒有專業。</p>
@@ -100,6 +102,11 @@ ul{margin:0;padding-left:1.3em}li{margin-bottom:4px}
 
 <script>
 const EX=/*EXAM*/, KN=/*KNOWLEDGE*/, IDX=/*EXAMINDEX*/, ADV=/*ADVISORS*/;
+// CR-049：題型檔目前的版本沒有需求者審閱紀錄時，成績上方註明（論文 3.5.3 不把未審閱的週考當成獨立證據）
+const REVIEW=/*REVIEW*/;
+{const el=document.getElementById("reviewNote");if(REVIEW&&!REVIEW.reviewed){el.hidden=false;
+ el.innerHTML=`⚠️ <b>題目尚未經需求者審閱</b>：考官程式與題型、標準答案由 AI 起草，題型檔目前的版本（<code>${REVIEW.sha}</code>）還沒有需求者逐題審閱的紀錄，成績只供參考。審閱紀錄見 <a href="https://github.com/NINA-LIANG/advisor-roundtable/blob/main/knowledge/exam/review.zh.json" target="_blank" rel="noopener">review.zh.json</a>。`}
+ else if(REVIEW&&REVIEW.last){el.hidden=false;el.className="review-note ok";el.textContent=`✅ 題型檔這個版本已由 ${REVIEW.last.by} 於 ${REVIEW.last.date} 審閱。`}}
 // 理專憲章第四條「守風險」：保守型使用者，真實個股（代號不是 00 開頭）的題目不顯示理專看法
 const KYC_BLOCK="保守型";
 const kyc=(()=>{try{return JSON.parse(localStorage.getItem("kyc"))}catch(e){return null}})();

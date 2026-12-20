@@ -76,3 +76,14 @@ if __name__ == "__main__" and "--update" in sys.argv:
     path.write_text("{\n" + body + "\n}\n", encoding="utf-8")
     print(f"已更新黃金樣本，共 {len(changes)} 處判斷改變：")
     print("\n".join(changes[:200]))
+    # CR-048：留核准紀錄。版本加一、改變清單另存一份，變更單與理由由提出者補填
+    if changes:
+        import datetime
+        import re
+        rec = GOLDEN / "核准紀錄.md"
+        md = rec.read_text(encoding="utf-8")
+        ver = max(int(m) for m in re.findall(r"^\| (\d+) \|", md, re.M)) + 1
+        (GOLDEN / "changes").mkdir(exist_ok=True)
+        (GOLDEN / "changes" / f"v{ver}.txt").write_text("\n".join(changes) + "\n", encoding="utf-8")
+        rec.write_text(md.rstrip("\n") + f"\n| {ver} | {datetime.date.today()} | CR-??? | {len(changes)} | changes/v{ver}.txt | 待填理由 |\n", encoding="utf-8")
+        print(f"已在 {rec.name} 加上第 {ver} 版，請填變更單編號與理由（CR-048）")

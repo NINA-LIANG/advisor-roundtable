@@ -1,0 +1,4 @@
+{
+  "_note": "CR-049 需求者審閱紀錄：理專週考的考官程式與題型（blueprints.zh.json）由 AI 起草，論文 3.5.3 因此不把週考當成獨立證據。需求者逐題看過 blueprints.zh.json 的標準答案後，在 reviews 加一筆：date 審閱日、by 審閱人、blueprint_sha 審閱當時題型檔的 SHA-256 前 16 碼（週考頁上方「題型」後面那串，或執行 python scripts/build_site.py --exam-sha）、scope 看了哪些部分、note 發現與決定。題型檔之後只要改一個字，SHA 就不同，週考頁會重新顯示「尚未經需求者審閱」。",
+  "reviews": []
+}

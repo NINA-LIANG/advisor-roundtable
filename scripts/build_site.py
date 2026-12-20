@@ -466,6 +466,7 @@ def pages():
     exam = json.loads(read(ROOT / "data" / "exam" / f"{exam_idx['latest']}.json")) if exam_idx else None
     kn_path = ROOT / "data" / "exam" / f"{exam_idx['latest']}-knowledge.json" if exam_idx else None
     exam_kn = json.loads(read(kn_path)) if kn_path and kn_path.exists() else None
+    exam_review = exam_review_state()
     st = status()
     status_page = read(WEB / "status.template.html").replace("/*STATUS*/", json.dumps(st, ensure_ascii=False, separators=(",", ":")))
     asof = {"index.html": json.loads(tw)["asof"], "sim.html": json.loads(tw)["asof"],
@@ -491,7 +492,8 @@ def pages():
            "exam.html": read(WEB / "exam.template.html").replace("/*EXAM*/", json.dumps(exam, ensure_ascii=False, separators=(",", ":")))
                         .replace("/*KNOWLEDGE*/", json.dumps(exam_kn, ensure_ascii=False, separators=(",", ":")))
                         .replace("/*EXAMINDEX*/", json.dumps(exam_idx, ensure_ascii=False, separators=(",", ":")))
-                        .replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False))}
+                        .replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False))
+                        .replace("/*REVIEW*/", json.dumps(exam_review, ensure_ascii=False))}
     out.update(new_pages(st))
     for k in ("duty.html", "help.html", "feedback.html", "calendar.html", "class.html", "mood.html", "weekly.html", "academy.html", "discipline.html",
               "insider.html"):
@@ -569,6 +571,15 @@ def weekly():
     return [{"week": w["week"], "from": w["from"], "to": w["to"], "n": w["n"],
              "items": [{"name": a["name"], "emoji": A.get(k, {}).get("emoji", ""), "tape": A.get(k, {}).get("tape", "#f1e2d6"),
                         "text": weekly_notes.sentence(a)} for k, a in w["adv"].items()]} for w in weekly_notes.weeks()]
+
+
+def exam_review_state():
+    """CR-049：題型檔目前的 SHA 有沒有需求者審閱紀錄（和 scripts/weekly_exam.mjs 的 BP_SHA 同一種算法）"""
+    import hashlib
+    sha = hashlib.sha256((ROOT / "knowledge" / "exam" / "blueprints.zh.json").read_bytes()).hexdigest()[:16]
+    rv = json.loads(read(ROOT / "knowledge" / "exam" / "review.zh.json")).get("reviews", [])
+    hit = [r for r in rv if r.get("blueprint_sha") == sha and r.get("date")]
+    return {"sha": sha, "reviewed": bool(hit), "last": hit[-1] if hit else (rv[-1] if rv else None)}
 
 
 def academy():
@@ -726,6 +737,10 @@ def main():
     elif pub_key.exists():
         pub_key.unlink()
         print("rm  web/study-key.json（收資料期間不公布答案）")
+
+if __name__ == "__main__" and "--exam-sha" in sys.argv:
+    print(exam_review_state()["sha"])
+    sys.exit(0)
 
 if __name__ == "__main__":
     main()

@@ -48,3 +48,9 @@ jobs:
       - name: 新變更單先登錄再施工
         if: always() && github.event_name == 'pull_request'
         run: python scripts/cr_first.py "origin/${{ github.base_ref }}" "${{ github.event.pull_request.head.sha }}"
+      # CR-048 黃金樣本改了要有核准紀錄（版本、變更單、改變筆數、理由）
+      - name: 黃金樣本要有核准紀錄
+        if: always() && github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python scripts/golden_guard.py "origin/${{ github.base_ref }}"
