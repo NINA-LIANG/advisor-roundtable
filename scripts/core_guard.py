@@ -39,6 +39,8 @@ CORE = [
     ("機器閘門（先登錄再施工）", "scripts/cr_first.py", None, None),
     ("機器閘門（黃金樣本核准）", "scripts/golden_guard.py", None, None),
     ("網站停更獨立檢查", "scripts/stale_watch.py", None, None),
+    # CR-051 植入錯誤評估：突變運算子與抽樣方式寫進預註冊後就不能改
+    ("植入錯誤評估產生器", "scripts/seed_faults.mjs", None, None),
     # CR-049 週考題型的需求者審閱紀錄：論文證據，改了要變更單
     ("理專週考：需求者審閱紀錄", "knowledge/exam/review.zh.json", None, None),
     ("每日動作紀錄與晨報", "scripts/action_log.mjs", None, None),

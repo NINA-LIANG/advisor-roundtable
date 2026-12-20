@@ -8,11 +8,19 @@
 // 每一頁檢查（手機 390px 與電腦 1280px 各一次）：
 //   1. 打得開（HTTP 200）  2. 沒有 JS 錯誤  3. 有分頁標題  4. 有免責聲明「非投資建議」  5. 手機寬度沒有橫向跑版
 // 首頁另外檢查：6. 線上資料日期和 main 分支一致  7. 六位理專的卡片或 KYC 說明有顯示出來（不是空白）
+//
+// CR-052 無障礙：電腦寬度時另用 axe-core 檢查 WCAG 2.0／2.1 A、AA（螢幕報讀、對比、標籤等），只列在報告裡、不影響結束碼。
+// 需求者目視驗收看不到這類問題（Palmer 與 Oswal），所以交給機器先報告；要不要改、改哪些另開變更單。
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 // 用 require 載入，雲端與本機的全域安裝（NODE_PATH）都找得到
-const { chromium } = createRequire(import.meta.url)("playwright");
+const req = createRequire(import.meta.url);
+const { chromium } = req("playwright");
+// axe-core 沒裝時略過無障礙檢查（本機手動跑冒煙測試不一定有裝）
+let AXE = null;
+try { AXE = readFileSync(req.resolve("axe-core/axe.min.js"), "utf8"); } catch { AXE = null; }
+const a11y = [];
 
 const ROOT = new URL("..", import.meta.url);
 const args = process.argv.slice(2);
@@ -60,6 +68,16 @@ for (const [view, width] of [["手機", 390], ["電腦", 1280]]) {
       const cards = await page.evaluate(() => (document.getElementById("cards")?.innerText || "").trim().length);
       if (!cards) fail(p, view, "理專卡片區是空白的");
     }
+    if (AXE && width === 1280) {
+      try {
+        await page.addScriptTag({ content: AXE });
+        const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } }))
+          .violations.map(x => ({ id: x.id, impact: x.impact, help: x.help, n: x.nodes.length })));
+        a11y.push({ page: p, v });
+      } catch (e) {
+        a11y.push({ page: p, v: null, err: e.message.split("\n")[0] });
+      }
+    }
     await page.close();
   }
   await ctx.close();
@@ -78,6 +96,22 @@ if (rows.length) {
   lines.push("| 頁面 | 寬度 | 問題 |", "|---|---|---|", ...rows.map(r => `| ${r.page} | ${r.view} | ${r.what.replace(/\|/g, "／")} |`));
 } else {
   lines.push("每一頁都打得開、沒有 JS 錯誤、有標題與免責聲明、手機不跑版；首頁資料日期正確，理專卡片有顯示。");
+}
+// CR-052 無障礙報告：只報告，不影響冒煙測試是否通過
+lines.push("", "### 無障礙自動檢查（axe-core，WCAG 2.1 A／AA，只報告不擋發佈）", "");
+if (!AXE) lines.push("這次沒有安裝 axe-core，略過。");
+else {
+  const all = a11y.flatMap(r => (r.v || []).map(x => ({ ...x, page: r.page })));
+  const byRule = {};
+  for (const x of all) (byRule[x.id] ||= { ...x, pages: 0, nodes: 0 }), byRule[x.id].pages++, byRule[x.id].nodes += x.n;
+  const order = { critical: 0, serious: 1, moderate: 2, minor: 3 };
+  const list = Object.values(byRule).sort((a, b) => (order[a.impact] ?? 9) - (order[b.impact] ?? 9) || b.nodes - a.nodes);
+  lines.push(`檢查 ${a11y.length} 頁，發現 ${list.length} 種問題、共 ${all.reduce((t, x) => t + x.n, 0)} 處。`, "");
+  if (list.length) lines.push("| 規則 | 嚴重度 | 說明 | 頁數 | 處數 |", "|---|---|---|---|---|",
+    ...list.map(x => `| ${x.id} | ${x.impact || ""} | ${x.help.replace(/\|/g, "／")} | ${x.pages} | ${x.nodes} |`));
+  const errs = a11y.filter(r => r.err);
+  if (errs.length) lines.push("", `有 ${errs.length} 頁檢查沒跑成：${errs.map(r => r.page).join("、")}`);
+  writeFileSync("a11y.json", JSON.stringify({ base, asof, pages: a11y }, null, 1));
 }
 writeFileSync("smoke_report.md", lines.join("\n") + "\n");
 console.log(lines.join("\n"));
