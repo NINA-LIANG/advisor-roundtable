@@ -28,13 +28,20 @@ jobs:
           node-version: "22"
       - name: 安裝瀏覽器
         run: |
-          npm install --no-save playwright@1.49.1
+          npm install --no-save playwright@1.49.1 axe-core@4.10.2   # CR-052 無障礙檢查
           npx playwright install --with-deps chromium
       - name: 等 GitHub Pages 換上新版
         run: sleep 90
       - name: 打開每一頁檢查
         id: smoke
         run: node scripts/smoke_live.mjs
+      # CR-052：無障礙檢查明細留 90 天，給論文「需求者目視驗收看不到的問題」當資料
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a11y
+          path: a11y.json
+          if-no-files-found: ignore
       - name: 通知
         if: always()
         env:
