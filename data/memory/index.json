@@ -1,5 +1,5 @@
 {
- "asof": "2026-12-18",
+ "asof": "2026-12-21",
  "keys": [
   "tech",
   "macro",
@@ -11,37 +11,37 @@
  "advisors": {
   "tech": {
    "name": "陳怡君",
-   "days": 24,
+   "days": 25,
    "notes": 3,
    "proposals": 1
   },
   "macro": {
    "name": "林思遠",
-   "days": 24,
+   "days": 25,
    "notes": 3,
    "proposals": 1
   },
   "value": {
    "name": "王建明",
-   "days": 24,
+   "days": 25,
    "notes": 3,
    "proposals": 1
   },
   "mom": {
    "name": "周以恆",
-   "days": 24,
+   "days": 25,
    "notes": 3,
    "proposals": 1
   },
   "quant": {
    "name": "張雅雯",
-   "days": 24,
+   "days": 25,
    "notes": 3,
    "proposals": 1
   },
   "div": {
    "name": "劉淑芬",
-   "days": 24,
+   "days": 25,
    "notes": 1,
    "proposals": 0
   }
