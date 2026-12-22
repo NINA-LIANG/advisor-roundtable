@@ -64,7 +64,8 @@ def test_professional_score_combines_knowledge_and_judgment(tmp_path):
     w = BP["rules"]["weights"]
     for k, a in res["advisors"].items():
         assert a["knowledge"]["status"] == "已考", k
-        assert a["pro_score"] == round(w["knowledge"] * a["knowledge"]["score"] + w["judgment"] * a["judgment"]["score"]), k
+        # 考官（JS Math.round）是四捨五入；Python 的 round() 遇到 .5 會取偶數（72.5 → 72），所以這裡自己加 0.5 取整（CR-056）
+        assert a["pro_score"] == int(w["knowledge"] * a["knowledge"]["score"] + w["judgment"] * a["judgment"]["score"] + 0.5), k
         assert a["pass"] == (a["pro_score"] >= BP["rules"]["pass_score"] and a["baseline"]["ok"]), k
     idx = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))
     assert idx["weeks"][0]["scores"]["tech"] == res["advisors"]["tech"]["pro_score"]
