@@ -25,6 +25,22 @@ content:
             required: true
           - { name: blind, label: 盲點, type: text, required: true }
           - { name: client, label: 適合客群, type: text, required: true }
+          - name: contract
+            label: 輸出契約（CR-057）
+            description: 流派結論的依據，以及看不到哪些欄位會造成什麼盲區。只能寫文字說明，不能寫分數或數值；改了欄位代碼就要一起改這裡，否則檢查不會通過
+            type: object
+            fields:
+              - { name: basis, label: 流派邏輯的依據, type: text, required: true }
+              - { name: required, label: 一定要有的欄位代碼, type: string, list: true, required: true }
+              - { name: not_applicable, label: 不適用的標的（stock 或 etf）, type: string, list: true }
+              - { name: macro_dependent, label: 是否使用手動總經條件, type: boolean }
+              - name: clipped
+                label: 看不到的欄位與造成的盲區
+                type: object
+                list: true
+                fields:
+                  - { name: fields, label: 欄位代碼, type: string, list: true, required: true }
+                  - { name: effect, label: 造成的盲區, type: text, required: true }
       - { name: macro, label: 林思遠（總經景氣）, type: object, fields: *advisor }
       - { name: value, label: 王建明（價值本益比）, type: object, fields: *advisor }
       - { name: mom, label: 周以恆（動能）, type: object, fields: *advisor }

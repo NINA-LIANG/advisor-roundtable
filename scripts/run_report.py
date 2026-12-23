@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NAMES = {"twse": "證交所收盤（tw.json）", "rates": "央行牌告利率（rates.json）", "universe": "上市櫃清單（universe.json）",
          "dividends": "除權息與殖利率（dividends.json）", "holdings": "ETF 持股（etf_holdings.json）", "popular": "定期定額排行（popular.json）",
-         "mainguard": "直接改 main 的核心修改（CR-045）", "validate": "資料品質檢查", "pages": "GitHub Pages 設定", "deploy": "發佈到 GitHub Pages"}
+         "mainguard": "直接改 main 的核心修改（CR-045）", "validate": "資料品質檢查", "contracts": "發佈前契約檢查（權限、授權、雜湊、私有路徑）", "pages": "GitHub Pages 設定", "deploy": "發佈到 GitHub Pages"}
 MARK = {"success": "✅", "failure": "❌", "skipped": "⏭️", "cancelled": "⏹️"}
 
 

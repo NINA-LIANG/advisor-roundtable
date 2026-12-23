@@ -46,6 +46,9 @@ jobs:
           if [ ! -f knowledge/experiment/panel.json ]; then python scripts/fetch_experiment_panel.py; fi
       - name: 建題庫
         run: python scripts/build_experiment_items.py || python -c "import json,sys;sys.exit(json.load(open('knowledge/experiment/items.v1.json'))['draft'])"
+      # CR-058：新的 app_version 第一次產生題庫時加版本鎖；同一版內容不同會失敗，不提交
+      - name: 版本鎖
+        run: python scripts/contracts.py --lock
       - name: 重建網站（實驗頁嵌入題庫）
         run: python scripts/build_site.py
       - name: 提交

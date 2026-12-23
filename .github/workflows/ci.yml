@@ -30,6 +30,9 @@ jobs:
       # CR-016：知識檔案改了，文件庫目錄要一起重建；代號要唯一、欄位要齊全
       - name: 文件庫目錄與原始檔案一致
         run: python scripts/build_catalog.py --check
+      # CR-058、CR-059：六位理專契約、授權、代號流水號、凍結題庫雜湊、私有路徑；和 base 比對凍結資產有沒有被靜默改寫
+      - name: 發佈前契約檢查
+        run: python scripts/contracts.py ${{ github.event_name == 'pull_request' && format('--base "origin/{0}"', github.base_ref) || '' }}
       - name: 建置網站
         run: python scripts/build_site.py
       # 理專憲章「核心（實）」：改到資料計算、理專規則、KYC、免責文字、憲章或機器閘門，PR 說明要有 CR-nnn

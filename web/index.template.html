@@ -231,6 +231,22 @@ footer{font-size:12px;color:var(--ink-soft);max-width:80ch;margin:0 auto;text-al
 .sumtab .nums span{display:inline-block;margin-right:8px;font-variant-numeric:tabular-nums}
 .sumtab .no{font-weight:700;color:#8a2f45;white-space:nowrap}
 .sum .note{font-size:12px;color:var(--ink-soft);margin:6px 0 0}
+/* CR-057 治理視圖與三塊標示 */
+.gov-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}
+@media (max-width:820px){.gov-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.gov-grid{grid-template-columns:1fr}}
+.gv{background:#fff9f4;border:2px solid var(--line);border-radius:16px;padding:9px 12px;min-width:0}
+.gv span,.gv small{display:block;font-size:12px;color:var(--ink-soft);line-height:1.5}
+.gv b{font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.gv code{font-size:13px}
+.gv.ok{border-color:var(--matcha)}.gv.warn{border-color:#f3c47e;background:#fffaf0}.gv.bad{border-color:var(--pink-deep)}
+.gov-tab{width:100%;border-collapse:collapse;margin-top:8px}.gov-tab td{padding:4px;border-top:1px dashed #e3edd9;overflow-wrap:anywhere}
+.macro-ok{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px}.macro-ok label{margin:0;flex-basis:100%}
+.macro-ok input{width:auto;flex:1 1 150px;min-width:0}
+.macro-say{font-size:12.5px;margin:6px 0 0;color:#7a4b00}.macro-say.ok{color:var(--matcha-deep)}
+.basis{font-size:13px}
+.lim{font-size:13px;background:#fffaf0;border:1.5px dashed #f3c47e;border-radius:14px;padding:7px 11px}
+.lim.fine{background:#f4f9ef;border-color:var(--matcha)}
+.lim-t{display:inline-block;font-size:11.5px;margin-left:4px;padding:1px 7px;border-radius:999px;background:#fff0d6;color:#7a4b00}
 
 </style>
 
@@ -254,7 +270,7 @@ footer{font-size:12px;color:var(--ink-soft);max-width:80ch;margin:0 auto;text-al
   </header>
 
   <nav class="jump" aria-label="本頁目錄">
-    <a href="#ask">六人看法</a><a href="#sec-picks">各自前三名</a><a href="#gloss">名詞解釋</a><a href="#consensus">共識與排行</a><a href="#monitor">互相監測</a><a href="#advisor-cards">理專卡片</a><a href="#insider">內行筆記</a>
+    <a href="#ask">六人看法</a><a href="#gov">資料與版本</a><a href="#sec-picks">各自前三名</a><a href="#gloss">名詞解釋</a><a href="#consensus">共識與排行</a><a href="#monitor">互相監測</a><a href="#advisor-cards">理專卡片</a><a href="#insider">內行筆記</a>
   </nav>
 
   <section class="box panel-grid" aria-label="選股與參數" id="ask">
@@ -275,7 +291,18 @@ footer{font-size:12px;color:var(--ink-soft);max-width:80ch;margin:0 auto;text-al
       </div>
       <div><label id="lightlbl">🚦 國發會景氣對策信號（由你設定，不會自動更新）</label><div class="chips" role="group" aria-labelledby="lightlbl" id="lights"></div></div>
       <div class="muted" style="font-size:12px">總經條件由你自己輸入，系統不會自動抓取；預設值不是最新公布值，請依國發會、中華經濟研究院與央行的公告設定。只影響林思遠的判斷，其他理專只看個股資料。</div>
+      <div class="macro-ok"><label for="macroPeriod">上面三個數值是哪一期的公布值？</label><input id="macroPeriod" type="month"><button class="btn sm" type="button" id="macroOk">我核對過了</button></div>
+      <p class="macro-say" id="macroSay" role="status"></p>
     </div>
+  </section>
+  <section class="box" aria-labelledby="h-gov" id="gov">
+    <h2 id="h-gov">🧾 這次的結果用了哪些資料與版本</h2>
+    <div class="gov-grid" id="govGrid"></div>
+    <details class="kb"><summary>看全部版本雜湊與限制</summary>
+      <table class="gov-tab"><tbody id="govMore"></tbody></table>
+      <ul class="why" id="govNote" style="margin-top:8px"></ul>
+      <p class="kb-src">雜湊是檔案內容的指紋，內容改一個字就會不同。在上方「六位理專怎麼看」匯出快照，可以用同一版規則重跑出相同的分數。</p>
+    </details>
   </section>
   <section class="box" aria-label="理專選股" id="sec-picks">
     <h2>🔎 理專選股：各自的前三名</h2>
@@ -305,6 +332,7 @@ footer{font-size:12px;color:var(--ink-soft);max-width:80ch;margin:0 auto;text-al
       <div class="bar" id="bar"></div>
       <div class="counts" id="counts" data-gl></div>
       <div class="muted" id="spread" style="font-size:13px;margin-top:8px" data-gl></div>
+      <div class="muted" id="spreadNote" style="font-size:12.5px;margin-top:4px"></div>
     </div>
     <div class="box" aria-label="人氣排行榜">
       <div class="eyebrow">👑 人氣理專排行榜</div>
@@ -494,6 +522,52 @@ const CALC={
 function calcOf(a,d){const v=view(a,d),c=CALC[a.key]?.(v);if(!c)return null;
  if(isETF(d)&&["槓桿反向","期貨商品"].includes(d.t)){const s=Math.min(c.s,-1);return {s,text:`${c.text}；${d.t} ETF 最多 −1 → ${sg(s)}`}}
  return c}
+// 版本雜湊、欄位定義與門檻（scripts/build_site.py 的 governance_json 產生）
+const GOV=/*GOV*/;
+// ---------- CR-057 輸出契約（不在規則區內，不改 engine_sha）----------
+// 把每位理專的輸出分成三塊：流派邏輯結論、因 fields 裁切造成的盲區、因手動總經未更新的注意。
+// 只重新整理規則算好的結果，不重算也不改分數；格式見 knowledge/governance/contracts.json 的 advisor_output
+const OUT_LABEL=s=>s>=1.5?"很看好":s>=0.5?"有點看好":s>-0.5?"不好不壞":"不看好";
+const plain=t=>String(t).replace(/<[^>]+>/g,"");
+const monthNo=p=>+p.slice(0,4)*12+ +p.slice(5,7);
+// 總經條件是誰、在什麼時候、對著哪一期公布值確認的；燈號與 PMI 次月才公布，所以上個月是最新的一期
+function macroState(values,confirm,isSet,asof){
+ const base={period:confirm?confirm.period:null,at:confirm?confirm.at:null};
+ if(!confirm)return isSet?{...base,status:"unconfirmed",msg:"總經條件由你設定，但還沒有標明是哪一期的公布值"}:{...base,status:"default",msg:"總經條件仍是預設值，不是最新公布值，請在上方設定"};
+ const lag=/^\d{4}-(0[1-9]|1[0-2])$/.test(confirm.period)?monthNo(asof)-monthNo(confirm.period):NaN;
+ if(!(lag>=1))return {...base,status:"invalid",msg:"確認的期數不對，最新只會有資料日的上一個月"};
+ if(["light","rate","pmi"].some(k=>(confirm.values||{})[k]!==values[k]))return {...base,status:"changed",msg:`確認 ${confirm.period} 這一期之後又改了數值，請重新確認`};
+ if(lag>GOV.contract.thresholds.macro_max_lag_months)return {...base,status:"stale",msg:`最後確認的是 ${confirm.period}，距離資料日已經 ${lag} 個月，可能有新的公布值`};
+ return {...base,status:"ok",msg:`總經條件已確認為 ${confirm.period} 的公布值`}}
+// 月收盤一個月內跳動超過漲跌幅限制做得到的範圍，代表面額變更、分割或減資沒有還原
+function historyBroken(d){const p=[...(d.m||[]),d.p],t=GOV.contract.thresholds;return p.some((v,i)=>i>0&&(v/p[i-1]>t.month_up||v/p[i-1]<t.month_down))}
+function limitsOf(key,d,macroSt){const c=PROFILES[key].contract,kind=isETF(d)?"etf":"stock",F=GOV.contract.fields,out=[];
+ if(c.not_applicable.includes(kind))return [{kind:"not_applicable",msg:`${kind==="etf"?"ETF":"個股"}不適用這個方法，分數不代表看法`}];
+ const miss=c.required.filter(f=>F[f].applies.includes(kind)&&(d[f]===null||d[f]===undefined||Number.isNaN(d[f])));
+ if(miss.length)out.push({kind:"missing",fields:miss,msg:`沒有${miss.map(f=>F[f].name).join("、")}（可能是虧損或沒有公布），分數是規則的固定處理，不是比較後的結果`});
+ if(["tech","mom","quant"].includes(key)&&historyBroken(d))out.push({kind:"history",msg:"近一年月收盤有不可能的跳動，疑似面額變更或分割沒有還原，分數不可採信"});
+ if(c.macro_dependent&&macroSt.status!=="ok")out.push({kind:"macro",msg:macroSt.msg});
+ return out}
+function outputOf(r,d,macroSt){const c=PROFILES[r.a.key].contract,F=GOV.contract.fields;
+ return {advisor:r.a.key,name:r.a.name,
+  conclusion:{score:r.s,label:OUT_LABEL(r.s),basis:c.basis,reasons:r.why.map(plain),entry:plain(r.entry)},
+  field_blindspots:c.clipped.map(b=>({fields:b.fields,names:b.fields.map(f=>F[f].name),effect:b.effect})),
+  macro_notice:c.macro_dependent?{status:macroSt.status,message:macroSt.msg}:null,
+  limits:limitsOf(r.a.key,d,macroSt)}}
+// 分歧度裡有多少來自資料限制：不適用、缺資料、走勢沒還原的理專不計入時的 σ，只供參考，不改共識與升級條件
+function spreadOf(outs,weights){const act=outs.filter(o=>weights[o.advisor]>0),lim=act.filter(o=>o.limits.some(l=>l.kind!=="macro")),
+  sp=(l,min)=>l.length>=min?std(l.map(o=>o.conclusion.score)):null;
+ return {sigma:sp(act,1),limited:lim.map(o=>o.advisor),sigma_excluding_limited:sp(act.filter(o=>!lim.includes(o)),2)}}
+// 匯出快照：重跑同一個結果需要的全部輸入、假設與版本；node scripts/replay_snapshot.mjs 檔案.json 可以驗算
+function snapshotOf(st,macro,macroSt,weights,results,exportedAt){const d={...st,...macro},F=GOV.contract.fields,inputs={c:st.c,n:st.n};
+ Object.keys(F).filter(f=>F[f].source==="tw.json"&&st[f]!==undefined).forEach(f=>inputs[f]=st[f]);
+ const outs=results.map(r=>outputOf(r,d,macroSt)),w={};outs.forEach(o=>w[o.advisor]=weights[o.advisor]);
+ const sum=Object.values(w).reduce((x,y)=>x+y,0)||1;
+ return {schema:"advisor-snapshot/1",notice:"示範與教育用途，非投資建議。分數是固定規則的計算結果。",exported_at:exportedAt,asof:TW.asof,dates:TW.dates,
+  inputs,bench:{ind_pe:IND_PE[st.i]||null,mkt_pe:MKT_PE},macro:{...macro,...macroSt},weights:w,
+  versions:GOV.versions,thresholds:GOV.contract.thresholds,data_status:GOV.status,
+  consensus:{weighted:outs.reduce((t,o)=>t+o.conclusion.score*w[o.advisor],0)/sum,...spreadOf(outs,w)},advisors:outs}}
+// ---------- CR-057 輸出契約結束 ----------
 // 票數只算這台裝置上投的票；不放模擬的初始票數，避免假的人氣影響使用者對理專的信任
 const SEED_VOTES={tech:0,macro:0,value:0,mom:0,quant:0,div:0};
 
@@ -553,12 +627,12 @@ const KYC_BLOCK="保守型";
 const kycBlocked=d=>store.get("kyc",null)===KYC_BLOCK&&!!d&&!!d.c&&!isETF(d);
 const KYC_STOP="你的風險屬性小測驗結果是保守型。依理專憲章第四條「守風險」，個股（非 ETF）超出保守型的風險上限，六位理專不對個股提出意見。你仍可查看這檔的股價走勢，或改看 ETF；如果你的狀況改變，可以在下方重新做風險屬性小測驗。";
 const kycNote=()=>`<div class="kyc-stop" role="note">🛑 <b>不提供理專意見</b>　${KYC_STOP}　<a href="https://nina-liang.github.io/advisor-roundtable/charter.html" target="_blank" rel="noopener">看理專憲章</a></div>`;
-function renderBlocked(){lastRes=[];lastMon=null;renderSummary();
+function renderBlocked(){lastRes=[];lastMon=null;renderGov();renderSummary();
  $("cards").innerHTML=kycNote();$("verdict").textContent="不提供";
- ["score","bar","counts","spread","health","reviews"].forEach(id=>$(id).innerHTML="");
+ ["score","bar","counts","spread","spreadNote","health","reviews"].forEach(id=>$(id).innerHTML="");
  $("escalate").className="escalate need";$("escalate").innerHTML=kycNote()}
 function render(){drawChart(state);if(kycBlocked(state)){renderBlocked();renderRank();return}
- lastRes=ADVISORS.map(a=>({a,...runA(a,state)}));renderSummary();renderCards();renderConsensus();renderRank();renderMonitor()}
+ lastRes=ADVISORS.map(a=>({a,...runA(a,state)}));renderGov();renderSummary();renderCards();renderConsensus();renderRank();renderMonitor()}
 
 // ---------- 理專選股 ----------
 // 每位理專對全部股票跑一次自己的規則，取分數最高、再依各自的排序依據挑前三名
@@ -594,6 +668,9 @@ function inputRows(d){const rows=[];ADVISORS.forEach(a=>{const v=view(a,d);Objec
   if(k==="m")v.m.forEach((x,i)=>rows.push([a.name,`m[${i}]`,`月收盤 ${TW.dates[i].slice(0,4)}/${TW.dates[i].slice(4,6)}（還原）`,x]));
   else rows.push([a.name,k,FIELD_NAME[k]||k,v[k]??""])});
  if(a.key==="value"&&!isETF(d)){const ip=IND_PE[d.i];rows.push([a.name,"ind_pe.med",`${indName(d.i)}同業本益比中位數`,ip?ip.med:""],[a.name,"ind_pe.n","同業有本益比檔數",ip?ip.n:0],[a.name,"mkt_pe","全市場本益比中位數",MKT_PE??""])}});
+ // CR-057：假設與規則版本一起帶出，拿到檔案的人才知道是哪一版算的
+ const m=macroNow();rows.push(["假設","macro.period","總經假設最後確認期數",m.period||"尚未確認"],["假設","macro.status","總經假設狀態",m.msg]);
+ Object.entries(GOV.versions).forEach(([k,v])=>rows.push(["版本",k,{engine_sha:"規則版本雜湊",contract:"輸出契約版本",contract_sha:"輸出契約雜湊",profiles_sha:"理專背景雜湊",tw_sha:"股價資料雜湊",catalog_sha:"文件庫目錄雜湊"}[k]||k,v]));
  return rows}
 function inputCsv(d){const q=x=>{const t=String(x);return /[",\n]/.test(t)?`"${t.replace(/"/g,'""')}"`:t};
  return "\ufeff"+[["資料日","代號","名稱","理專","欄位","說明","值"],...inputRows(d).map(r=>[TW.asof,d.c,d.n,...r])].map(r=>r.map(q).join(",")).join("\r\n")}
@@ -604,9 +681,9 @@ function renderSummary(){const s=state,blocked=kycBlocked(s);
  $("sumTitle").textContent=`六位理專怎麼看 ${s.n||""}`;
  const who=a=>`<a href="#card-${a.key}" data-jump="card-${a.key}">${a.emoji} ${a.name}</a>`;
  $("sumRows").innerHTML=blocked?ADVISORS.map(a=>`<tr><td>${who(a)}</td><td class="no">不提供（保守型）</td><td>—</td><td>—</td></tr>`).join("")
-  :lastRes.map(({a,s,metrics})=>{const [lab,cls]=LABEL(s),c=calcOf(a,state),calc=c?c.text+(c.s===s?"":"　⚠ 算式和規則分數不一致，請回報"):"";return `<tr><td>${who(a)}</td><td><span class="pill ${cls}">${lab}</span></td><td class="nums">${Object.entries(metrics).map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join("")}</td><td class="calc">${calc||"—"}</td></tr><tr class="calc-m"><td colspan="3">🧮 ${calc||"—"}</td></tr>`}).join("");
+  :lastRes.map(({a,s,metrics})=>{const [lab,cls]=LABEL(s),c=calcOf(a,state),calc=c?c.text+(c.s===s?"":"　⚠ 算式和規則分數不一致，請回報"):"";return `<tr><td>${who(a)}</td><td><span class="pill ${cls}">${lab}</span>${outNow({a,s,why:[],entry:""}).limits.map(l=>`<span class="lim-t" title="${l.msg}">${LIM_TAG[l.kind]}</span>`).join("")}</td><td class="nums">${Object.entries(metrics).map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join("")}</td><td class="calc">${calc||"—"}</td></tr><tr class="calc-m"><td colspan="3">🧮 ${calc||"—"}</td></tr>`}).join("");
  // CR-047：先固定輸入再驗算。資料日寫在表上方，旁邊可下載這檔的輸入值（保守型看個股時不提供，避免繞過第四條）
- $("sumAsof").innerHTML=`📅 資料日 <b>${TW.asof}</b>（自算請用這一天的數字）`+(blocked||!s.c?"":`　<button class="btn sm" type="button" id="sumCsv">⬇ 下載這檔的輸入值（CSV）</button>`);
+ $("sumAsof").innerHTML=`📅 資料日 <b>${TW.asof}</b>（自算請用這一天的數字）`+(blocked||!s.c?"":`　<button class="btn sm" type="button" id="sumCsv">⬇ 下載這檔的輸入值（CSV）</button><button class="btn sm" type="button" id="sumSnap">⬇ 匯出可重跑的快照（JSON）</button>`);
  $("sumNote").innerHTML=blocked?`🛑 你的風險屬性小測驗結果是保守型，依<a href="https://nina-liang.github.io/advisor-roundtable/charter.html" target="_blank" rel="noopener">理專憲章</a>第四條「守風險」，六位理專不對個股提出意見；ETF 照常顯示。`
   :`依每位理專的固定規則算出來的看法，不是買賣建議。「算式」欄的數字和<a href="https://github.com/NINA-LIANG/advisor-roundtable/blob/main/docs/規則規格表.md" target="_blank" rel="noopener">規則規格表</a>同一套定義，可直接對照試算表。`}
 // 跳到理專卡片：用捲動而不改網址，網址上的 #代號 才不會被換掉；卡片被期間分頁藏起來時先切回「全部」
@@ -617,6 +694,37 @@ document.addEventListener("click",e=>{const a=e.target.closest("a[data-jump]");i
 addEventListener("hashchange",()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&byCode(h)){loadStock(h);showSum()}});
 $("uni").addEventListener("click",e=>{const b=e.target.closest("[data-u]");if(!b)return;uni=b.dataset.u;store.set("uni",uni);renderPicks()});
 document.addEventListener("click",e=>{const b=e.target.closest(".linkbtn[data-c]");if(!b)return;loadStock(b.dataset.c);$("stock").scrollIntoView({behavior:"smooth",block:"center"})});
+
+// ---------- CR-057 治理視圖：總經確認、版本、可重跑快照 ----------
+const macroNow=()=>macroState({...macro},store.get("macro_confirm",null),macroSet(),TW.asof);
+const outNow=r=>outputOf(r,state,macroNow());
+const LIM_TAG={not_applicable:"不適用",missing:"缺資料",history:"走勢沒還原",macro:"總經未確認"};
+const MACRO_ST={default:["warn","預設值"],unconfirmed:["warn","未確認"],ok:["ok","已確認"],stale:["warn","已過期"],changed:["warn","改過未確認"],invalid:["warn","期數不對"]};
+const GOV_ST={ok:["ok","正常"],warn:["warn","有提醒"],error:["bad","有錯誤"]};
+function renderGov(){const m=macroNow(),e=GOV.experiment,v=GOV.versions,b=GOV.backend_macro,[mc,mt]=MACRO_ST[m.status],[sc,st]=GOV_ST[GOV.status.state],RT={"-1":"降息",0:"不變",1:"升息"};
+ const cell=(k,val,sub,c="")=>`<div class="gv ${c}"><span>${k}</span><b>${val}</b><small>${sub}</small></div>`;
+ $("govGrid").innerHTML=cell("資料快照日期",TW.asof,"證交所收盤資料，每檔都用這一天")
+  +cell("總經假設最後確認期數",m.period||"尚未確認",`${mt}：${m.msg}`,mc)
+  +cell("治理狀態",st,`${GOV.status.checked} 檢查；${GOV.status.crosscheck||"沒有比對紀錄"}`,sc)
+  +cell("版本雜湊",`<code>${v.engine_sha}</code>`,`規則版本；輸出契約 ${v.contract}`);
+ $("govMore").innerHTML=[["六位理專規則",v.engine_sha],["輸出契約與門檻",v.contract_sha],["理專背景與可用欄位",v.profiles_sha],["股價資料",v.tw_sha],["文件庫目錄",v.catalog_sha],["實驗題庫（凍結）",e.items_sha],["實驗題庫建置時的規則",e.engine_sha]].map(([k,x])=>`<tr><td>${k}</td><td><code>${x}</code></td></tr>`).join("");
+ $("govNote").innerHTML=`<li>網站後台的日誌、虛擬帳戶與週考，用的是固定的總經假設（${b.light}燈、利率${RT[b.rate]}、PMI ${b.pmi}），沒有標明是哪一期；你在上面輸入的條件不會影響它們。</li>
+  <li>論文實驗${e.paused?"目前暫停，不收資料":"收資料中"}；答案檔${e.reveal_key?"已公布":"不放在網站上"}。但原始碼是公開的，<code>key.v1.json</code> 的答案可以看到，也能用公開資料重算，不能當成保密。</li>
+  ${e.engine_sha===v.engine_sha?"":"<li>實驗題庫是用較早的規則版本建置的，和目前的規則雜湊不同。題庫已經凍結、不會重建，兩邊的分數不可以混在一起分析。</li>"}`;
+ const s=$("macroSay");s.className=`macro-say ${mc}`;s.textContent=`${mt}：${m.msg}`}
+{const [y,mo]=TW.asof.split("-").map(Number),last=mo===1?`${y-1}-12`:`${y}-${String(mo-1).padStart(2,"0")}`;$("macroPeriod").max=last;$("macroPeriod").value=(store.get("macro_confirm",null)||{}).period||last}
+$("macroOk").addEventListener("click",()=>{const p=$("macroPeriod").value,c={period:p,at:new Date().toISOString().slice(0,10),values:{...macro}},m=macroState({...macro},c,true,TW.asof);
+ if(m.status==="invalid"){toast(m.msg);return}
+ ["light","rate","pmi"].forEach(k=>store.set(k,macro[k]));store.set("macro_confirm",c);render();toast("已記下確認的期數 📝")});
+function downloadSnapshot(){const d=state;if(!d.c||kycBlocked(d)||!lastRes.length)return;
+ const snap=snapshotOf(byCode(d.c),{...macro},macroNow(),weights,lastRes,new Date().toISOString());
+ const url=URL.createObjectURL(new Blob([JSON.stringify(snap,null,1)],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download=`${d.c}_${TW.asof}_快照.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+document.addEventListener("click",e=>{if(e.target.closest("#sumSnap"))downloadSnapshot()});
+// 理專卡片的三塊標示
+function outHtml(o){const lim=o.limits.filter(l=>l.kind!=="macro");
+ return `${lim.map(l=>`<div class="lim">⚠️ <b>資料限制</b>　${l.msg}</div>`).join("")}
+  ${o.macro_notice?`<div class="lim ${o.macro_notice.status==="ok"?"fine":""}">🌏 <b>總經假設</b>　${o.macro_notice.message}</div>`:""}
+  <details class="kb blind"><summary>🙈 因看不到的欄位造成的盲區（${o.field_blindspots.length} 項）</summary>${o.field_blindspots.map(b=>`<div class="kb-item"><b>看不到：${b.names.join("、")}</b><p>${b.effect}</p></div>`).join("")}</details>`}
 
 // ---------- 互相監測 ----------
 // 審查者刻意來自不同投資期間（短/中/長），避免同一派互相背書
@@ -637,7 +745,7 @@ function health(d){const H={},ok=(m)=>({lv:"ok",msg:m});
  H.mom=n>=7?ok("有 6 個月以上的收盤價"):{lv:"warn",msg:"上市未滿半年，動能無法計算"};
  H.value=isETF(d)?ok("ETF 不適用本益比，價值派保持中立"):d.pe>0?ok(`本益比 ${d.pe}，同業 ${catOf(d)} 有中位數可比`):{lv:"bad",msg:"沒有本益比（虧損或無資料），無法估值"};
  H.div=d.dy!=null?ok("有殖利率資料"):{lv:"warn",msg:"沒有殖利率資料"};
- H.macro=d.pmi<30||d.pmi>70?{lv:"warn",msg:`PMI ${d.pmi} 超出常見範圍，請確認`}:!macroSet()?{lv:"warn",msg:"總經條件仍是預設值，不是最新公布值，請在上方設定"}:ok("總經指標為你設定的值");
+ H.macro=d.pmi<30||d.pmi>70?{lv:"warn",msg:`PMI ${d.pmi} 超出常見範圍，請確認`}:(m=>m.status==="ok"?ok(m.msg):{lv:"warn",msg:m.msg})(macroNow());
  lastRes.forEach(r=>{if(!Number.isFinite(r.s)||Math.abs(r.s)>2)H[r.a.key]={lv:"bad",msg:"輸出分數異常"}});
  return H}
 // ---------- 輪值審查（CR-034） ----------
@@ -746,13 +854,15 @@ $("logClear").addEventListener("click",()=>{auditLog=[];store.set("audit",auditL
 renderLog();
 
 function renderCards(){if(kycBlocked(state)){$("cards").innerHTML=kycNote();return}
- $("cards").innerHTML=lastRes.filter(r=>tab==="all"||r.a.horizon===tab).map(({a,s,why,entry,metrics})=>{const [lab,cls]=LABEL(s);return `<article class="card" id="card-${a.key}" style="--tape:${a.tape}">
+ $("cards").innerHTML=lastRes.filter(r=>tab==="all"||r.a.horizon===tab).map(({a,s,why,entry,metrics})=>{const [lab,cls]=LABEL(s),o=outNow({a,s,why,entry});return `<article class="card" id="card-${a.key}" style="--tape:${a.tape}">
   <div class="card-head"><div class="who"><div class="avatar" aria-hidden="true">${a.emoji}</div><div style="min-width:0"><div class="name">${a.name}</div><div class="bg">🎓 ${a.school}</div><div class="bg">💼 ${a.bg}</div></div></div>
   <span class="pill ${cls}" title="依這位理專的規則算出來的看法，不是買賣建議">${lab}</span></div>
   <div class="style" data-gl>${a.style} · 分數 <span class="num">${s>0?"+":""}${s.toFixed(1)}</span></div>
+  <div class="basis" data-gl><b>🧭 流派邏輯結論</b>　${o.conclusion.basis}</div>
   <div class="entry" data-gl>🎯 ${entry}</div>
   <ul class="why" data-gl>${why.map(w=>`<li>${w}</li>`).join("")}</ul>
   <div class="metrics" data-gl>${Object.entries(metrics).map(([k,v])=>`<span>${k} <b class="num">${v}</b></span>`).join("")}</div>
+  ${outHtml(o)}
   <div class="weight"><label for="w_${a.key}" style="margin:0">⚖️ 採信權重</label><input id="w_${a.key}" type="range" min="0" max="3" step="0.5" value="${weights[a.key]}" data-k="${a.key}"><span class="num" id="wv_${a.key}">${weights[a.key]}×</span></div>
   ${PROFILES[a.key]?`<details class="kb"><summary>👤 背景檔案與資料庫</summary>${(p=>`<div class="kb-item"><b>🎓 經歷</b><ul class="why">${p.career.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="kb-item"><b>⚠️ 最在意的風險</b><ul class="why">${p.risk.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="kb-item"><b>📏 評判標準</b><ul class="why">${p.criteria.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="kb-item"><b>🗄️ 資料庫（只看得到這些）</b><div class="metrics">${p.db.map(x=>`<span>${x}</span>`).join("")}</div></div><div class="kb-item"><b>🙈 盲點</b><p>${p.blind}</p></div><div class="kb-item"><b>🧑‍🤝‍🧑 適合的客戶</b><p>${p.client}</p></div>`)(PROFILES[a.key])}</details>`:""}
   <details class="kb"><summary>📚 知識依據（${(KB[a.key]||[]).length} 張概念卡）</summary>${(KB[a.key]||[]).map(k=>`<div class="kb-item"><b>${k.t}</b><p>${k.b}</p><div class="kb-src">延伸原典：${k.r.map(id=>`<a href="${SRC[id].u}" target="_blank" rel="noopener">${SRC[id].t}</a>`).join("、")}</div></div>`).join("")}</details>
@@ -767,7 +877,9 @@ function renderConsensus(){const res=lastRes;
  const groups={buy:0,add:0,wait:0,avoid:0};res.forEach(r=>{if(weights[r.a.key]>0)groups[LABEL(r.s)[1]]+=weights[r.a.key]});
  $("bar").innerHTML=Object.entries(groups).map(([k,v])=>`<span style="width:${v/tw*100}%;background:${COL[k]}" title="${NM[k]}"></span>`).join("");
  $("counts").innerHTML=Object.keys(groups).map(k=>`<span><span class="dot" style="background:${COL[k]}"></span> ${NM[k]} <b class="num">${res.filter(r=>weights[r.a.key]>0&&LABEL(r.s)[1]===k).length}</b> 位</span>`).join("");
- $("spread").textContent=`分歧度（σ）${sp.toFixed(2)}　${sp>1.2?"🌪️ 意見嚴重分歧，建議你親自看看各方理由再決定。":sp>0.7?"🌤️ 意見有落差，留意不同時間尺度的差異。":"☀️ 多數理專看法接近。"}`}
+ $("spread").textContent=`分歧度（σ）${sp.toFixed(2)}　${sp>1.2?"🌪️ 意見嚴重分歧，建議你親自看看各方理由再決定。":sp>0.7?"🌤️ 意見有落差，留意不同時間尺度的差異。":"☀️ 多數理專看法接近。"}`;
+ // CR-057：把「資料限制造成的分數」和流派分歧分開；只供參考，不改上面的 σ 與升級條件
+ const so=spreadOf(res.map(outNow),weights);$("spreadNote").innerHTML=so.limited.length?`其中 ${so.limited.map(k=>byKey(k).name).join("、")} 的分數受資料限制影響，不能當成流派之間的分歧。${so.sigma_excluding_limited===null?"扣掉之後不到兩位，算不出分歧度。":`不計入時 σ 是 <b class="num">${so.sigma_excluding_limited.toFixed(2)}</b>，只供參考，不改升級條件。`}`:""}
 function renderRank(){const top=ADVISORS.map(a=>({a,v:votesOf(a.key)})).sort((x,y)=>y.v-x.v).slice(0,3),m=["🥇","🥈","🥉"];
  $("rank").innerHTML=top.map(({a,v},i)=>`<li><span class="medal">${i===0?"👑":""}${m[i]}</span><span class="who"><b>${a.emoji} ${a.name}</b><span>${a.style}</span></span><span class="num"><b>${v}</b> 票</span></li>`).join("")}
 

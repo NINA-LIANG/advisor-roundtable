@@ -1,0 +1,13 @@
+{
+ "_note": "每個 app_version 凍結時的內容雜湊（CR-058）。內容改了就要改 app_version 並新增一筆；已有的版本不能改。由 scripts/contracts.py --lock 產生。",
+ "versions": {
+  "1.2.0": {
+   "items.v1.json": "441daed6a0571095f33b765fc1dda7ce914cc5b5a8e28c88252fcf885bdebc94",
+   "key.v1.json": "40af67211a49f461b29a78221bfd096f3025393743dc837f9ac46ff9af399dd6",
+   "panel.json": "afadeae668fb12408f3f76cb024f04a65008db82c197ca98158fb818c6a9c3ef",
+   "surveys.zh.json": "0f472dffcb61216a4dd90bbe09c85e494f16f04a80faa5d91e8db840c42e13b9",
+   "macro_2023_2024.csv": "7130df22f32052bb98f6724c177c89b2abf029764c79fbea97f3845e9661ce2b",
+   "config.items": "d5221dbc2f2cce11a09a97f7fdc22085851feedef0060b8d49a58958c46dd2e1"
+  }
+ }
+}
