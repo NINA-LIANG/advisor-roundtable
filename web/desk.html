@@ -317,6 +317,7 @@ button,select,[role="button"],input[type="checkbox"],input[type="radio"]{min-hei
     <p class="notice">這六個帳戶只是功能展示。依<a href="charter.html">理專憲章</a>「模擬倉的定位」，報酬高低<b>不代表</b>哪位理專比較好：它反映的是這段期間的市場剛好適合哪一種流派，換一段期間結果可能完全相反。評估理專看的是<a href="report.html">晨報</a>的規則檢查。</p>
     <h2>淨值走勢</h2>
     <p class="muted" id="bsub"></p>
+    <p class="notice" id="bfix" hidden></p>
     <div class="chart" id="chart"></div>
     <div class="legend" id="legend"></div>
     <details style="margin-top:10px"><summary>帳戶規則</summary>
@@ -324,6 +325,7 @@ button,select,[role="button"],input[type="checkbox"],input[type="radio"]{min-hei
         <li>每人 100 萬元，從 <span id="bstart"></span> 開始，不回補過去的績效。</li>
         <li>每週第一個交易日決定「本週前三名」，平均分配買進；平日持股被自己的規則判成「不看好」就決定賣出，賣出的錢留現金到下週。</li>
         <li>收盤後做決定，用<b>下一個交易日的收盤價</b>成交（避免用已經知道的價格）。可買零股。</li>
+        <li>市值用當天收盤價計算；當天查不到收盤價（例如停牌）時，沿用這檔最近一次的收盤價。</li>
         <li>手續費 0.1425%（每筆最低 20 元），賣出時證交稅個股 0.3%、ETF 0.1%。不計股利與除權息調整。</li>
         <li>0050 只是參考線，不是比賽的對手。</li>
       </ul>
@@ -456,6 +458,7 @@ function drawChart(){
   $("bstart").textContent=B.start;
   const dates=[...new Set(KEYS.flatMap(k=>(B.nav[k]||[]).map(x=>x[0])))].sort();
   $("bsub").textContent=`${B.start} 開始，最新 ${B.asof}，共 ${dates.length} 個有資料的交易日。數字是總資產（現金加持股市值），起點都是 100 萬。`+(B.backfill?`${B.backfill.to} 以前是用當天保存的資料補記的；中間缺資料的交易日沒有點，橫軸是有資料的日子依序排列，不是等距的日曆。`:"");
+  if(B.corrected){$("bfix").hidden=false;$("bfix").innerHTML=`更正：${esc(B.corrected.from)} 到 ${esc(B.corrected.to)} 有 ${B.corrected.changed} 筆總資產曾經算錯（當天成交冷清的持股被當成買進成本計價），已改用當天收盤價；買賣紀錄沒有改。詳見<a href="corrections.html">勘誤紀錄</a> ERR-005。`}
   if(dates.length<2){$("chart").innerHTML='<p class="muted">要有兩個交易日以上的紀錄才畫得出走勢；第一筆成交在開始後的下一個交易日。</p>';$("legend").innerHTML="";return}
   const ref=B.ref||[],r0=ref[0]?.[1],series=KEYS.map(k=>({k,pts:(B.nav[k]||[]).map(([d,v])=>[dates.indexOf(d),v/1e6-1])}));
   if(r0)series.push({k:"ref",pts:ref.map(([d,p])=>[dates.indexOf(d),p/r0-1])});

@@ -11,6 +11,8 @@
 //   每人 100 萬，從第一次執行那天開始，不回補過去。
 //   每週第一個交易日決定「本週前三名」，等權買進；平日持股被自己的規則判成「不看好」就決定賣出。
 //   今天收盤後做的決定，用下一個交易日的收盤價成交，避免用已知的價格。
+//   股價先查 data/tw.json；當天成交值不到 1 億、沒在裡面的持股，用同一天的全部上市櫃收盤價（data/universe.json），
+//   再查不到（停牌、清單沒更新）就沿用這檔最近一次的收盤價 px，不拿買進成本當市價（CR-056）。
 //   手續費 0.1425%（最低 20 元），賣出證交稅個股 0.3%、ETF 0.1%；可買零股。
 //
 // 輸出：data/desk.json（最近 30 個交易日的日誌、對話、報表）、data/advisor_books.json（六人帳戶）
@@ -71,9 +73,14 @@ function viewOf(d, allowed) {
 }
 
 // 建立當天的意見查詢：opinion(key, code) → {s, label, why, entry, metrics}
-export function makeContext(tw, macro = cfg.macro) {
+export function makeContext(tw, macro = cfg.macro, universe = null) {
   const E = loadEngine(tw);
   const byCode = Object.fromEntries([...tw.stocks, ...tw.etfs].map(s => [s.c, s]));
+  // CR-056：全部上市櫃收盤價只給虛擬帳戶計價與成交用（理專意見不讀），而且要和 tw 同一天
+  const same = universe?.asof === tw.asof, all = {};
+  if (same) for (const [rows, etf] of [[universe.stock, false], [universe.etf, true]])
+    for (const r of rows || []) all[r[0]] = { n: r[1], p: r[4], etf };
+  const listed = c => byCode[c]?.p;
   const withMacro = s => ({ ...s, ...macro });
   const cache = new Map();
   const opinion = (key, c) => {
@@ -92,14 +99,15 @@ export function makeContext(tw, macro = cfg.macro) {
   const R = c => Object.fromEntries(E.ADVISORS.map(a => [a.key, opinion(a.key, c)]));
   return { E, byCode, withMacro, opinion, top, R, macro,
            keys: E.ADVISORS.map(a => a.key), nameOf: k => E.ADVISORS.find(a => a.key === k).name,
-           price: c => byCode[c]?.p, isEtf: c => !!byCode[c] && E.isETF(byCode[c]), stockName: c => byCode[c]?.n || c };
+           listed, price: c => listed(c) ?? (all[c]?.p > 0 ? all[c].p : undefined),
+           isEtf: c => byCode[c] ? E.isETF(byCode[c]) : !!all[c]?.etf, stockName: c => byCode[c]?.n || all[c]?.n || c };
 }
 
 // ---------- 虛擬帳戶 ----------
 export function newAccount() { return { cash: START_CASH, pos: {}, pending: null, week: null }; }
 
 // 執行前一個交易日做的決定（用今天 D 的收盤價成交）
-export function execute(acct, D, ctx, trades) {
+export function execute(acct, D, ctx, trades, price = ctx.price) {
   const pend = acct.pending;
   if (!pend) return;
   const why = pend.why || {};
@@ -109,7 +117,7 @@ export function execute(acct, D, ctx, trades) {
   for (const c of sells) {
     const pos = acct.pos[c];
     if (!pos) continue;
-    const p = ctx.price(c);
+    const p = price(c);
     if (!(p > 0)) { left.push(c); continue; }
     const amt = r2(pos.sh * p), f = fee(amt), t = tax(amt, ctx.isEtf(c));
     acct.cash = r2(acct.cash + amt - f - t);
@@ -117,10 +125,10 @@ export function execute(acct, D, ctx, trades) {
     trades.push({ d: D, c, n: ctx.stockName(c), side: "賣", sh: pos.sh, p, fee: f, tax: t, pnl: Math.round(amt - f - t - pos.sh * pos.cost), why: why[c] || "", decided: pend.decided });
   }
   if (pend.target) {
-    const buys = pend.target.filter(c => !acct.pos[c] && ctx.price(c) > 0);
+    const buys = pend.target.filter(c => !acct.pos[c] && price(c) > 0);
     let n = buys.length;
     for (const c of buys) {
-      const p = ctx.price(c), budget = acct.cash / n--;
+      const p = price(c), budget = acct.cash / n--;
       let sh = Math.floor(budget / (p * (1 + FEE)));
       while (sh > 0 && sh * p + fee(sh * p) > budget) sh--;
       if (sh <= 0) continue;
@@ -134,7 +142,7 @@ export function execute(acct, D, ctx, trades) {
 }
 
 export function navOf(acct, ctx) {
-  return r2(acct.cash + Object.entries(acct.pos).reduce((s, [c, x]) => s + x.sh * (ctx.price(c) ?? x.cost), 0));
+  return r2(acct.cash + Object.entries(acct.pos).reduce((s, [c, x]) => s + x.sh * (ctx.price(c) ?? x.px ?? x.cost), 0));
 }
 
 // 收盤後依自己的規則決定明天要做什麼
@@ -167,10 +175,13 @@ export function stepBooks(books, D, ctx) {
   }
   b.prev = clone(b.state);
   const today = {};
+  // CR-056 更正截止日（含）以前的買賣紀錄不改：重跑那天時，仍只用當時查得到的價格成交
+  const tradePrice = D <= (b.corrected?.to || "") ? (ctx.listed || ctx.price) : ctx.price;
   for (const key of ctx.keys) {
     const acct = b.state[key] || (b.state[key] = newAccount());
     const trades = [];
-    execute(acct, D, ctx, trades);
+    execute(acct, D, ctx, trades, tradePrice);
+    for (const [c, x] of Object.entries(acct.pos)) { const p = ctx.price(c); if (p > 0) x.px = p; }
     (b.nav[key] ||= []).push([D, navOf(acct, ctx)]);
     (b.trades[key] ||= []).push(...trades);
     decide(acct, D, ctx, key);
@@ -318,8 +329,8 @@ function allText(x) {
 }
 export const bannedIn = obj => { const t = allText(obj).join("\n"); return BANNED.filter(w => t.includes(w)); };
 
-export function buildDay(tw, prevDesk, books, checksDay) {
-  const D = tw.asof, ctx = makeContext(tw);
+export function buildDay(tw, prevDesk, books, checksDay, universe = null) {
+  const D = tw.asof, ctx = makeContext(tw, undefined, universe);
   const history = (prevDesk?.days || []).filter(d => d.asof < D);
   const prev = history[0] || null;
   const step = stepBooks(books, D, ctx);
@@ -339,7 +350,7 @@ function main() {
   const books = readJSON("data/advisor_books.json", null);
   const mr = readJSON("data/morning_report.json", { days: [] });
   const checksDay = mr.days.find(d => d.asof === tw.asof) || null;
-  const { day, books: nb } = buildDay(tw, prevDesk, books, checksDay);
+  const { day, books: nb } = buildDay(tw, prevDesk, books, checksDay, readJSON("data/universe.json", null));
   const days = [day, ...prevDesk.days.filter(d => d.asof !== day.asof)].sort((a, b) => b.asof.localeCompare(a.asof)).slice(0, cfg.keep_days);
   writeFileSync(new URL("data/desk.json", ROOT), JSON.stringify({ asof: tw.asof, keep_days: cfg.keep_days, days }));
   writeFileSync(new URL("data/advisor_books.json", ROOT), JSON.stringify(nb));
