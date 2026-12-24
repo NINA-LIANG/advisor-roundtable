@@ -44,7 +44,10 @@ def test_count_matches_golden_test_diff():
 # ---------- CR-049 ----------
 def test_exam_review_state_tracks_blueprint_sha():
     st = build_site.exam_review_state()
-    assert len(st["sha"]) == 16 and st["reviewed"] is False
+    rv = json.loads((ROOT / "knowledge" / "exam" / "review.zh.json").read_text(encoding="utf-8"))["reviews"]
+    assert len(st["sha"]) == 16
+    # 有同一個 SHA 的審閱紀錄才算已審閱；題型檔改了 SHA 就對不上，自動變回未審閱
+    assert st["reviewed"] == any(r.get("blueprint_sha") == st["sha"] and r.get("date") for r in rv)
     html = (ROOT / "web" / "exam.template.html").read_text(encoding="utf-8")
     assert "const REVIEW=/*REVIEW*/" in html and "題目尚未經需求者審閱" in html
 
