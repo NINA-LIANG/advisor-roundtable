@@ -27,21 +27,32 @@ def test_spec_covers_every_threshold_in_the_rules():
         assert t in SPEC, t
 
 
+V1 = "| 1.0 | 2026-12-26 | 需求者逐條決定 6 處（1A 2A 3A 4A 5A 6A），決定與理由照原文寫入；CR-064 | 梁瑜庭 2026-12-26 |"
+DRAFT = SPEC.replace("\n" + V1, "")
+
+
+def test_spec_frozen_by_requester_cr064():
+    """CR-064：需求者 2026-12-24 決定 6 處、凍結日 2026-12-26；草稿列仍保留"""
+    assert core_guard.spec_frozen(SPEC)
+    assert V1 in SPEC and "| 草稿 | 2026-12-20 |" in SPEC
+    assert "⚠ 待需求者決定：" not in SPEC
+
+
 def test_spec_starts_as_draft_so_guard_is_not_enforced_yet():
-    assert not core_guard.spec_frozen(SPEC)
-    frozen = SPEC.replace("| 草稿 | 2026-12-20 | AI 依 2026-12-19 程式碼整理，標出 6 處待決定 | 待確認 |",
+    assert not core_guard.spec_frozen(DRAFT)
+    frozen = DRAFT.replace("| 草稿 | 2026-12-20 | AI 依 2026-12-19 程式碼整理，標出 6 處待決定 | 待確認 |",
                           "| 草稿 | 2026-12-20 | AI 整理 | 待確認 |\n| v1 | 2027-01-10 | 需求者逐條確認 | 梁瑜庭 2027-01-10 |")
     assert core_guard.spec_frozen(frozen)
 
 
 def test_frozen_spec_requires_spec_change_with_rule_change():
-    frozen = SPEC + "\n| v1 | 2027-01-10 | 確認 | 梁瑜庭 |\n"
+    frozen = DRAFT + "\n| v1 | 2027-01-10 | 確認 | 梁瑜庭 |\n"
     rule = ["六位理專的規則與資料（web/index.template.html）"]
     assert core_guard.spec_check(rule, "CR-099", frozen, frozen)            # 只改程式 → 擋
     assert core_guard.spec_check(rule, "CR-099", frozen, frozen + "改") == []  # 一起改規格表 → 過
     assert core_guard.spec_check(rule, "規格表不變：只改說明文字", frozen, frozen) == []
     assert core_guard.spec_check(["免責聲明（scripts/build_site.py）"], "", frozen, frozen) == []
-    assert core_guard.spec_check(rule, "", SPEC, SPEC) == []                # 草稿期不擋
+    assert core_guard.spec_check(rule, "", DRAFT, DRAFT) == []              # 草稿期不擋
 
 
 def test_spec_is_core():
