@@ -39,6 +39,7 @@ STOCK_FIELDS, ETF_FIELDS = ("pe", "pb"), ("t", "cd")
 MKT_PE_RANGE = (5, 60)       # 2026-11 至 12 月的快照落在 14.3～15.6
 MAX_OUTLIER_SHARE = 0.02     # 異常超過 2% 就不是個別公司的事，是整份資料抓錯
 THRESHOLDS = json.loads((ROOT / "knowledge" / "governance" / "contracts.json").read_text(encoding="utf-8"))["thresholds"]
+EVENTS_MAX_AGE = 14  # 天；農曆年封關約 10 天
 
 
 def num(x):
@@ -77,6 +78,14 @@ def row_outliers(s, etf):
     if any(not THRESHOLDS["month_down"] <= b / a <= THRESHOLDS["month_up"] for a, b in zip(seq, seq[1:])):
         out.append("月收盤有一個月內不可能的跳動，疑似面額變更、分割或減資沒有還原，技術、動能、量化三派的分數不可採信")
     return out
+
+
+def events_warning(ledger, today):
+    """CR-062：面額變更與減資多久沒向證交所查成功；查不到的期間新發生的事件不會還原"""
+    asof = ledger.get("asof")
+    if asof and (today - dt.date.fromisoformat(asof)).days <= EVENTS_MAX_AGE:
+        return []
+    return [f"面額變更與減資{f'從 {asof} 起' if asof else '還'}沒有向證交所查成功，只用已知的事件還原"]
 
 
 def tw_outliers(d):
@@ -282,6 +291,8 @@ def validate(root=ROOT, today=None, steps=None):
                 notes.append(tw_staleness(row["asof"], today))
             if key == "tw":
                 notes += tw_outliers(d)
+                ev = root / "data" / "price_events.json"
+                notes += events_warning(json.loads(ev.read_text(encoding="utf-8")) if ev.exists() else {}, today)
             if row["step"] == "failure":
                 notes.append("今天抓取失敗，沿用上一份資料")
             if d.get("m_asof"):  # CR-017
