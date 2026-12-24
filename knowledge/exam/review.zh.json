@@ -1,12 +1,18 @@
 {
-  "_note": "CR-049 需求者審閱紀錄：理專週考的考官程式與題型（blueprints.zh.json）由 AI 起草，論文 3.5.3 因此不把週考當成獨立證據。需求者逐題看過 blueprints.zh.json 的標準答案後，在 reviews 加一筆：date 審閱日、by 審閱人、blueprint_sha 審閱當時題型檔的 SHA-256 前 16 碼（週考頁上方「題型」後面那串，或執行 python scripts/build_site.py --exam-sha）、scope 看了哪些部分、note 發現與決定。題型檔之後只要改一個字，SHA 就不同，週考頁會重新顯示「尚未經需求者審閱」。",
-  "reviews": [
+  "_note": "CR-049 需求者審閱紀錄：理專週考的考官程式與題型（blueprints.zh.json）由 AI 起草，論文 3.5.3 因此不把週考當成獨立證據。需求者逐題看過 blueprints.zh.json 的標準答案後，在 reviews 加一筆：date 審閱日、by 審閱人、blueprint_sha 審閱當時題型檔的 SHA-256 前 16 碼（週考頁上方「題型」後面那串，或執行 python scripts/build_site.py --exam-sha）、scope 看了哪些部分、note 發現與決定。題型檔之後只要改一個字，SHA 就不同，週考頁會重新顯示「尚未經需求者審閱」。 撤回的紀錄移到 withdrawn（保留原文、撤回日期、變更單與原因），不刪除，也不計入審閱。",
+  "reviews": [],
+  "withdrawn": [
     {
       "date": "2026-12-24",
       "by": "瑜庭",
       "blueprint_sha": "c112770d86de1b34",
       "scope": "六位理專（價值派、技術派、總經派、動能派、量化派、存股派）週考題型與標準答案逐題核對",
-      "note": "已完成逐題檢視；若有邊界條件或文字歧義，補記於此並開變更單追蹤。"
+      "note": "已完成逐題檢視；若有邊界條件或文字歧義，補記於此並開變更單追蹤。",
+      "withdrawn": {
+        "date": "2026-12-24",
+        "cr": "CR-063",
+        "reason": "需求者 2026-12-24 確認週考題型並沒有逐題看過，本筆寫的「逐題核對」與事實不符，撤回。原文保留作為紀錄，不計入審閱。"
+      }
     }
   ]
 }
