@@ -119,7 +119,7 @@ footer a{color:var(--sky-deep)}
 
   <section class="box">
     <h2>全期別對照表</h2>
-    <p class="muted" style="margin:4px 0 12px">同一種存款、所有存期一次看。每一欄最高的格子標粉紅色；「–」是該銀行沒有掛這個期別或資料還沒抓到。</p>
+    <p class="muted" style="margin:4px 0 12px">同一種存款、所有存期一次看。每一欄最高的格子標粉紅色；銀行只掛固定或只掛機動時，兩種選項都顯示它掛的那一種；「–」是該銀行沒有掛這個期別或資料還沒抓到。</p>
     <div class="tablewrap"><table id="grid"></table></div>
   </section>
 
@@ -167,6 +167,12 @@ function rateOf(b,kind,term,fix){
   const p=(b[kind]||{})[term]; if(!p) return null;
   return p[+fix]??p[1-fix]??null;
 }
+// CR-065 專案期限：過期的優利專案不顯示；選的計息方式沒掛牌、改用另一種時要註明
+const taipeiDay=(t=new Date())=>new Date(t.getTime()+8*36e5).toISOString().slice(0,10);
+const livePromos=(L,today)=>L.filter(p=>!p.until||p.until>=today);
+const swapped=(b,kind,term,fix)=>{const p=(b[kind]||{})[term];return !!p&&p[+fix]==null&&p[1-fix]!=null};
+// CR-065 專案期限結束
+const swapTag=b=>swapped(b,st.kind,st.term,st.fix)?`<span class="tag">只掛${st.fix==="1"?"固定":"機動"}</span>`:"";
 function months(){return DEMAND.includes(st.kind)?12:+st.term}
 function interest(r){return st.amt*r/100*months()/12}
 
@@ -197,7 +203,7 @@ function render(){
   $("rankSub").textContent=rows.length?`共 ${rows.length} 家有掛牌。右邊是存 ${fmt(st.amt)} 元、${termName}的單利概算利息。`:"這個條件下沒有銀行掛牌，換個存期或銀行類型看看。";
   const max=rows[0]?.r||0,min=rows.at(-1)?.r||0;
   $("rank").innerHTML=rows.map((x,i)=>`<li class="${i<3?"top":""}"><span class="pos">${i<3?["🥇","🥈","🥉"][i]:i+1}</span>
-    <span class="bn">${x.b.n}<span class="tag ${x.b.k}">${x.b.k}</span></span>
+    <span class="bn">${x.b.n}<span class="tag ${x.b.k}">${x.b.k}</span>${swapTag(x.b)}</span>
     <span class="bar" aria-hidden="true"><i style="width:${max?Math.max(4,(x.r-min*.9)/(max-min*.9)*100):0}%"></i></span>
     <span class="r mono">${pct(x.r)}</span><span class="int mono">${fmt(interest(x.r))} 元</span></li>`).join("");
   const avg=rows.reduce((s,x)=>s+x.r,0)/(rows.length||1);
@@ -236,7 +242,8 @@ function init(){
   $("asof").textContent=R.asof;
   $("srcNote").textContent=R.note;
   $("promoAsof").textContent=`整理日期 ${R.promos_asof}，申辦前請到銀行官網確認。`;
-  $("promos").innerHTML=R.promos.map(p=>`<div class="promo"><div class="eyebrow">${p.n}</div><b>${p.r}</b> <span class="muted">${p.t}</span><div style="font-size:13px">${p.cond}</div><div class="muted" style="font-size:12px">到 ${p.until}</div></div>`).join("");
+  const live=livePromos(R.promos,taipeiDay());
+  $("promos").innerHTML=!live.length?`<p class="muted">上次整理的專案都到期了，等下次整理。</p>`:live.map(p=>`<div class="promo"><div class="eyebrow">${p.n}</div><b>${p.r}</b> <span class="muted">${p.t}</span><div style="font-size:13px">${p.cond}</div><div class="muted" style="font-size:12px">到 ${p.until}</div></div>`).join("");
   chips($("kind"),KINDS,"kind",fixTerm);
   chips($("term"),TERMS,"term");
   chips($("fix"),[["1","機動"],["0","固定"]],"fix");

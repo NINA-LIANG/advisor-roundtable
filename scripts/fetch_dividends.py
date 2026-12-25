@@ -5,7 +5,8 @@
 - 上櫃除權息預告：https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost
 - 上市除權息結果（近 45 天）：https://www.twse.com.tw/rwd/zh/exRight/TWT49U
 - 上櫃除權息結果（當天）：https://www.tpex.org.tw/openapi/v1/tpex_exright_daily（每天累積進舊檔）
-- 上市殖利率／本益比／淨值比：https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL
+- 上市殖利率／本益比／淨值比：https://www.twse.com.tw/rwd/zh/afterTrading/BWIBBU_d（指定 data/tw.json 的資料日，CR-065）；
+  連不上才用 https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL（常常慢一個交易日）
 - 上櫃殖利率／本益比／淨值比：https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis
 - ETF 近一年配息：沿用 data/tw.json 的 cd（fetch_twse.py 由 TWT49U 算出）
 用法：python scripts/fetch_dividends.py             （線上抓）
@@ -19,11 +20,13 @@ import sys
 import time
 from pathlib import Path
 
+from fetch_twse import site_bwibbu
 from net import fetch
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "dividends.json"
 KEEP_DAYS = 60
+BWIBBU_ALL = "https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL"
 
 
 def get(url):
@@ -80,6 +83,19 @@ def results(L, O, old):
     return sorted((r for r in rows.values() if r[0] >= cut), key=lambda r: (r[0], r[1]), reverse=True)
 
 
+def listed_ratios(day, names, site=site_bwibbu, openapi=lambda: get(BWIBBU_ALL)):
+    """上市的殖利率、本益比、淨值比，要和收盤價同一天。CR-065：OpenAPI 常常慢一個交易日，頁面卻標成當天"""
+    try:
+        rows = site(dt.date.fromisoformat(day))
+    except Exception as e:  # noqa: BLE001
+        print(f"warn: 證交所網站的殖利率抓不到（{e}）")
+        rows = {}
+    if rows:
+        return [{"Code": c, "Name": names.get(c, c), **r} for c, r in rows.items()]
+    print(f"warn: 改用 OpenAPI 的殖利率，可能不是 {day} 當天的")
+    return openapi()
+
+
 def yields(L, O):
     """[代號, 名稱, 市場, 殖利率%, 本益比, 淨值比]"""
     out = [[x["Code"], x["Name"].strip(), "上市", f(x["DividendYield"]), f(x["PEratio"]), f(x["PBratio"])] for x in L]
@@ -108,9 +124,11 @@ def main():
                 "twt49u": "https://www.twse.com.tw/rwd/zh/exRight/TWT49U?response=json"
                           f"&startDate={start:%Y%m%d}&endDate={end:%Y%m%d}",
                 "tpex_exd": "https://www.tpex.org.tw/openapi/v1/tpex_exright_daily",
-                "bwibbu": "https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL",
                 "tpex_pe": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis"}
         load = {n: (lambda u=u: get(u)) for n, u in urls.items()}
+        load["bwibbu"] = lambda: listed_ratios(
+            json.loads((ROOT / "data" / "tw.json").read_text(encoding="utf-8"))["asof"],
+            {r[0]: r[1] for r in json.loads((ROOT / "data" / "universe.json").read_text(encoding="utf-8"))["stock"]})
 
     def part(name, fn, check):
         try:
