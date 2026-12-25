@@ -231,7 +231,7 @@ export function journal(key, ctx, D, prev, history, trades, acct, warned) {
   const codes = [...new Set([...watch, ...top])];
   const labels = Object.fromEntries(codes.map(c => [c, ctx.opinion(key, c).label]));
   const seen = [L(fill(pick(v.open, seed + "open"), { d: D, n: Object.keys(ctx.byCode).length })),
-                L(`資料：臺灣證券交易所 ${D} 收盤；總經條件用網站預設值（${ctx.macro.light}燈、利率${ctx.macro.rate > 0 ? "升息" : ctx.macro.rate < 0 ? "降息" : "持平"}、PMI ${ctx.macro.pmi}）。`)];
+                L(`資料：臺灣證券交易所 ${D} 收盤；總經條件用${ctx.macro === cfg.macro ? `最新公布值：${cfg.macro_source.label}。` : `指定值：${ctx.macro.light}燈、利率${ctx.macro.rate > 0 ? "升息" : ctx.macro.rate < 0 ? "降息" : "不變"}、PMI ${ctx.macro.pmi}。`}`)];
   const view = [];
   const topTxt = top.map(c => `${nm(ctx, c)}（${ctx.opinion(key, c).why[0] || labels[c]}）`).join("；");
   if (!prev) {

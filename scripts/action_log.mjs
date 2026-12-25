@@ -93,7 +93,7 @@ function main() {
   const byCode = Object.fromEntries([...tw.stocks, ...tw.etfs].map(s => [s.c, s]));
   const withMacro = s => ({ ...s, ...cfg.macro });
   const cc = crosscheckStatus();
-  const log = { asof: tw.asof, engine_sha: ENGINE_SHA, macro: cfg.macro, watchlist: cfg.watchlist, advisors: {} };
+  const log = { asof: tw.asof, engine_sha: ENGINE_SHA, macro: cfg.macro, macro_source: cfg.macro_source, watchlist: cfg.watchlist, advisors: {} };
   const day = { asof: tw.asof, engine_sha: ENGINE_SHA, advisors: {} };
   let fails = 0;
   for (const a of ADVISORS) {

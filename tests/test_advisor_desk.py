@@ -133,12 +133,12 @@ def test_review_pairs_follow_homepage_reviewer(day):
 
 
 def test_top_picks_match_action_log():
-    """和晨報的前三名同一份規則、同一種排序"""
+    """和晨報的前三名同一份規則、同一種排序；總經條件用晨報當時記下的那一份（CR-066 換過預設值）"""
     log = json.loads((ROOT / "data" / "action_log.json").read_text(encoding="utf-8"))
     tw = json.loads((ROOT / "data" / "tw.json").read_text(encoding="utf-8"))
     if log["asof"] != tw["asof"]:
         pytest.skip("晨報與台股資料不同天")
-    out = node("""(()=>{const tw=JSON.parse(fs.readFileSync("data/tw.json","utf8"));const ctx=m.makeContext(tw);
+    out = node("""(()=>{const tw=JSON.parse(fs.readFileSync("data/tw.json","utf8"));const macro=JSON.parse(fs.readFileSync("data/action_log.json","utf8")).macro;const ctx=m.makeContext(tw,macro);
       return Object.fromEntries(ctx.keys.map(k=>[k,ctx.top(k)]))})()""")
     for k, v in log["advisors"].items():
         assert out[k] == v["top"], k
