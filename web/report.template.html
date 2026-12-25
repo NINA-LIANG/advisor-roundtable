@@ -73,7 +73,7 @@ td small{display:block;color:var(--ink-soft);font-size:12px}
   <section class="box">
     <h2>觀察清單的意見與用到的資料</h2>
     <p class="kycnote" hidden>🛑 你的風險屬性小測驗結果是保守型。依<a href="charter.html">理專憲章</a>第四條「守風險」，這裡不顯示六位理專對個股的意見，只顯示 ETF；規則檢查結果照常顯示。</p>
-    <p class="muted">總經條件使用預設值（景氣燈號 <span id="light"></span>、利率變動 <span id="rate"></span>、PMI <span id="pmi"></span>），不是最新公布值。每格顯示看法，下方是這位理專實際讀到的欄位。</p>
+    <p class="muted">總經條件使用預設值（景氣燈號 <span id="light"></span>、利率變動 <span id="rate"></span>、PMI <span id="pmi"></span>）<span id="macroSrc">，不是最新公布值</span>。每格顯示看法，下方是這位理專實際讀到的欄位。</p>
     <div class="scroll"><table><thead id="wh"></thead><tbody id="wb"></tbody></table></div>
   </section>
 
@@ -100,6 +100,7 @@ const d=R.days[0]||{advisors:{}};
 $("asof").textContent=d.asof||"—";$("sha").textContent=d.engine_sha||"—";
 $("today").innerHTML=Object.values(d.advisors).map(a=>`<tr><td>${esc(a.name)}</td>${KEYS.map(k=>cell(a.checks[k]||"—")).join("")}</tr>`).join("")||'<tr><td colspan="7" class="muted">還沒有紀錄</td></tr>';
 $("light").textContent=L.macro?.light??"—";$("rate").textContent=L.macro?.rate??"—";$("pmi").textContent=L.macro?.pmi??"—";
+if(L.macro_source)$("macroSrc").textContent=`，也就是 ${L.macro_source.checked} 核對的最新公布值：${L.macro_source.label}`;
 const advs=Object.values(L.advisors||{});
 $("wh").innerHTML=`<tr><th>股票</th>${advs.map(a=>`<th>${esc(a.name)}</th>`).join("")}</tr>`;
 if(kyc===KYC_BLOCK)document.querySelectorAll(".kycnote").forEach(e=>e.hidden=false);

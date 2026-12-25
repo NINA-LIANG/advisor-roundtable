@@ -273,8 +273,8 @@ footer{font-size:12px;color:var(--ink-soft);max-width:80ch;margin:0 auto;text-al
         <div><label for="rate">央行利率走向</label><select id="rate"><option value="-1">降息循環</option><option value="0">按兵不動</option><option value="1">升息循環</option></select></div>
         <div><label for="pmi">製造業 PMI</label><input id="pmi" type="number" step="0.1"></div>
       </div>
-      <div><label id="lightlbl">🚦 國發會景氣對策信號（由你設定，不會自動更新）</label><div class="chips" role="group" aria-labelledby="lightlbl" id="lights"></div></div>
-      <div class="muted" style="font-size:12px">總經條件由你自己輸入，系統不會自動抓取；預設值不是最新公布值，請依國發會、中華經濟研究院與央行的公告設定。只影響林思遠的判斷，其他理專只看個股資料。</div>
+      <div><label id="lightlbl">🚦 國發會景氣對策信號（可以自己改，不會自動更新）</label><div class="chips" role="group" aria-labelledby="lightlbl" id="lights"></div></div>
+      <div class="muted" style="font-size:12px"><span id="macroSrc"></span>之後公布的新值由人工更新，你也可以自己改。只影響林思遠的判斷，其他理專只看個股資料。</div>
     </div>
   </section>
   <section class="box" aria-label="理專選股" id="sec-picks">
@@ -500,8 +500,14 @@ const SEED_VOTES={tech:0,macro:0,value:0,mom:0,quant:0,div:0};
 // ---------- 狀態 ----------
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // 使用者是否自己設定過總經條件（沒設定時用的是預設值）
+const MACRO_DEF=/*MACRO*/;
 const macroSet=()=>["light","rate","pmi"].some(k=>store.get(k,null)!==null);
-const macro={light:store.get("light","綠"),rate:store.get("rate",0),pmi:store.get("pmi",50.5)};
+const macro={light:store.get("light",MACRO_DEF.light),rate:store.get("rate",MACRO_DEF.rate),pmi:store.get("pmi",MACRO_DEF.pmi)};
+// CR-066：預設值是人工核對的最新公布值；核對日離資料日超過 45 天，代表至少漏了一次月公布，改成提醒
+function macroMsg(){if(macroSet())return {lv:"ok",msg:"總經指標為你設定的值"};
+ const old=(Date.parse(TW.asof)-Date.parse(MACRO_DEF.checked))/864e5>45;
+ return {lv:old?"warn":"ok",msg:old?`總經條件最後核對是 ${MACRO_DEF.checked}，可能已有新的公布值，請在上方確認`:`總經條件用最新公布值：${MACRO_DEF.label}`}}
+
 let state={}, lastRes=[], tab=store.get("tab","all");
 const weights={}, myVotes=store.get("myVotes",{});
 ADVISORS.forEach(a=>{weights[a.key]=store.get("w_"+a.key,1)});
@@ -513,7 +519,7 @@ const label=s=>`${s.c} ${s.n}`;
 
 $("stockList").innerHTML=ALL.map(s=>`<option value="${label(s)}">${catOf(s)}</option>`).join("");
 $("tabs").innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" type="button" data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join("");
-$("rate").value=macro.rate;$("pmi").value=macro.pmi;
+$("macroSrc").textContent=`預設值是 ${MACRO_DEF.checked} 核對的最新公布值：${MACRO_DEF.label}。`;$("rate").value=macro.rate;$("pmi").value=macro.pmi;
 
 const dataOf=s=>({...s,...macro});
 function loadStock(c){const s=byCode(c);if(!s)return;state=dataOf(s);$("stock").value=label(s);renderFacts();render()}
@@ -637,7 +643,7 @@ function health(d){const H={},ok=(m)=>({lv:"ok",msg:m});
  H.mom=n>=7?ok("有 6 個月以上的收盤價"):{lv:"warn",msg:"上市未滿半年，動能無法計算"};
  H.value=isETF(d)?ok("ETF 不適用本益比，價值派保持中立"):d.pe>0?ok(`本益比 ${d.pe}，同業 ${catOf(d)} 有中位數可比`):{lv:"bad",msg:"沒有本益比（虧損或無資料），無法估值"};
  H.div=d.dy!=null?ok("有殖利率資料"):{lv:"warn",msg:"沒有殖利率資料"};
- H.macro=d.pmi<30||d.pmi>70?{lv:"warn",msg:`PMI ${d.pmi} 超出常見範圍，請確認`}:!macroSet()?{lv:"warn",msg:"總經條件仍是預設值，不是最新公布值，請在上方設定"}:ok("總經指標為你設定的值");
+ H.macro=d.pmi<30||d.pmi>70?{lv:"warn",msg:`PMI ${d.pmi} 超出常見範圍，請確認`}:macroMsg();
  lastRes.forEach(r=>{if(!Number.isFinite(r.s)||Math.abs(r.s)>2)H[r.a.key]={lv:"bad",msg:"輸出分數異常"}});
  return H}
 // ---------- 輪值審查（CR-034） ----------

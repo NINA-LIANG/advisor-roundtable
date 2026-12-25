@@ -202,6 +202,13 @@ def deferred(html, page):
     return html[:i] + DATA_LOADER % json.dumps([f for _, f in items]) + '<script type="text/plain" data-deferred>' + html[i + len("<script>"):]
 
 
+def macro_json():
+    """林思遠用的預設總經條件與期別（CR-066）；首頁、模擬倉、理專考場共用 knowledge/action_log.zh.json 這一份"""
+    cfg = json.loads(read(ROOT / "knowledge" / "action_log.zh.json"))
+    return json.dumps({**cfg["macro"], "label": cfg["macro_source"]["label"], "checked": cfg["macro_source"]["checked"]},
+                      ensure_ascii=False, separators=(",", ":"))
+
+
 def optional_json(name, default):
     """還沒產生的資料檔（例如第一次每日更新前的晨報）用預設值，網站照樣能建置"""
     p = ROOT / "data" / name
@@ -434,12 +441,13 @@ def pages():
                 .replace("/*INSIDER*/", insider)
                 .replace("/*SHELF*/", shelf)
                 .replace("/*MONITOR*/", monitor_json())
+                .replace("/*MACRO*/", macro_json())
                 .replace("__ASOF__", json.loads(tw)["asof"]))
     # 模擬倉共用理專圓桌的資料與六位理專的規則
     shared = src[src.index("// ---------- 台股資料"):src.index("const TABS=")]
     sim = (read(WEB / "sim.template.html").replace("/*SHARED*/", shared)
            .replace("/*TW*/", tw).replace("/*PROFILES*/", profiles).replace("/*SHELF*/", shelf)
-           .replace("/*ACTIVE*/", active_etfs()))
+           .replace("/*ACTIVE*/", active_etfs()).replace("/*MACRO*/", macro_json()))
     rates = read(WEB / "rates.template.html").replace("/*RATES*/", json.dumps(
         json.loads(read(ROOT / "data" / "rates.json")), ensure_ascii=False, separators=(",", ":")))
     news = read(WEB / "news.template.html").replace("/*NEWS*/", json.dumps(
@@ -455,7 +463,7 @@ def pages():
         r'\{key:"(\w+)",name:"([^"]+)",emoji:"([^"]+)",tape:"([^"]+)".*?style:"([^"]+)"', src)]
     # 理專考場：跟模擬倉一樣共用首頁的資料與六位理專
     lab = (read(WEB / "lab.template.html").replace("/*SHARED*/", shared)
-           .replace("/*TW*/", tw).replace("/*PROFILES*/", profiles).replace("/*SHELF*/", shelf))
+           .replace("/*TW*/", tw).replace("/*PROFILES*/", profiles).replace("/*SHELF*/", shelf).replace("/*MACRO*/", macro_json()))
     note = ("本站用 GoatCounter 計算瀏覽次數：不設 cookie、不追蹤個人，只記錄頁面、來源網站與裝置類型的總數。"
             if GOATCOUNTER else "本站目前沒有任何流量分析或追蹤程式。")
     about = (read(WEB / "about.template.html").replace("/*PROFILES*/", profiles).replace("<!--ANALYTICS-NOTE-->", note)
