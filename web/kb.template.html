@@ -125,7 +125,7 @@ document.getElementById("taxo").innerHTML=T.categories.map(c=>`<tr><td><code>${e
 document.getElementById("matrix").innerHTML=C.sensitivity.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.examples)}</td>${["external","staff","admin"].map(r=>`<td>${s.roles.includes(r)?(s.partitioned&&r==="staff"?"僅限自己的分區":"可"):"不可"}</td>`).join("")}</tr>`).join("");
 {const v=GOV.versions,e=GOV.experiment,b=GOV.backend_macro,cell=(k,x,s)=>`<div>${k}<br><b>${esc(x)}</b><br><span class="muted">${esc(s)}</span></div>`;
 document.getElementById("govGrid").innerHTML=cell("資料快照日期",GOV.asof,`股價資料；文件庫至 ${GOV.catalog.asof}`)
- +cell("總經假設最後確認期數",b.period||"尚未確認",`後台固定用${b.light}燈、PMI ${b.pmi}`)
+ +cell("總經假設最後確認期數",b.period,`${b.checked} 人工核對：${b.light}燈、PMI ${b.pmi}`)
  +cell("治理狀態",{ok:"正常",warn:"有提醒",error:"有錯誤"}[GOV.status.state],`${GOV.status.checked} 檢查；實驗${e.paused?"暫停收資料":"收資料中"}`)
  +`<div>版本雜湊<br>目錄 <code>${esc(v.catalog_sha)}</code><br>規則 <code>${esc(v.engine_sha)}</code><br>題庫 <code>${esc(e.items_sha)}</code></div>`;
 document.getElementById("govGates").innerHTML=GOV.gates.map(g=>`<tr><td>${esc(g.name)}</td><td>${g.mode==="fail_closed"?"停止，不發佈或不回答":"沿用上一份資料或照常發佈，並留下提醒"}</td></tr>`).join("");}

@@ -289,8 +289,8 @@ footer{font-size:12px;color:var(--ink-soft);max-width:80ch;margin:0 auto;text-al
         <div><label for="rate">央行利率走向</label><select id="rate"><option value="-1">降息循環</option><option value="0">按兵不動</option><option value="1">升息循環</option></select></div>
         <div><label for="pmi">製造業 PMI</label><input id="pmi" type="number" step="0.1"></div>
       </div>
-      <div><label id="lightlbl">🚦 國發會景氣對策信號（由你設定，不會自動更新）</label><div class="chips" role="group" aria-labelledby="lightlbl" id="lights"></div></div>
-      <div class="muted" style="font-size:12px">總經條件由你自己輸入，系統不會自動抓取；預設值不是最新公布值，請依國發會、中華經濟研究院與央行的公告設定。只影響林思遠的判斷，其他理專只看個股資料。</div>
+      <div><label id="lightlbl">🚦 國發會景氣對策信號（可以自己改，不會自動更新）</label><div class="chips" role="group" aria-labelledby="lightlbl" id="lights"></div></div>
+      <div class="muted" style="font-size:12px"><span id="macroSrc"></span>之後公布的新值由人工更新，你也可以自己改。只影響林思遠的判斷，其他理專只看個股資料。</div>
       <div class="macro-ok"><label for="macroPeriod">上面三個數值是哪一期的公布值？</label><input id="macroPeriod" type="month"><button class="btn sm" type="button" id="macroOk">我核對過了</button></div>
       <p class="macro-say" id="macroSay" role="status"></p>
     </div>
@@ -531,8 +531,10 @@ const OUT_LABEL=s=>s>=1.5?"很看好":s>=0.5?"有點看好":s>-0.5?"不好不壞
 const plain=t=>String(t).replace(/<[^>]+>/g,"");
 const monthNo=p=>+p.slice(0,4)*12+ +p.slice(5,7);
 // 總經條件是誰、在什麼時候、對著哪一期公布值確認的；燈號與 PMI 次月才公布，所以上個月是最新的一期
-function macroState(values,confirm,isSet,asof){
+// def 是沒有自己設定時用的預設值（CR-066 人工核對的公布值）：{period 期別, checked 核對日, old 是否太久沒核對, msg}
+function macroState(values,confirm,isSet,asof,def){
  const base={period:confirm?confirm.period:null,at:confirm?confirm.at:null};
+ if(!confirm&&!isSet&&def)return {period:def.period,at:def.checked,status:def.old?"stale":"ok",msg:def.msg};
  if(!confirm)return isSet?{...base,status:"unconfirmed",msg:"總經條件由你設定，但還沒有標明是哪一期的公布值"}:{...base,status:"default",msg:"總經條件仍是預設值，不是最新公布值，請在上方設定"};
  const lag=/^\d{4}-(0[1-9]|1[0-2])$/.test(confirm.period)?monthNo(asof)-monthNo(confirm.period):NaN;
  if(!(lag>=1))return {...base,status:"invalid",msg:"確認的期數不對，最新只會有資料日的上一個月"};
@@ -574,8 +576,14 @@ const SEED_VOTES={tech:0,macro:0,value:0,mom:0,quant:0,div:0};
 // ---------- 狀態 ----------
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // 使用者是否自己設定過總經條件（沒設定時用的是預設值）
+const MACRO_DEF=/*MACRO*/;
 const macroSet=()=>["light","rate","pmi"].some(k=>store.get(k,null)!==null);
-const macro={light:store.get("light","綠"),rate:store.get("rate",0),pmi:store.get("pmi",50.5)};
+const macro={light:store.get("light",MACRO_DEF.light),rate:store.get("rate",MACRO_DEF.rate),pmi:store.get("pmi",MACRO_DEF.pmi)};
+// CR-066：預設值是人工核對的最新公布值；核對日離資料日超過 45 天，代表至少漏了一次月公布，改成提醒
+function macroMsg(){if(macroSet())return {lv:"ok",msg:"總經指標為你設定的值"};
+ const old=(Date.parse(TW.asof)-Date.parse(MACRO_DEF.checked))/864e5>45;
+ return {lv:old?"warn":"ok",msg:old?`總經條件最後核對是 ${MACRO_DEF.checked}，可能已有新的公布值，請在上方確認`:`總經條件用最新公布值：${MACRO_DEF.label}`}}
+
 let state={}, lastRes=[], tab=store.get("tab","all");
 const weights={}, myVotes=store.get("myVotes",{});
 ADVISORS.forEach(a=>{weights[a.key]=store.get("w_"+a.key,1)});
@@ -587,7 +595,7 @@ const label=s=>`${s.c} ${s.n}`;
 
 $("stockList").innerHTML=ALL.map(s=>`<option value="${label(s)}">${catOf(s)}</option>`).join("");
 $("tabs").innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" type="button" data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join("");
-$("rate").value=macro.rate;$("pmi").value=macro.pmi;
+$("macroSrc").textContent=`預設值是 ${MACRO_DEF.checked} 核對的最新公布值：${MACRO_DEF.label}。`;$("rate").value=macro.rate;$("pmi").value=macro.pmi;
 
 const dataOf=s=>({...s,...macro});
 function loadStock(c){const s=byCode(c);if(!s)return;state=dataOf(s);$("stock").value=label(s);renderFacts();render()}
@@ -696,19 +704,19 @@ $("uni").addEventListener("click",e=>{const b=e.target.closest("[data-u]");if(!b
 document.addEventListener("click",e=>{const b=e.target.closest(".linkbtn[data-c]");if(!b)return;loadStock(b.dataset.c);$("stock").scrollIntoView({behavior:"smooth",block:"center"})});
 
 // ---------- CR-057 治理視圖：總經確認、版本、可重跑快照 ----------
-const macroNow=()=>macroState({...macro},store.get("macro_confirm",null),macroSet(),TW.asof);
+const macroNow=()=>{const g=macroMsg();return macroState({...macro},store.get("macro_confirm",null),macroSet(),TW.asof,{...GOV.backend_macro,old:g.lv!=="ok",msg:g.msg})};
 const outNow=r=>outputOf(r,state,macroNow());
 const LIM_TAG={not_applicable:"不適用",missing:"缺資料",history:"走勢沒還原",macro:"總經未確認"};
 const MACRO_ST={default:["warn","預設值"],unconfirmed:["warn","未確認"],ok:["ok","已確認"],stale:["warn","已過期"],changed:["warn","改過未確認"],invalid:["warn","期數不對"]};
 const GOV_ST={ok:["ok","正常"],warn:["warn","有提醒"],error:["bad","有錯誤"]};
-function renderGov(){const m=macroNow(),e=GOV.experiment,v=GOV.versions,b=GOV.backend_macro,[mc,mt]=MACRO_ST[m.status],[sc,st]=GOV_ST[GOV.status.state],RT={"-1":"降息",0:"不變",1:"升息"};
+function renderGov(){const m=macroNow(),e=GOV.experiment,v=GOV.versions,b=GOV.backend_macro,[mc,mt]=MACRO_ST[m.status],[sc,st]=GOV_ST[GOV.status.state];
  const cell=(k,val,sub,c="")=>`<div class="gv ${c}"><span>${k}</span><b>${val}</b><small>${sub}</small></div>`;
  $("govGrid").innerHTML=cell("資料快照日期",TW.asof,"證交所收盤資料，每檔都用這一天")
   +cell("總經假設最後確認期數",m.period||"尚未確認",`${mt}：${m.msg}`,mc)
   +cell("治理狀態",st,`${GOV.status.checked} 檢查；${GOV.status.crosscheck||"沒有比對紀錄"}`,sc)
   +cell("版本雜湊",`<code>${v.engine_sha}</code>`,`規則版本；輸出契約 ${v.contract}`);
  $("govMore").innerHTML=[["六位理專規則",v.engine_sha],["輸出契約與門檻",v.contract_sha],["理專背景與可用欄位",v.profiles_sha],["股價資料",v.tw_sha],["文件庫目錄",v.catalog_sha],["實驗題庫（凍結）",e.items_sha],["實驗題庫建置時的規則",e.engine_sha]].map(([k,x])=>`<tr><td>${k}</td><td><code>${x}</code></td></tr>`).join("");
- $("govNote").innerHTML=`<li>網站後台的日誌、虛擬帳戶與週考，用的是固定的總經假設（${b.light}燈、利率${RT[b.rate]}、PMI ${b.pmi}），沒有標明是哪一期；你在上面輸入的條件不會影響它們。</li>
+ $("govNote").innerHTML=`<li>網站後台的日誌、虛擬帳戶與週考，用的總經條件是 ${b.checked} 核對的公布值：${b.label}；你在上面輸入的條件不會影響它們。2026-12-25 以前的後台紀錄用的是固定假設，沒有標明是哪一期。</li>
   <li>論文實驗${e.paused?"目前暫停，不收資料":"收資料中"}；答案檔${e.reveal_key?"已公布":"不放在網站上"}。但原始碼是公開的，<code>key.v1.json</code> 的答案可以看到，也能用公開資料重算，不能當成保密。</li>
   ${e.engine_sha===v.engine_sha?"":"<li>實驗題庫是用較早的規則版本建置的，和目前的規則雜湊不同。題庫已經凍結、不會重建，兩邊的分數不可以混在一起分析。</li>"}`;
  const s=$("macroSay");s.className=`macro-say ${mc}`;s.textContent=`${mt}：${m.msg}`}

@@ -103,6 +103,15 @@ def test_macro_state(tmp_path):
 
 
 @needs_node
+def test_default_macro_uses_the_checked_source(tmp_path):
+    """CR-066：沒有自己設定時用人工核對的公布值，治理視圖要顯示期別；太久沒核對才提醒"""
+    out = node(tmp_path, """(()=>{const f=old=>macroState({},null,false,"2026-12-25",{...GOV.backend_macro,old,msg:"x"});return [f(false),f(true),GOV.backend_macro]})()""")
+    src = json.loads((ROOT / "knowledge" / "action_log.zh.json").read_text(encoding="utf-8"))["macro_source"]
+    assert [o["status"] for o in out[:2]] == ["ok", "stale"] and out[0]["at"] == src["checked"] == out[2]["checked"]
+    assert all(src[k] in out[0]["period"] for k in ("light", "pmi", "rate"))
+
+
+@needs_node
 def test_snapshot_replays_to_same_scores(tmp_path):
     snap = node(tmp_path, """(()=>{const macro={light:"黃紅",rate:-1,pmi:51.2},m=macroState(macro,{period:"2026-11",at:"2026-12-20",values:macro},true,"2026-12-22");
       const st=TW.stocks[2],d={...st,...macro},w={tech:1,macro:2,value:0,mom:1,quant:1,div:.5},rs=ADVISORS.map(a=>({a,...runOne(a,d)}));

@@ -207,6 +207,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:680px}
       </div>
     </div>
     <p class="muted" id="scopeTxt"></p>
+    <p class="muted" id="macroSrc"></p>
     <div class="scroll"><table class="tbl">
       <thead><tr><th>作答者</th><th>題數</th><th>偵測</th><th>定位</th><th>根因</th><th>修復</th><th>無故障題誤報</th><th>平均步數</th><th>平均秒數</th></tr></thead>
       <tbody id="board"></tbody>
@@ -265,7 +266,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const MACRO={light:"綠",rate:0,pmi:50.5};
+const {label:MACRO_LABEL,checked:MACRO_CHECKED,...MACRO}=/*MACRO*/;
+$("macroSrc").textContent=`考場裡林思遠用的總經條件：${MACRO_LABEL}，${MACRO_CHECKED} 核對。`;
 const ASOF=TW.asof,PREV="2026-10-20",MAXSTEP=8;
 const LABEL=s=>s>=1.5?"很看好":s>=0.5?"有點看好":s>-0.5?"不好不壞":"不看好";
 const byCode=c=>TW.stocks.find(s=>s.c===c);

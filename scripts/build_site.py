@@ -181,14 +181,15 @@ def governance_json():
     con, cat, st = json.loads(read(gov / "contracts.json")), json.loads(read(gov / "catalog.json")), status()
     study_cfg, manifest = json.loads(read(EXP / "config.json"))["study"], json.loads(read(EXP / "manifest.json"))
     tw = read(ROOT / "data" / "tw.json")
+    src = json.loads(read(ROOT / "knowledge" / "action_log.zh.json"))["macro_source"]
     d = {"asof": json.loads(tw)["asof"], "contract": {k: con[k] for k in ("version", "fields", "thresholds")},
          "gates": [{k: g[k] for k in ("name", "mode")} for g in con["gates"]],
          "versions": {"engine_sha": engine_sha(), "contract": con["version"], "contract_sha": sha16(read(gov / "contracts.json")),
                       "profiles_sha": sha16(read(ROOT / "knowledge" / "advisors.zh.json")), "tw_sha": sha16(tw),
                       "catalog_sha": sha16(read(gov / "catalog.json"))},
          "catalog": {"asof": cat["asof"], "count": cat["count"]},
-         # 後台（日誌、虛擬帳戶、週考）用的固定總經假設，沒有人核對過是哪一期
-         "backend_macro": {**json.loads(read(ROOT / "knowledge" / "action_log.zh.json"))["macro"], "period": None},
+         # 後台（日誌、虛擬帳戶、週考）與首頁預設用同一組人工核對的公布值（CR-066），三項的期別不同，分開寫
+         "backend_macro": {**json.loads(macro_json()), "period": f"燈號 {src['light']}、PMI {src['pmi']}、利率 {src['rate']}"},
          "experiment": {**{k: study_cfg.get(k) for k in ("app_version", "paused", "reveal_key")},
                         "items_sha": manifest["items.v1.json"][:16], "engine_sha": manifest["engine_sha"]},
          "status": {"state": worst(st), "checked": st["checked"], "crosscheck": st.get("crosscheck", "")}}
@@ -243,6 +244,13 @@ def deferred(html, page):
     for ph, f in items:
         html = html.replace(ph, f'__D["{f}"]')
     return html[:i] + DATA_LOADER % json.dumps([f for _, f in items]) + '<script type="text/plain" data-deferred>' + html[i + len("<script>"):]
+
+
+def macro_json():
+    """林思遠用的預設總經條件與期別（CR-066）；首頁、模擬倉、理專考場共用 knowledge/action_log.zh.json 這一份"""
+    cfg = json.loads(read(ROOT / "knowledge" / "action_log.zh.json"))
+    return json.dumps({**cfg["macro"], "label": cfg["macro_source"]["label"], "checked": cfg["macro_source"]["checked"]},
+                      ensure_ascii=False, separators=(",", ":"))
 
 
 def optional_json(name, default):
@@ -478,12 +486,13 @@ def pages():
                 .replace("/*SHELF*/", shelf)
                 .replace("/*MONITOR*/", monitor_json())
                 .replace("/*GOV*/", governance_json())
+                .replace("/*MACRO*/", macro_json())
                 .replace("__ASOF__", json.loads(tw)["asof"]))
     # 模擬倉共用理專圓桌的資料與六位理專的規則
     shared = src[src.index("// ---------- 台股資料"):src.index("const TABS=")]
     sim = (read(WEB / "sim.template.html").replace("/*SHARED*/", shared)
            .replace("/*TW*/", tw).replace("/*PROFILES*/", profiles).replace("/*SHELF*/", shelf)
-           .replace("/*ACTIVE*/", active_etfs()))
+           .replace("/*ACTIVE*/", active_etfs()).replace("/*MACRO*/", macro_json()))
     rates = read(WEB / "rates.template.html").replace("/*RATES*/", json.dumps(
         json.loads(read(ROOT / "data" / "rates.json")), ensure_ascii=False, separators=(",", ":")))
     news = read(WEB / "news.template.html").replace("/*NEWS*/", json.dumps(
@@ -499,7 +508,7 @@ def pages():
         r'\{key:"(\w+)",name:"([^"]+)",emoji:"([^"]+)",tape:"([^"]+)".*?style:"([^"]+)"', src)]
     # 理專考場：跟模擬倉一樣共用首頁的資料與六位理專
     lab = (read(WEB / "lab.template.html").replace("/*SHARED*/", shared)
-           .replace("/*TW*/", tw).replace("/*PROFILES*/", profiles).replace("/*SHELF*/", shelf))
+           .replace("/*TW*/", tw).replace("/*PROFILES*/", profiles).replace("/*SHELF*/", shelf).replace("/*MACRO*/", macro_json()))
     note = ("本站用 GoatCounter 計算瀏覽次數：不設 cookie、不追蹤個人，只記錄頁面、來源網站與裝置類型的總數。"
             if GOATCOUNTER else "本站目前沒有任何流量分析或追蹤程式。")
     about = (read(WEB / "about.template.html").replace("/*PROFILES*/", profiles).replace("<!--ANALYTICS-NOTE-->", note)
