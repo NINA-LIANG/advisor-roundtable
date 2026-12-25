@@ -14,6 +14,8 @@
 // 股價用每天的收盤價，沒有還原除權息。這支程式只做監測紀錄，不改任何理專的分數或規則。
 //
 // 用法：node scripts/monitor_ledger.mjs                    每日更新：記今天、重算對帳
+//       node scripts/monitor_ledger.mjs --fill-prices <資料夾>  一次性補價（CR-065）：資料夾放 data-history 的 YYYY-MM-DD.json 與
+//         YYYY-MM-DD.universe.json，只補缺的後續收盤價，看法與提醒不動；兩份資料日不同的那天不補
 //       node scripts/monitor_ledger.mjs --backfill <資料夾>  一次性補記：資料夾放 YYYY-MM-DD.json（data-history 的 tw.json），從頭重建
 import { readFileSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import vm from "node:vm";
@@ -70,6 +72,19 @@ export function dayEntry(tw, last = [], macro = cfg.macro) {
   audit.esc.sort((x, y) => y.k - x.k || x.c.localeCompare(y.c));
   return { d: tw.asof, rota: { week: rota.week, from: rota.from, pairs: rota.pairs }, keys, px, s,
            f: f.filter((x, j) => !seen.has(all[j])), audit, all: [...new Set(all)] };
+}
+
+// CR-065：前 PRICE_DAYS 天紀錄過、今天沒進觀察範圍的股票，也記下今天的收盤價（只補價格，不算看法）。
+// 原本只記當天的觀察範圍，掉出去的股票就查不到後續股價，整筆不算，看好的平均報酬因此偏掉
+export const PRICE_DAYS = 45;
+export function fillPrices(days, i, price) {
+  const day = days[i], from = addDays(day.d, -PRICE_DAYS);
+  let n = 0;
+  for (const old of days.slice(0, i)) if (old.d >= from) for (const c in old.s) {
+    const p = day.px[c] > 0 ? null : price(c);
+    if (p > 0) { day.px[c] = p; n++; }
+  }
+  return n;
 }
 
 // 找 d 之後至少 n 天的第一個紀錄日
@@ -159,6 +174,17 @@ function main() {
   const i = process.argv.indexOf("--backfill");
   const tw = JSON.parse(read("data/tw.json"));
   let days = [], fb = {};
+  const j = process.argv.indexOf("--fill-prices");
+  if (j > 0) {
+    const dir = process.argv[j + 1], old = readJSON(OUT, null), load = f => JSON.parse(readFileSync(`${dir}/${f}`, "utf8"));
+    old.days.forEach((day, k) => {
+      if (!existsSync(`${dir}/${day.d}.json`)) return console.log(`warn  ${day.d} 沒有快照，不補`);
+      const u = load(`${day.d}.universe.json`), ctx = makeContext(load(`${day.d}.json`), cfg.macro, u);
+      console.log(`ok  ${day.d} 補 ${fillPrices(old.days, k, ctx.price)} 檔${u.asof === day.d ? "" : `（全部上市櫃清單是 ${u.asof} 的，只能用成交值名單）`}`);
+    });
+    writeFileSync(new URL(OUT, ROOT), JSON.stringify(build(old.days, old.days.at(-1).keys, old.flags_by_day)));
+    return;
+  }
   if (i > 0) {
     const dir = process.argv[i + 1];
     const files = readdirSync(dir).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f) && f.slice(0, 10) !== tw.asof).sort();
@@ -178,6 +204,7 @@ function main() {
   const e = dayEntry(tw, prevDay ? fb[prevDay] : []);
   days.push(e);
   days.sort((a, b) => a.d.localeCompare(b.d));
+  fillPrices(days, days.length - 1, makeContext(tw, cfg.macro, readJSON("data/universe.json", null)).price);
   const out = build(days, e.keys, Object.fromEntries([[prevDay, fb[prevDay]], [e.d, e.all]].filter(([d, v]) => d && v)));
   writeFileSync(new URL(OUT, ROOT), JSON.stringify(out));
   const s = out.scores;

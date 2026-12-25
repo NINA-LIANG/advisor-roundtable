@@ -154,8 +154,9 @@ const byName=Object.fromEntries(S.map(s=>[s.name,s]));
 const MDJ=c=>`https://www.moneydj.com/ETF/X/Basic/Basic0007a.xdjhtm?etfid=${encodeURIComponent(c)}.TW`;
 
 // 反查：股票名稱 → 持有它的 ETF
-const OWN={};
-for(const [code,e] of Object.entries(H)) for(const [n,w] of (e.h||[])) (OWN[n]=OWN[n]||[]).push([code,w]);
+// CR-065：名稱結尾的 *（例如 國巨*）在 ETF 持股明細裡沒有，對照時去掉
+const OWN={},plain=n=>n.replace(/\*+$/,""),ownOf=x=>OWN[plain(x.name)]||[];
+for(const [code,e] of Object.entries(H)) for(const [n,w] of (e.h||[])) (OWN[plain(n)]=OWN[plain(n)]||[]).push([code,w]);
 for(const k in OWN) OWN[k].sort((a,b)=>b[1]-a[1]);
 const etfBy=Object.fromEntries(E.map(e=>[e.code,e]));
 
@@ -175,7 +176,7 @@ function rows(){
   const q=$("q").value.trim().toLowerCase(),mk=$("mkt").value,src=mode==="stock"?S:E;
   let r=src.filter(x=>(!mk||x.mkt===mk)&&(!cat||x.cat===cat)&&(!q||x.code.toLowerCase().includes(q)||x.name.toLowerCase().includes(q)));
   const k=$("sort").value;
-  const val={tv:x=>-(x.tv||0),chg:x=>-((x.chg||0)/((x.p||1)-(x.chg||0))),cap:x=>-(x.cap||0),own:x=>-((OWN[x.name]||[]).length),n:x=>-((H[x.code]||{}).n||0)}[k];
+  const val={tv:x=>-(x.tv||0),chg:x=>-((x.chg||0)/((x.p||1)-(x.chg||0))),cap:x=>-(x.cap||0),own:x=>-(ownOf(x).length),n:x=>-((H[x.code]||{}).n||0)}[k];
   r.sort(val?(a,b)=>val(a)-val(b)||a.code.localeCompare(b.code):(a,b)=>a.code.localeCompare(b.code));
   // 搜尋時把代號完全相同的排第一
   if(q){const i=r.findIndex(x=>x.code.toLowerCase()===q);if(i>0)r.unshift(...r.splice(i,1))}
@@ -197,7 +198,7 @@ function render(){
   $("active").innerHTML=[q&&["q",`搜尋「${esc(q)}」`],mk&&["mkt",mk],cat&&["cat",esc(cat)]].filter(Boolean).map(([k,t])=>`<button type="button" data-x="${k}" aria-label="清除 ${t}">已篩選：${t} ×</button>`).join("");
   const slice=r.slice(page*PER,page*PER+PER);
   $("tbody").innerHTML=slice.length?slice.map(x=>mode==="stock"
-    ?`<tr data-k="${x.code}" aria-selected="${sel===x.code}"><td class="code">${x.code}</td><td class="stick"><b>${esc(x.name)}</b>${x.mkt==="上櫃"?' <span class="muted" style="font-size:12px">櫃</span>':""}</td><td>${esc(x.cat)}</td><td class="n">${fmt(x.p)}</td><td class="n">${pct(x)}</td><td class="n opt">${fmt(x.tv)}</td><td class="n opt">${(OWN[x.name]||[]).length||""}</td></tr>`
+    ?`<tr data-k="${x.code}" aria-selected="${sel===x.code}"><td class="code">${x.code}</td><td class="stick"><b>${esc(x.name)}</b>${x.mkt==="上櫃"?' <span class="muted" style="font-size:12px">櫃</span>':""}</td><td>${esc(x.cat)}</td><td class="n">${fmt(x.p)}</td><td class="n">${pct(x)}</td><td class="n opt">${fmt(x.tv)}</td><td class="n opt">${ownOf(x).length||""}</td></tr>`
     :`<tr data-k="${x.code}" aria-selected="${sel===x.code}"><td class="code">${x.code}</td><td class="stick"><b>${esc(x.name)}</b>${x.mkt==="上櫃"?' <span class="muted" style="font-size:12px">櫃</span>':""}</td><td><span class="tag">${esc(x.cat)}</span></td><td class="n">${fmt(x.p)}</td><td class="n">${pct(x)}</td><td class="n opt">${fmt(x.tv)}</td><td>${H[x.code]?.h?.length?`<span class="tag has">${H[x.code].n} 檔</span>`:/槓桿|商品/.test(x.cat)?'<span class="muted" style="font-size:12px">期貨為主</span>':'<span class="muted" style="font-size:12px">待收錄</span>'}</td></tr>`).join("")
     :`<tr><td colspan="7" class="empty">找不到符合的標的，換個關鍵字或分類試試。</td></tr>`;
   $("pager").innerHTML=pages>1?`<button data-p="-1" ${page?"":"disabled"}>上一頁</button><span class="mono">${page+1} / ${pages}</span><button data-p="1" ${page<pages-1?"":"disabled"}>下一頁</button>`:"";
@@ -232,7 +233,7 @@ function detail(){
   const d=$("detail");
   if(!sel){d.innerHTML=`<h2>${mode==="stock"?"選一檔股票":"選一檔 ETF"}</h2><p class="muted">${mode==="stock"?"點左邊清單的任一檔，會列出哪些 ETF 持有它、各放了多少比重。":"點左邊清單的任一檔，會列出它的持股明細與產業分布。"}</p><p class="note">💡 小技巧：ETF 的內容物裡，名字有底線的股票可以點，會直接跳到那檔股票。</p>`;return}
   if(mode==="stock"){
-    const x=S.find(s=>s.code===sel);const own=OWN[x.name]||[];
+    const x=S.find(s=>s.code===sel);const own=ownOf(x);
     d.innerHTML=`<div><span class="code">${x.code}・${x.mkt}</span><h2>${esc(x.name)}</h2><span class="tag">${esc(x.cat)}</span></div>
     <div class="kv"><div><small>收盤</small><b>${fmt(x.p)}</b></div><div><small>漲跌</small><b>${pct(x)}</b></div><div><small>成交值</small><b>${fmt(x.tv)} 億</b></div><div><small>股本</small><b>${fmt(x.cap,1)} 億</b></div><div><small>上市（櫃）</small><b>${x.yr||"—"}</b></div><div><small>ETF 持有</small><b>${own.length} 檔</b></div></div>
     <div class="jump"><a href="https://claude.ai/artifact/UNwf3YLPP6nXTWfRGVrPaw#${x.code}" target="_blank" rel="noopener">💰 看配息</a><a href="https://claude.ai/artifact/M9a9miXiw6A48VKovkJVqb#${x.code}" target="_blank" rel="noopener">🐷 模擬倉下單</a><a href="https://claude.ai/artifact/Vj54WYe91o3L2eYVQMpLDT#${x.code}" target="_blank" rel="noopener">✨ 問理專</a><a href="https://nina-liang.github.io/advisor-roundtable/s/${x.code}.html" target="_blank" rel="noopener">🔗 這檔的獨立頁</a></div>

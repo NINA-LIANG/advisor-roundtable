@@ -1,8 +1,12 @@
 {
   "_note": "CR-021 投資行事曆的人工維護事件（央行理監事會、美國聯準會 FOMC）。每月 10 日月營收、財報期限由程式依法規日期自動產生；除權息來自 data/dividends.json。日期以官方公告為準，每年 12 月央行公布隔年日期後要補上。",
-  "checked": "2026-12-02",
+  "checked": "2026-12-25",
   "events": [
     {"date": "2026-12-17", "kind": "總經", "title": "央行理監事會（會後記者會公布利率決策）", "src": "https://www.cbc.gov.tw/tw/cp-302-189514-82841-1.html"},
+    {"date": "2027-03-18", "kind": "總經", "title": "央行理監事會（會後記者會公布利率決策）", "src": "https://www.cbc.gov.tw/en/cp-448-197356-7c510-2.html"},
+    {"date": "2027-06-17", "kind": "總經", "title": "央行理監事會（會後記者會公布利率決策）", "src": "https://www.cbc.gov.tw/en/cp-448-197356-7c510-2.html"},
+    {"date": "2027-09-23", "kind": "總經", "title": "央行理監事會（會後記者會公布利率決策）", "src": "https://www.cbc.gov.tw/en/cp-448-197356-7c510-2.html"},
+    {"date": "2027-12-16", "kind": "總經", "title": "央行理監事會（會後記者會公布利率決策）", "src": "https://www.cbc.gov.tw/en/cp-448-197356-7c510-2.html"},
     {"date": "2026-12-10", "kind": "總經", "title": "美國聯準會 FOMC 利率決策（台灣時間清晨 3 點公布，會議 12/8–9）", "src": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"},
     {"date": "2027-01-28", "kind": "總經", "title": "美國聯準會 FOMC 利率決策（台灣時間清晨 3 點公布，會議 1/26–27）", "src": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"},
     {"date": "2027-03-18", "kind": "總經", "title": "美國聯準會 FOMC 利率決策（台灣時間清晨 3 點公布，會議 3/16–17）", "src": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"},
