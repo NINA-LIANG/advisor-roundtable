@@ -40,6 +40,11 @@ def e(s):
     return escape(str(s if s is not None else ""))
 
 
+def plain_name(n):
+    """CR-065：證交所在部分股票名稱後面加 *（例如 國巨*），ETF 持股明細沒有，對照時去掉"""
+    return n.rstrip("*")
+
+
 def num(x, d=2):
     return "—" if x is None else f"{x:,.{d}f}"
 
@@ -69,12 +74,12 @@ def stock_pages():
     mrev = dict(fin.get("mrev", []))
     qby = dict(fin.get("q_by") or [])
     cols = fin.get("cols", [])
-    name2code = {r[1]: r[0] for r in uni["stock"]}
+    name2code = {plain_name(r[1]): r[0] for r in uni["stock"]}
     own = {}
     for ec, h in hold.items():
         for n, w in h.get("h", []):
-            if n in name2code:
-                own.setdefault(name2code[n], []).append((ec, w))
+            if plain_name(n) in name2code:
+                own.setdefault(name2code[plain_name(n)], []).append((ec, w))
     ename = {r[0]: r[1] for r in uni["etf"]}
     events = {}
     for r in div["up"]:
@@ -146,7 +151,7 @@ def stock_pages():
             hold_html += f'<h2>產業／資產分布 <small class="muted">{e(h.get("sd", ""))}</small></h2>{bars(h["sec"])}'
         if h.get("h"):
             hold_html += (f'<h2>持股明細 <small class="muted">{e(h.get("hd", ""))}・共 {h.get("n", len(h["h"]))} 檔</small></h2>'
-                          + bars([(f"{name2code.get(n, '')} {n}".strip(), w) for n, w in h["h"]]))
+                          + bars([(f"{name2code.get(plain_name(n), '')} {n}".strip(), w) for n, w in h["h"]]))
         body = (f'  <header><span class="code">{e(code)}・{e(mk)}</span><h1>{e(name)}<span class="tag">{e(kind)}</span></h1>'
                 f'<p class="muted">資料日期 {e(asof)}。這一頁只整理公開資料，<b>不是</b>買賣建議。</p></header>\n'
                 f'  <section class="box"><div class="kv"><div><small>收盤</small><b>{num(close)}</b></div><div><small>漲跌</small><b>{num(chg)}（{pc}）</b></div>'

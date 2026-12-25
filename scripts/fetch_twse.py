@@ -100,9 +100,9 @@ def etf_type(code, name):
         return "期貨商品"
     if code[-1] == "A":
         return "主動式高股息" if re.search("高息|股息|收益", name) else "主動式"
-    if re.search("美|日本|日經|中國|滬深|印度|越南|全球|標普|S&P|NASDAQ|那斯達克|費城|歐洲|韓|港|上証|恒生|A50", name):
+    if re.search("美|日本|日經|中國|滬深|印度|越南|全球|標普|S&P|NASDAQ|那斯達克|費城|歐洲|韓|港|上証|深証|恒生|A50|FANG|機器人|資安|富時不動產", name):
         return "海外"
-    if re.search("高息|高股息|股息|優息|收益|紅利|息收", name):
+    if re.search("高息|高股息|股息|優息|填息|收益|紅利|息收", name):
         return "高股息"
     if re.search("台灣50|臺灣50|台50|中型100|MSCI|台灣領袖|臺灣領袖|市值", name):
         return "市值型"
