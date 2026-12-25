@@ -124,7 +124,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
   <section class="desk">
     <div class="box">
       <h2>🤝 跟著理專下單</h2>
-      <p class="muted" style="margin:6px 0 12px;font-size:13.5px">選一位理專，把指定金額平均買進他目前的前三名（只買他的規則判斷為「有點看好」以上的標的）。</p>
+      <p class="muted" style="margin:6px 0 12px;font-size:13.5px">選一位理專，把指定金額平均買進他目前的前三名（只買他的規則判斷為「有點看好」以上的標的）。<span id="macroSrc"></span></p>
       <div class="field"><label id="advLbl">理專</label><div class="chips" role="group" aria-labelledby="advLbl" id="advs"></div></div>
       <div class="row" style="margin-top:12px">
         <div class="field"><label for="fUni">範圍</label><select id="fUni"><option value="stock">個股</option><option value="etf">ETF</option></select></div>
@@ -234,7 +234,8 @@ const money=x=>Math.round(x).toLocaleString("zh-TW");
 const signed=x=>`${x>=0?"+":"−"}${money(Math.abs(x))}`;
 const pctS=x=>`${x>=0?"+":""}${(x*100).toFixed(2)}%`;
 const cls=x=>x>0?"pc up":x<0?"pc down":"";
-const macro={light:"綠",rate:0,pmi:50.5};
+const {label:MACRO_LABEL,checked:MACRO_CHECKED,...macro}=/*MACRO*/;
+document.getElementById("macroSrc").textContent=`林思遠用的總經條件：${MACRO_LABEL}，${MACRO_CHECKED} 核對。`;
 const view=(a,d)=>{const v={c:d.c,n:d.n};(PROFILES[a.key]?.fields||Object.keys(d)).forEach(k=>v[k]=d[k]);return v};
 function runA(a,d){const r=a.run(view(a,{...d,...macro}));if(!isETF(d)||!["槓桿反向","期貨商品"].includes(d.t))return r;return {...r,s:Math.min(r.s,-1),tb:-99}}
 function picksOf(a,U){return U.map(st=>({st,...runA(a,st)})).sort((x,y)=>y.s-x.s||y.tb-x.tb).slice(0,3).filter(r=>r.s>=0.5)}
