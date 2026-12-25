@@ -38,7 +38,7 @@ python scripts/fetch_twse.py && python scripts/build_site.py
 
 ## ETF、理專背景與每日更新
 
-- `data/tw.json` 的 `etfs` 收錄成交值超過 3000 萬元的上市 ETF，含類型與近一年配息；所有月收盤都已依除權息還原。
+- `data/tw.json` 的 `etfs` 收錄成交值超過 3000 萬元的上市 ETF，含類型與近一年配息；所有月收盤都已依除權息還原，個股另依面額變更與減資還原（事件存在 `data/price_events.json`，CR-062）。
 - `knowledge/advisors.zh.json` 是六位理專的背景檔案：經歷、在意的風險、評判標準、盲點、適合客群，以及 `fields`（每位理專只拿得到的資料欄位）。網頁會依 `fields` 把資料切給各理專，模擬不同背景的資訊差異。
 - `.github/workflows/daily-update.yml` 每個交易日台灣時間 18:47 執行（21:23 備援；GitHub 排程常延後數小時，開市日判斷見 `scripts/market_open.py`） `fetch_twse.py` 與 `build_site.py`，提交新資料並發佈到 GitHub Pages。啟用方式：repo 的 Settings → Pages → Source 選「GitHub Actions」。
 
@@ -151,3 +151,28 @@ python scripts/validate_data.py --status data/status.json && python scripts/buil
 ```bash
 python scripts/build_catalog.py && python scripts/build_site.py
 ```
+
+## 契約與多層驗證（2026-12-23 新增，CR-057～CR-059）
+
+| 檔案 | 用途 |
+|---|---|
+| `knowledge/governance/contracts.json` | 六位理專的輸出格式（流派結論、欄位盲區、總經注意、資料限制）；`build_site.py`、`kb_gate.py`、`export_corpus.py` 的 system／developer 指令、拒答與降級規則；每一項都對應到一個測試 |
+| `knowledge/advisors.zh.json` 的 `contract` | 每位理專看得到、看不到的欄位與造成的盲區；只能寫文字，不能寫分數或數值 |
+| `scripts/contracts.py` | 發佈前檢查：契約、授權、代號流水號、題庫 SHA-256、版本鎖、私有路徑。`--base origin/main` 另外檢查凍結資產有沒有被靜默改寫 |
+| `knowledge/experiment/version_lock.json` | 每個 `app_version` 凍結時的內容雜湊；內容改了就要改版本號，再執行 `python scripts/contracts.py --lock` |
+| `scripts/replay_snapshot.mjs` | 重跑首頁匯出的快照，確認分數相同 |
+| `docs/研究限制聲明.md` | 論文附錄可以引用的限制 |
+
+**有問題就停**（不發佈或不回答）：角色權限、資料格式、雜湊、私有路徑與授權、大範圍股價異常。**沿用舊資料**（照常發佈並留下紀錄）：單一抓取程式失敗會開 Issue；資料太舊、單檔股價異常寫進資料狀態頁。
+
+```bash
+python -m pytest -q                                        # 全部測試
+python scripts/contracts.py --base origin/main             # 契約、授權、凍結資產
+python scripts/validate_data.py                            # 股價完整性與異常值
+python scripts/build_site.py                               # 建置前後各檢查一次
+node scripts/replay_snapshot.mjs 2330_2026-12-22_快照.json  # 重跑快照
+```
+
+刪除文件庫條目時，把代號加進 `knowledge/governance/taxonomy.json` 的 `retired`，否則檢查會說流水號跳號。
+
+公開儲存庫的限制：`key.v1.json` 看得到，也能用公開資料重算，不能當成保密。

@@ -14,6 +14,8 @@
   openapi.twse.com.tw/v1/opendata/t187ap03_L               上市公司基本資料（產業別）
   www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX            指定日期的全市場收盤（取月收盤；失敗改用舊網址 exchangeReport/）
   www.twse.com.tw/rwd/zh/exRight/TWT49U                    除權息計算結果（ETF 配息與還原股價）
+  www.twse.com.tw/rwd/zh/change/TWTB8U                     變更股票面額恢復買賣參考價（CR-062）
+  www.twse.com.tw/rwd/zh/reducation/TWTAUU                 減資恢復買賣參考價（CR-062；網址就是這樣拼）
   www.twse.com.tw/rwd/zh/afterTrading/BWIBBU_d            指定日期的本益比、殖利率、淨值比（同上）
 OpenAPI 偶爾會停在某一天好幾天不更新（2026-10 曾停在 10/22），這時改用證交所網站的 MI_INDEX、BWIBBU_d 補上最新交易日。
 個股：成交值超過 1 億元、代號為四碼數字的普通股。
@@ -26,6 +28,8 @@ CR-033：月均價 "ma" 改成「最近 20 個交易日收盤平均」。原本�
 那其實是「本月到今天為止」的平均，每月第一個交易日只有一天，月均價就等於收盤、月線乖離全部變成 0%
 （2026-12-01 全部 319 檔都是這樣）。每天的收盤另存在 data/closes.json（最近 20 個交易日），
 滿 10 天才用自己算的平均；不滿 10 天（新上市或剛開始累積）才退回證交所的月平均價。
+CR-062：個股面額變更與減資也要還原（6949 一股換 20 股沒還原，1235 元變 50.3 元，動能與量化兩派的分數因此算錯）。
+事件存在 data/price_events.json，證交所連不上時沿用；還原後仍有不可能的跳動，這檔就不列入，不拿錯的價格算分。
 """
 
 import datetime as dt
@@ -40,6 +44,8 @@ from net import fetch
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "tw.json"
 CLOSES = ROOT / "data" / "closes.json"
+EVENTS = ROOT / "data" / "price_events.json"
+THRESHOLDS = json.loads((ROOT / "knowledge" / "governance" / "contracts.json").read_text(encoding="utf-8"))["thresholds"]
 MA_DAYS = 20  # 月線：最近 20 個交易日
 MA_MIN_DAYS = 10  # 少於 10 天就不算，避免又出現「只有一天的月均價」
 MA_SPAN = 31  # 中間漏跑幾天時，也不拿超過一個月前的收盤來湊
@@ -89,6 +95,39 @@ def dividends(start, end):
         if r[kind] == "息":
             cash[code] = cash.get(code, 0) + (num(r[val]) or 0)
     return events, cash
+
+
+def price_events(start, end):
+    """CR-062：個股面額變更與減資，回傳 [{"c": 代號, "d": 恢復買賣日, "k": 種類, "pre": 停止買賣前收盤, "ref": 恢復買賣參考價}]。
+
+    期間內沒有事件時證交所不給欄位，只回「沒有符合條件的資料」；欄位改名則丟例外，不能當成沒有事件。
+    """
+    out = []
+    for path, kind in (("change/TWTB8U", "面額變更"), ("reducation/TWTAUU", "減資")):
+        d = get(f"https://www.twse.com.tw/rwd/zh/{path}?response=json&startDate={start}&endDate={end}")
+        time.sleep(3)  # 證交所網站有頻率限制
+        f = d.get("fields") or []
+        if not f and not d.get("data") and "沒有符合" in str(d.get("stat")):
+            continue
+        cols = [next((i for i, x in enumerate(f) if k in x), None) for k in ("恢復買賣日期", "代號", "停止買賣前收盤", "恢復買賣參考價")]
+        if None in cols:
+            raise ValueError(f"{path} 的欄位看不懂：{d.get('stat')} {f}")
+        for r in d.get("data") or []:
+            day, code, pre, ref = (r[i] for i in cols)
+            if num(pre) and num(ref):
+                out.append({"c": code.strip(), "d": roc_date(day), "k": kind, "pre": num(pre), "ref": num(ref)})
+    return out
+
+
+def merge_events(ledger, fresh):
+    """同一檔同一天以證交所這次給的為準；舊的不刪，端點連不上時才有得用。"""
+    table = {(e["c"], e["d"]): e for e in [*ledger, *fresh]}
+    return [table[k] for k in sorted(table, key=lambda k: (k[1], k[0]))]
+
+
+def impossible_jump(seq):
+    """一個月內每天漲停或跌停也到不了的跳動（門檻和發佈前檢查共用 contracts.json）"""
+    return any(not THRESHOLDS["month_down"] <= y / x <= THRESHOLDS["month_up"] for x, y in zip(seq, seq[1:]))
 
 
 def etf_type(code, name):
@@ -301,9 +340,10 @@ def update_closes(store, day, rows):
     return {"dates": dates, "c": table}
 
 
-def moving_avg(store, code):
-    """最近 MA_DAYS 個交易日的收盤平均；有收盤的天數不到 MA_MIN_DAYS 回傳 None。"""
-    vals = [v for v in (store.get("c") or {}).get(code, []) if v is not None]
+def moving_avg(store, code, evs=()):
+    """最近 MA_DAYS 個交易日的收盤平均；有收盤的天數不到 MA_MIN_DAYS 回傳 None。evs 是面額變更與減資（CR-062）。"""
+    days = [(d.replace("-", ""), v) for d, v in zip(store.get("dates") or [], (store.get("c") or {}).get(code, [])) if v is not None]
+    vals = adjust([v for _, v in days], [d for d, _ in days], evs) if evs else [v for _, v in days]
     return round(sum(vals) / len(vals), 2) if len(vals) >= MA_MIN_DAYS else None
 
 
@@ -326,6 +366,17 @@ def main():
         dates, reused = previous_history(prev_data, asof, e)
         dates.append(f"{asof:%Y%m%d}")
         months, events, cash = [], {}, {}
+    # CR-062：面額變更與減資。端點連不上就用 data/price_events.json 已知的事件；沒查成功就不更新查詢日
+    ledger = json.loads(EVENTS.read_text(encoding="utf-8")) if EVENTS.exists() else {"asof": None, "events": []}
+    fresh = optional(lambda: price_events(dates[0], dates[-1]), None, "面額變更與減資")
+    if fresh is not None:
+        ledger = {**ledger, "asof": f"{asof:%Y-%m-%d}", "events": merge_events(ledger["events"], fresh)}
+    splits = {}
+    for e in ledger["events"]:
+        if e["d"] <= dates[-1]:
+            splits.setdefault(e["c"], []).append((e["d"], e["ref"] / e["pre"]))
+    # 沿用上一份月收盤時，上一份的資料日以前都還原過了，只補之後的事件
+    since = prev_data["asof"].replace("-", "") if reused is not None else dates[0]
     stocks, etfs = [], []
     for code, r in day_all.items():
         tv, p = num(r.get("TradeValue")), num(r.get("ClosingPrice"))
@@ -339,20 +390,26 @@ def main():
                 continue  # 上一份沒有這檔（新上市或成交值剛過門檻），等月收盤抓得到再加入
             m = reused[code]["m"]
             cash[code] = reused[code].get("cd", 0)
+            if not is_etf:
+                m = adjust(m, dates[:12], [e for e in splits.get(code, []) if e[0] > since])
         else:
             m = [mc.get(code) for mc in months]
             if any(v is None for v in m):
                 continue  # 上市未滿一年
-            m = adjust(m, dates[:12], [e for e in events.get(code, []) if e[0] > dates[0]])
+            evs = events.get(code, []) + ([] if is_etf else splits.get(code, []))
+            m = adjust(m, dates[:12], [e for e in evs if e[0] > since])
         seq = m + [p]
         if is_etf and any(not 0.45 < y / x < 2.2 for x, y in zip(seq, seq[1:])):
             continue  # ETF 期間內有分割或反分割，價格無法比較
+        if not is_etf and impossible_jump(seq):
+            print(f"warn  {code} {r['Name']} 的月收盤有不可能的跳動，查不到對應的面額變更或減資，這次不列入", file=sys.stderr)
+            continue
         chg = num(r.get("Change")) or 0
         row = {
             "c": code, "n": r["Name"], "p": p,
             "chg": round(chg / (p - chg) * 100, 2) if p != chg else 0,
             "tv": round(tv / 1e8, 2),
-            "ma": moving_avg(closes, code) or num(avg.get(code, {}).get("MonthlyAveragePrice")) or p,
+            "ma": moving_avg(closes, code, [] if is_etf else splits.get(code, [])) or num(avg.get(code, {}).get("MonthlyAveragePrice")) or p,
             "m": m,
         }
         if is_etf:
@@ -380,6 +437,10 @@ def main():
         out["m_asof"] = prev_data.get("m_asof") or prev  # 月收盤實際是哪一份資料算的
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     CLOSES.write_text(json.dumps(closes, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    if fresh is not None:
+        EVENTS.write_text(json.dumps(ledger, ensure_ascii=False, indent=1), encoding="utf-8")
+    used = [f"{s['c']} {s['n']}" for s in stocks if any(d > dates[0] for d, _ in splits.get(s["c"], []))]
+    print(f"note  近一年有面額變更或減資、已還原：{'、'.join(used) or '無'}")
     print(f"ok  個股 {len(stocks)} 檔、ETF {len(etfs)} 檔，資料日 {asof}")
 
 

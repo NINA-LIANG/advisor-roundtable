@@ -46,14 +46,19 @@ jobs:
           if [ ! -f knowledge/experiment/panel.json ]; then python scripts/fetch_experiment_panel.py; fi
       - name: 建題庫
         run: python scripts/build_experiment_items.py || python -c "import json,sys;sys.exit(json.load(open('knowledge/experiment/items.v1.json'))['draft'])"
+      # CR-058：新的 app_version 第一次產生題庫時加版本鎖；同一版內容不同會失敗，不提交
+      - name: 版本鎖
+        run: python scripts/contracts.py --lock
       - name: 重建網站（實驗頁嵌入題庫）
         run: python scripts/build_site.py
       - name: 提交
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898499+github-actions[bot]@users.noreply.github.com"
-          git add knowledge/experiment web/study.html
-          if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
+          # 題庫沒變就不提交；只有網頁重建後不同時，交給每日更新處理
+          git add knowledge/experiment
+          if git diff --cached --quiet; then echo "題庫沒有變動"; exit 0; fi
+          git add web/study.html
           git commit -m "experiment: 建立實驗題庫（$(python -c 'import json;d=json.load(open("knowledge/experiment/items.v1.json"));print("草稿" if d["draft"] else "正式版")')）"
-          git pull --rebase origin "${{ github.ref_name }}"
+          git pull --rebase --autostash origin "${{ github.ref_name }}"
           git push origin "HEAD:${{ github.ref_name }}"

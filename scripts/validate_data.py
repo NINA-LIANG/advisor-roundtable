@@ -3,12 +3,14 @@
 用法：python scripts/validate_data.py [--status data/status.json]
   - 有「錯誤」（格式壞、筆數太少、價格不合理、知識庫欄位缺漏）→ 結束碼 1，每日更新不會提交也不會發佈
   - 只有「警告」（資料太舊、某支抓取程式失敗而沿用舊檔）→ 照常發佈，另外開 Issue 通知
+  - 單檔股價異常（漲跌超過限制、疑似分割沒還原）只警告；異常超過 2% 代表整份資料有問題，算錯誤（CR-059）
   - --status 會寫出各份資料的日期、筆數、狀態，build_site.py 用它產生「資料狀態」頁
   - 在 GitHub Actions 裡，環境變數 STEPS 帶入 ${{ toJSON(steps) }}，用來記錄每支抓取程式的成敗
 """
 
 import datetime as dt
 import json
+import math
 import os
 import re
 import sys
@@ -31,8 +33,87 @@ ADVISORS = ("tech", "macro", "value", "mom", "quant", "div")
 ADVISOR_FIELDS = {"career": list, "risk": list, "criteria": list, "fields": list, "db": list, "blind": str, "client": str}
 
 
+# CR-059 每檔必填欄位；少一個欄位，理專就會默默改用別的條件判斷
+TW_FIELDS = ("c", "n", "i", "p", "chg", "tv", "ma", "m", "dy")
+STOCK_FIELDS, ETF_FIELDS = ("pe", "pb"), ("t", "cd")
+MKT_PE_RANGE = (5, 60)       # 2026-11 至 12 月的快照落在 14.3～15.6
+MAX_OUTLIER_SHARE = 0.02     # 異常超過 2% 就不是個別公司的事，是整份資料抓錯
+THRESHOLDS = json.loads((ROOT / "knowledge" / "governance" / "contracts.json").read_text(encoding="utf-8"))["thresholds"]
+EVENTS_MAX_AGE = 14  # 天；農曆年封關約 10 天
+
+
+def num(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
 def pos(x):
-    return isinstance(x, (int, float)) and not isinstance(x, bool) and x > 0
+    return num(x) and x > 0
+
+
+def check_row(s, etf):
+    """一檔的欄位是否齊全、型別與範圍對不對"""
+    c = s.get("c", "?")
+    miss = [k for k in TW_FIELDS + (ETF_FIELDS if etf else STOCK_FIELDS) if k not in s]
+    if miss:
+        return [f"{c} 缺少欄位 {'、'.join(miss)}"]
+    err = [f"{c} 的 {k} 不合理：{s[k]!r}" for k in ("tv", "ma") if not pos(s[k])]
+    if not num(s["chg"]):
+        err.append(f"{c} 的 chg 不合理：{s['chg']!r}")
+    # 虧損的公司沒有本益比、沒公布配息的沒有殖利率，用 null 表示；其他情況要是合理的數字
+    err += [f"{c} 的 {k} 不合理：{s[k]!r}" for k in (() if etf else STOCK_FIELDS) if s[k] is not None and not pos(s[k])]
+    err += [f"{c} 的 {k} 不合理：{s[k]!r}" for k in (("dy", "cd") if etf else ("dy",)) if s[k] is not None and not (num(s[k]) and s[k] >= 0)]
+    if not isinstance(s["i"], str) or not s["i"] or (etf and not s["t"]):
+        err.append(f"{c} 沒有產業別或類型")
+    return err
+
+
+def row_outliers(s, etf):
+    """數字格式正確但不尋常；股票每日漲跌幅限制是 10%，槓桿 ETF 較寬"""
+    out, lim = [], 30 if etf else 10.5
+    if abs(s["chg"]) > lim:
+        out.append(f"當日漲跌 {s['chg']}% 超過 {lim}%")
+    if not 0.4 <= s["p"] / s["ma"] <= 2.5:
+        out.append(f"收盤價 {s['p']} 和月均價 {s['ma']} 差太多")
+    seq = [*s["m"], s["p"]]
+    if any(not THRESHOLDS["month_down"] <= b / a <= THRESHOLDS["month_up"] for a, b in zip(seq, seq[1:])):
+        out.append("月收盤有一個月內不可能的跳動，疑似面額變更、分割或減資沒有還原，技術、動能、量化三派的分數不可採信")
+    return out
+
+
+def events_warning(ledger, today):
+    """CR-062：面額變更與減資多久沒向證交所查成功；查不到的期間新發生的事件不會還原"""
+    asof = ledger.get("asof")
+    if asof and (today - dt.date.fromisoformat(asof)).days <= EVENTS_MAX_AGE:
+        return []
+    return [f"面額變更與減資{f'從 {asof} 起' if asof else '還'}沒有向證交所查成功，只用已知的事件還原"]
+
+
+def tw_outliers(d):
+    """單檔異常：不擋發佈，寫進警告（每檔一句）"""
+    return [f"{s['c']} {s['n']} {'；'.join(o)}" for k in ("stocks", "etfs") for s in d.get(k, [])
+            if (o := row_outliers(s, k == "etfs"))]
+
+
+def check_medians(d):
+    """同業中位數缺漏時，網頁會改用「只有熱門股」的中位數，價值派分數就變了"""
+    ind, mkt = d.get("ind_pe"), d.get("mkt_pe")
+    if not isinstance(ind, dict) or not ind:
+        return ["缺少同業本益比中位數 ind_pe"]
+    err = [] if num(mkt) and MKT_PE_RANGE[0] <= mkt <= MKT_PE_RANGE[1] else [f"全市場本益比中位數 mkt_pe 不合理：{mkt!r}"]
+    err += [f"產業 {i} 的本益比中位數不合理：{v!r}" for i, v in ind.items()
+            if not (isinstance(v, dict) and pos(v.get("med")) and isinstance(v.get("n"), int) and v["n"] > 0)]
+    # 91 是存託憑證，不算在上市普通股的中位數裡；規則會改用全市場中位數
+    need = {s["i"] for s in d["stocks"] if pos(s.get("pe"))} - {"91"}
+    return err + [f"產業 {i} 有股票但沒有本益比中位數" for i in sorted(need - set(ind))]
+
+
+def check_dates(d):
+    ds = d.get("dates", [])
+    if len(ds) != 13:
+        return ["dates 應該有 13 個日期"]
+    if sorted(set(ds)) != ds:
+        return ["dates 沒有依日期排序或有重複"]
+    return [] if ds[-1] == str(d.get("asof", "")).replace("-", "") else [f"dates 最後一天 {ds[-1]} 和資料日 {d.get('asof')} 不同"]
 
 
 def check_tw(d):
@@ -42,8 +123,7 @@ def check_tw(d):
         err.append(f"個股只有 {len(stocks)} 檔（平常約 320 檔）")
     if len(etfs) < 20:
         err.append(f"ETF 只有 {len(etfs)} 檔（平常約 80 檔）")
-    if len(d.get("dates", [])) != 13:
-        err.append("dates 應該有 13 個日期")
+    err += check_dates(d)
     for s in stocks + etfs:
         c = s.get("c", "?")
         if not pos(s.get("p")):
@@ -56,6 +136,14 @@ def check_tw(d):
     for s in stocks:
         if not re.fullmatch(r"\d{4}", str(s.get("c", ""))):
             err.append(f"個股代號格式不對：{s.get('c')}")
+    codes = [s.get("c") for s in stocks + etfs]
+    err += [f"代號重複：{c}" for c in sorted({str(c) for c in codes if codes.count(c) > 1})]
+    err += [e for s in stocks for e in check_row(s, False)] + [e for s in etfs for e in check_row(s, True)]
+    if not err:
+        err += check_medians(d)
+        odd = len(tw_outliers(d))
+        if odd > MAX_OUTLIER_SHARE * len(codes):
+            err.append(f"{odd} 檔股價異常，超過全部的 {MAX_OUTLIER_SHARE:.0%}，可能整份抓錯")
     return len(stocks) + len(etfs), err[:20]
 
 
@@ -201,6 +289,10 @@ def validate(root=ROOT, today=None, steps=None):
                 notes.append(f"已經 {row['age']} 天沒更新（超過 {max_age} 天；連假期間屬正常）")
             elif key == "tw" and tw_staleness(row["asof"], today):
                 notes.append(tw_staleness(row["asof"], today))
+            if key == "tw":
+                notes += tw_outliers(d)
+                ev = root / "data" / "price_events.json"
+                notes += events_warning(json.loads(ev.read_text(encoding="utf-8")) if ev.exists() else {}, today)
             if row["step"] == "failure":
                 notes.append("今天抓取失敗，沿用上一份資料")
             if d.get("m_asof"):  # CR-017

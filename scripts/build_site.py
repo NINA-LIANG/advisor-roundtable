@@ -1,9 +1,13 @@
 """把知識庫與台股資料嵌入網頁模板，產生單一檔案的 web/*.html（每頁都套上共用導覽列與頁尾）。
 
+指令契約見 knowledge/governance/contracts.json 的 build_site：只搬資料，不改寫、不補值；
+建置前跑 contracts.check_all、建置後跑 contracts.check_public，有錯就停，不發佈。
+
 用法：python scripts/fetch_twse.py && python scripts/fetch_rates.py && python scripts/build_site.py
       python scripts/build_site.py --bare OUTDIR   產生不含 <html>/<head> 外殼的版本（給 Claude Artifact 發佈）
 """
 
+import hashlib
 import json
 import os
 import re
@@ -15,6 +19,7 @@ import sys
 from pathlib import Path
 
 import calendar_lessons
+import contracts
 from validate_data import DATASETS, validate
 
 CAL_EVENTS = calendar_lessons.events
@@ -152,6 +157,45 @@ SHELL = '<!doctype html>\n<html lang="zh-Hant">\n<head>\n{head}\n</head>\n<body>
 
 
 
+def experiment_paused():
+    """論文實驗是否暫停收資料；設定不是明確的 false 就當作暫停"""
+    return json.loads(read(EXP / "config.json"))["study"].get("paused") is not False
+
+
+def sha16(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def engine_sha():
+    """和 scripts/advisor_engine.mjs 的 ENGINE_SHA 同一個算法：規則區＋互評條件"""
+    src = read(WEB / "index.template.html")
+
+    def cut(a, b):
+        return src[src.index(a):src.index(b)]
+    return sha16(cut("// ---------- 台股資料", "const TABS=") + cut("const REVIEWER=", "function health("))
+
+
+def governance_json():
+    """CR-057：首頁與文件庫的治理資訊（資料日、版本雜湊、總經假設、實驗設定）。只列事實，不改任何數值"""
+    gov = ROOT / "knowledge" / "governance"
+    con, cat, st = json.loads(read(gov / "contracts.json")), json.loads(read(gov / "catalog.json")), status()
+    study_cfg, manifest = json.loads(read(EXP / "config.json"))["study"], json.loads(read(EXP / "manifest.json"))
+    tw = read(ROOT / "data" / "tw.json")
+    src = json.loads(read(ROOT / "knowledge" / "action_log.zh.json"))["macro_source"]
+    d = {"asof": json.loads(tw)["asof"], "contract": {k: con[k] for k in ("version", "fields", "thresholds")},
+         "gates": [{k: g[k] for k in ("name", "mode")} for g in con["gates"]],
+         "versions": {"engine_sha": engine_sha(), "contract": con["version"], "contract_sha": sha16(read(gov / "contracts.json")),
+                      "profiles_sha": sha16(read(ROOT / "knowledge" / "advisors.zh.json")), "tw_sha": sha16(tw),
+                      "catalog_sha": sha16(read(gov / "catalog.json"))},
+         "catalog": {"asof": cat["asof"], "count": cat["count"]},
+         # 後台（日誌、虛擬帳戶、週考）與首頁預設用同一組人工核對的公布值（CR-066），三項的期別不同，分開寫
+         "backend_macro": {**json.loads(macro_json()), "period": f"燈號 {src['light']}、PMI {src['pmi']}、利率 {src['rate']}"},
+         "experiment": {**{k: study_cfg.get(k) for k in ("app_version", "paused", "reveal_key")},
+                        "items_sha": manifest["items.v1.json"][:16], "engine_sha": manifest["engine_sha"]},
+         "status": {"state": worst(st), "checked": st["checked"], "crosscheck": st.get("crosscheck", "")}}
+    return json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
 def monitor_json():
     """CR-034 互相監測：首頁只放摘要（班表、對帳成績、最近提醒、稽核紀錄），每日明細 days 不放進網頁"""
     p = ROOT / "data" / "monitor.json"
@@ -248,7 +292,7 @@ def head(name, top, meta=None):
     gcd = f" https://{GOATCOUNTER}.goatcounter.com" if GOATCOUNTER else ""
     csp = (f"default-src 'self'; script-src 'self' 'unsafe-inline'{gc}"
            "; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com"
-           f"; img-src 'self' data:{gcd}; connect-src 'self'{gcd}{' ' + DATAPIPE if name == 'study.html' else ''}"
+           f"; img-src 'self' data:{gcd}; connect-src 'self'{gcd}{' ' + DATAPIPE if name == 'study.html' and not experiment_paused() else ''}"
            f"; base-uri 'self' {SITE_URL}; form-action 'none'; object-src 'none'")
     ld = {"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "url": SITE_URL, "inLanguage": "zh-Hant",
           "description": META["index.html"][1],
@@ -441,6 +485,7 @@ def pages():
                 .replace("/*INSIDER*/", insider)
                 .replace("/*SHELF*/", shelf)
                 .replace("/*MONITOR*/", monitor_json())
+                .replace("/*GOV*/", governance_json())
                 .replace("/*MACRO*/", macro_json())
                 .replace("__ASOF__", json.loads(tw)["asof"]))
     # 模擬倉共用理專圓桌的資料與六位理專的規則
@@ -493,7 +538,8 @@ def pages():
                json.loads(read(ROOT / "knowledge" / "corrections.zh.json")), ensure_ascii=False, separators=(",", ":"))),
            "kb.html": read(WEB / "kb.template.html").replace("/*CATALOG*/", json.dumps(
                json.loads(read(ROOT / "knowledge" / "governance" / "catalog.json")), ensure_ascii=False, separators=(",", ":")))
-                          .replace("/*TAXONOMY*/", json.dumps(json.loads(read(ROOT / "knowledge" / "governance" / "taxonomy.json")), ensure_ascii=False, separators=(",", ":"))),
+                          .replace("/*TAXONOMY*/", json.dumps(json.loads(read(ROOT / "knowledge" / "governance" / "taxonomy.json")), ensure_ascii=False, separators=(",", ":")))
+                          .replace("/*GOV*/", governance_json()),
            "report.html": read(WEB / "report.template.html").replace("/*REPORT*/", optional_json("morning_report.json", {"days": []}))
                           .replace("/*ACTIONLOG*/", optional_json("action_log.json", {})),
            "desk.html": deferred(read(WEB / "desk.template.html").replace("/*ADVISORS*/", json.dumps(adv, ensure_ascii=False)), "desk.html"),
@@ -670,8 +716,17 @@ def publish_data():
     print(f"ok  web/data/（{len(set(f for _, f, *_ in DATASETS) | set(PAGE_DATA)) + 1} 個 JSON）")
 
 
+def stop_on(errors, when):
+    """契約檢查有錯就停：印出每一項，結束碼 1，後面的步驟不會發佈"""
+    for e in errors:
+        print(f"::error::{e}")
+    if errors:
+        sys.exit(f"{when}契約檢查沒過（{len(errors)} 項），停止建置")
+
+
 def main():
     global INLINE_DATA
+    stop_on(contracts.check_all(ROOT), "建置前")
     INLINE_DATA = len(sys.argv) == 3 and sys.argv[1] == "--bare"
     out, asof = pages()
     if len(sys.argv) == 3 and sys.argv[1] == "--bare":
@@ -745,6 +800,9 @@ def main():
     elif pub_key.exists():
         pub_key.unlink()
         print("rm  web/study-key.json（收資料期間不公布答案）")
+    stop_on(contracts.check_public(WEB), "建置後")
+    print("ok  發佈前契約檢查")
+
 
 if __name__ == "__main__" and "--exam-sha" in sys.argv:
     print(exam_review_state()["sha"])

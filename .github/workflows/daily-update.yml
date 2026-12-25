@@ -150,6 +150,10 @@ jobs:
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      # CR-058、CR-059：權限、授權、雜湊、私有路徑有錯就停（資料與網站都不提交、不發佈），由通知步驟開 Issue
+      - name: 發佈前契約檢查（沒過就不發佈）
+        id: contracts
+        run: python scripts/contracts.py
       - name: 重建網站
         run: python scripts/build_site.py
         env:
