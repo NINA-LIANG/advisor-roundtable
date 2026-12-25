@@ -192,7 +192,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmt=(v,d=2)=>v==null||isNaN(v)?"—":Number(v).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
 const WD="日一二三四五六";
-const TODAY=D.asof;
+// CR-065 日期：倒數用使用者當天的日期（台北時間），填息用收盤價的資料日。原本兩個都用資料日，還沒除息的會寫成「今天除息」
+const taipeiDay=(t=new Date())=>new Date(t.getTime()+8*36e5).toISOString().slice(0,10);
+const exState=(d,priceDay)=>d>priceDay?"future":d===priceDay?"today":"past";
+// CR-065 日期結束
+const TODAY=taipeiDay(),PXDAY=PX.asof;
 const days=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
 
 // 分類：股票／ETF／債券 ETF
@@ -206,7 +210,7 @@ const KLABEL={s:"股票",e:"ETF",b:"債券 ETF"};
 const tagOf=k=>k==="s"?"":`<span class="tag ${k}">${KLABEL[k]}</span>`;
 
 const UP=D.up.map(r=>({d:r[0],code:r[1],name:r[2],mkt:r[3],kd:r[4],cash:r[5],stk:r[6],k:kindOf(r[1]),p:PX[r[1]]?.[0]}));
-const PAST=D.past.map(r=>({d:r[0],code:r[1],name:r[2],mkt:r[3],kd:r[4],pre:r[5],ref:r[6],val:r[7],k:kindOf(r[1]),p:PX[r[1]]?.[0]}));
+const PAST=D.past.filter(r=>exState(r[0],PXDAY)!=="future").map(r=>({d:r[0],code:r[1],name:r[2],mkt:r[3],kd:r[4],pre:r[5],ref:r[6],val:r[7],k:kindOf(r[1]),p:PX[r[1]]?.[0]}));
 
 // 劉淑芬對一筆除權息的看法
 function liuSays(e){
@@ -222,7 +226,7 @@ function liuSays(e){
 // ---------- 統計 ----------
 const future=UP.filter(e=>e.d>=TODAY);
 const in14=future.filter(e=>days(TODAY,e.d)<=14);
-const evald=PAST.filter(e=>e.d<TODAY&&e.p!=null&&e.pre&&e.val>0);
+const evald=PAST.filter(e=>e.d<PXDAY&&e.p!=null&&e.pre&&e.val>0);
 const filled=evald.filter(e=>e.p>=e.pre);
 $("stats").innerHTML=[
   ["今天除權息",UP.filter(e=>e.d===TODAY).length+" 檔"],
@@ -270,7 +274,7 @@ function renderCalc(){
   sel=e.code+"|"+e.d;
   const shares=lots*1000,cash=(e.cash||0)*shares,nhi=cash>=20000?Math.round(cash*0.0211):0;
   const y=e.cash&&e.p?e.cash/e.p*100:null;
-  const last=PAST.filter(x=>x.code===e.code&&x.d<TODAY)[0];
+  const last=PAST.filter(x=>x.code===e.code&&x.d<PXDAY)[0];
   $("calc").innerHTML=`<div class="eyebrow">股利試算</div>
     <h2>${esc(e.name)} <span class="code" style="font-size:16px">${e.code}</span></h2>
     <p class="muted" style="font-size:13.5px">除${e.kd==="權息"?"權息":e.kd}日 ${e.d}・${e.mkt}${e.p?`・最新收盤 ${fmt(e.p)}`:""}</p>
@@ -292,21 +296,21 @@ function renderCalc(){
 function fillPct(e){return e.p==null||!e.val?null:(e.p-e.ref)/(e.pre-e.ref)*100}
 function fillText(e){
   if(e.p==null)return "目前沒有最新收盤價";
-  if(e.d>=TODAY)return "今天剛除息";
+  if(e.d>=PXDAY)return `${PXDAY} 剛除息`;
   const f=fillPct(e);
-  return f>=100?`已經填息（${days(e.d,TODAY)} 天內）`:f>0?`目前填回 ${fmt(f,0)}%`:"目前還在貼息";
+  return f>=100?`已經填息（${days(e.d,PXDAY)} 天內）`:f>0?`目前填回 ${fmt(f,0)}%`:"目前還在貼息";
 }
 let fk="",fpage=0;const FPER=15;
 function renderFill(){
   chipRow($("fkinds"),fk,v=>{fk=v;fpage=0;renderFill()});
   const q=$("fq").value.trim().toLowerCase();
   const list=PAST.filter(e=>e.val>0&&(!fk||e.k===fk)&&(!q||e.code.toLowerCase().includes(q)||e.name.toLowerCase().includes(q)));
-  const ev=list.filter(e=>e.d<TODAY&&e.p!=null),ok=ev.filter(e=>fillPct(e)>=100).length,neg=ev.filter(e=>fillPct(e)<=0).length;
+  const ev=list.filter(e=>e.d<PXDAY&&e.p!=null),ok=ev.filter(e=>fillPct(e)>=100).length,neg=ev.filter(e=>fillPct(e)<=0).length;
   $("fsum").innerHTML=ev.length?`<span>已填息 <b>${ok}</b></span><span>填息中 <b>${ev.length-ok-neg}</b></span><span>貼息 <b>${neg}</b></span><span class="muted">共 ${ev.length} 檔可比對</span>`:"";
   const pages=Math.max(1,Math.ceil(list.length/FPER));fpage=Math.min(fpage,pages-1);
   $("fbody").innerHTML=list.length?list.slice(fpage*FPER,fpage*FPER+FPER).map(e=>{
-    const f=fillPct(e),today=e.d>=TODAY;
-    const st=today||f==null?`<span class="muted" style="font-size:12.5px">${today?"今天除息":"無收盤價"}</span>`
+    const f=fillPct(e),today=e.d>=PXDAY;
+    const st=today||f==null?`<span class="muted" style="font-size:12.5px">${today?"剛除息":"無收盤價"}</span>`
       :`<span class="fill"><i style="width:${Math.max(0,Math.min(100,f))}%"></i></span><span class="st ${f>=100?"ok":f>0?"mid":"bad"}">${f>=100?"已填息":f>0?fmt(f,0)+"%":"貼息"}</span>`;
     return `<tr><td class="mono">${e.d.slice(5)}</td><td class="code">${e.code}</td><td class="stick"><b>${esc(e.name)}</b>${tagOf(e.k)}</td><td class="n">${fmt(e.val,3)}</td><td class="n">${fmt(e.pre)}</td><td class="n">${today?"—":fmt(e.p)}</td><td>${st}</td></tr>`;
   }).join(""):`<tr><td colspan="7" class="empty">沒有符合的紀錄。</td></tr>`;

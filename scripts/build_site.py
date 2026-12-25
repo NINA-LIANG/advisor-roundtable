@@ -103,7 +103,7 @@ META = {
     "rates.html": ("存款利率比較｜理專圓桌", "台灣各銀行活存、定存牌告利率一次比較，依中央銀行資料每個交易日更新，附存款保險與試算。"),
     "news.html": ("投資人氣小報｜理專圓桌", "台股定期定額排行、ETF 受益人數與熱門話題的每月整理，看大家在買什麼、為什麼。"),
     "learn.html": ("投資入門教室｜理專圓桌", "十分鐘看懂殖利率、本益比、內扣費用、除權息與稅費，附白話名詞表，給剛開始投資台股與 ETF 的人。"),
-    "market.html": ("台股全覽｜理專圓桌", "上市、上櫃全部股票與 ETF 一覽，可依產業、殖利率、本益比篩選，並查看 ETF 持股與產業分布。"),
+    "market.html": ("台股全覽｜理專圓桌", "上市、上櫃全部股票與 ETF 一覽，可依市場與產業篩選、依成交值與漲跌排序，並查看 ETF 持股與產業分布。"),
     "dividend.html": ("除權息行事曆｜理專圓桌", "台股與 ETF 除權息預告、結果與殖利率，依證交所、櫃買中心資料每個交易日更新。"),
     "about.html": ("關於本站｜理專圓桌", "理專圓桌是一位不寫程式的需求者用生成式 AI 建置的示範網站，也是碩士論文的主個案：六位虛構 AI 理專的規則、資料來源、隱私說明與限制。"),
     "desk.html": ("理專辦公室｜理專圓桌", "六位虛構 AI 理專每天的工作日誌、圓桌互評對話、意見彙整報表，以及各自 100 萬虛擬帳戶的持股與交易。內容依固定規則產生，非投資建議。"),
@@ -176,7 +176,7 @@ PAGE_DATA = {"universe.json": lambda: optional_json("universe.json", None),
              "memory.json": lambda: memory_json()}
 # 除權息頁要的每檔 [收盤, 產業／類型, s 股或 e ETF, 市場]
 PX_JS = ('(u=>{const o={};for(const r of u.stock)o[r[0]]=[r[4],r[3],"s",r[2]];'
-         'for(const r of u.etf)o[r[0]]=[r[4],r[3],"e",r[2]];return o})(/*UNIVERSE*/)')
+         'for(const r of u.etf)o[r[0]]=[r[4],r[3],"e",r[2]];o.asof=u.asof;return o})(/*UNIVERSE*/)')
 # --bare（Claude Artifact 版）沒有 data/ 資料夾可讀，照舊把資料塞進網頁
 INLINE_DATA = False
 DATA_LOADER = ('<script>(function(){const F=%s,ready=new Promise(r=>document.readyState==="loading"?document.addEventListener("DOMContentLoaded",r):r());'

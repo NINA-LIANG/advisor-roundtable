@@ -50,7 +50,7 @@ def weeks(limit=12):
         if ex:
             for k, r in (ex.get("results") or ex.get("advisors") or {}).items():
                 if k in adv and isinstance(r, dict):
-                    adv[k]["exam"] = r.get("score")
+                    adv[k]["exam"] = r.get("pro_score", r.get("score"))  # CR-030 三科制之後叫 pro_score
         out.append({"week": wk, "from": ds[0]["asof"], "to": ds[-1]["asof"], "n": len(ds), "adv": adv})
     return out
 

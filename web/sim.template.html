@@ -193,8 +193,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
     <details style="margin-top:12px"><summary class="muted">每個月各買了什麼</summary><div class="tbl-box"><table class="tbl"><thead><tr><th>月份</th><th>陳怡君</th><th>周以恆</th><th>張雅雯</th></tr></thead><tbody id="btPicks"></tbody></table></div></details>
     <ul class="note" style="margin-top:12px;padding-left:20px">
       <li>回測只有 6 個月，樣本很小，賺或賠都可能只是運氣。</li>
-      <li>這半年台股是多頭，追強勢股的動能派自然最好看；同一套規則遇到空頭或急跌反轉時，也可能賠得最多。</li>
-      <li>股票池是「今天」成交值最大的 325 檔，等於事先排除了這半年下市或變冷門的股票，結果會偏樂觀（存活者偏差）。</li>
+      <li id="btMkt"></li>
+      <li>股票池是「今天」成交值超過 1 億元的 <span id="btPool"></span> 檔，等於事先排除了這半年下市或變冷門的股票，結果會偏樂觀（存活者偏差）。</li>
       <li>月收盤已依除權息還原，等於把配息再投入；實際成交價、滑價與交割時間（T+2）沒有模擬。</li>
     </ul>
   </section>
@@ -220,6 +220,15 @@ const pxDate=s=>s.d||TW.asof;
 const ALL2=[...TW.stocks,...ETFS2,...ACT_EXTRA];
 const $=id=>document.getElementById(id);
 const byCode=c=>ALL2.find(s=>s.c===c);
+// CR-065 查價：理專的名單每天只收成交值超過 1 億元的股票，買進後掉出名單的，改查全部上市櫃的收盤價；
+// 還沒讀到清單或已經下市時，用最近一次看到的價格（old:true，畫面會註明，不能成交）
+let FULL={};
+function useFullList(u){FULL={};
+ for(const r of u.stock)if(r[4]>0)FULL[r[0]]={c:r[0],n:r[1],p:r[4],ind:r[3],d:u.asof,chg:r[5]!=null&&r[4]!==r[5]?r[5]/(r[4]-r[5])*100:0};
+ for(const r of u.etf)if(r[4]>0)FULL[r[0]]={c:r[0],n:r[1],p:r[4],i:"ETF",t:r[3],d:u.asof,chg:r[5]!=null&&r[4]!==r[5]?r[5]/(r[4]-r[5])*100:0}}
+function quote(c){const p=S.pos[c];return byCode(c)||FULL[c]||(p?{c,n:p.n||"",p:p.px||p.cost,old:true,chg:0,...(String(c).startsWith("00")?{i:"ETF",t:p.t||""}:{})}:undefined)}
+// CR-065 查價結束
+const catText=s=>s.old?"查不到最新收盤，用上次的價格":isETF(s)?"ETF・"+s.t:s.ind||indName(s.i);
 const label=s=>`${s.c} ${s.n}`;
 const money=x=>Math.round(x).toLocaleString("zh-TW");
 const signed=x=>`${x>=0?"+":"−"}${money(Math.abs(x))}`;
@@ -258,7 +267,7 @@ function save(){local.set(S);if(saveRemote)saveRemote(S)}
  $("saveState").textContent="☁️ 已存到你的帳號（只有你看得到）";
 }catch(e){}})();
 
-function trade(code,side,sh,src){const s=byCode(code);if(!s)return "找不到這檔";sh=Math.floor(sh);if(!(sh>0))return "股數要大於 0";
+function trade(code,side,sh,src){const s=quote(code);if(!s)return "找不到這檔";if(s.old)return "查不到最新收盤價，暫時不能成交";sh=Math.floor(sh);if(!(sh>0))return "股數要大於 0";
  const amt=s.p*sh,fee=feeOf(amt,sh);
  if(side==="buy"){if(amt+fee>S.cash)return `現金不足：需要 ${money(amt+fee)} 元，只有 ${money(S.cash)} 元`;
   const p=S.pos[code]||{sh:0,cost:0,src:src};p.cost=(p.cost*p.sh+amt+fee)/(p.sh+sh);p.sh+=sh;p.src=p.src||src;S.pos[code]=p;S.cash-=amt+fee;S.costs+=fee;
@@ -277,7 +286,7 @@ $("advs").innerHTML=ADVISORS.map(a=>`<button class="chip" type="button" data-a="
 $("fAmt").value=START;
 if(kycStock)$("fUni").value="etf";
 
-function renderSummary(){let mv=0;for(const c in S.pos)mv+=byCode(c).p*S.pos[c].sh;const tot=S.cash+mv,pl=tot-START;
+function renderSummary(){let mv=0;for(const c in S.pos)mv+=quote(c).p*S.pos[c].sh;const tot=S.cash+mv,pl=tot-START;
  $("total").innerHTML=`<span class="${cls(pl)}">${money(tot)}</span>`;$("pnl").innerHTML=`<span class="${cls(pl)}">${signed(pl)} 元（${pctS(pl/START)}）</span>`;
  $("cash").textContent=money(S.cash);$("cashPct").textContent=`佔 ${(S.cash/tot*100).toFixed(1)}%`;
  $("mv").textContent=money(mv);$("posN").textContent=`${Object.keys(S.pos).length} 檔`;
@@ -285,8 +294,8 @@ function renderSummary(){let mv=0;for(const c in S.pos)mv+=byCode(c).p*S.pos[c].
  const b=byCode("0050"),since=S.since||TW.asof;
  $("bench").innerHTML=since===TW.asof?`開始日 ${since}。網站資料更新後，這裡會比較你的報酬和「同一天全買 0050」「放銀行定存（年利率 1.7%）」。`:`同期比較：0050 買進持有 ${pctS(b.p/(S.b0050||b.p)-1)}、定存 ${pctS(DEPOSIT*(Date.parse(TW.asof)-Date.parse(since))/31536e6)}`}
 function renderPos(){const rows=Object.entries(S.pos);
- $("posT").innerHTML=rows.length?rows.map(([c,p])=>{const s=byCode(c),mv=s.p*p.sh,pl=mv-p.cost*p.sh;return `<tr><td>${label(s)}<div class="muted" style="font-size:12px">${isETF(s)?"ETF・"+s.t:indName(s.i)}</div></td><td class="mono">${money(p.sh)}</td><td class="mono">${p.cost.toFixed(2)}</td><td class="mono">${fmt(s.p)}</td><td class="mono">${money(mv)}</td><td class="mono ${cls(pl)}">${signed(pl)}</td><td class="mono ${cls(pl)}">${pctS(pl/(p.cost*p.sh))}</td><td>${p.src||"自己下單"}</td><td><button class="mini" type="button" data-sellall="${c}">全部賣出</button></td></tr>`}).join(""):`<tr><td colspan="9" class="muted" style="text-align:left">還沒有持股。從上面選一位理專跟單，或自己輸入代號下單。</td></tr>`}
-function renderLog(){$("logT").innerHTML=S.log.length?S.log.map(x=>{const s=byCode(x.code);return `<tr><td class="mono">${x.t}</td><td class="${x.side==="buy"?"up":"down"}">${x.side==="buy"?"買進":"賣出"}</td><td>${s?label(s):x.code}</td><td class="mono">${money(x.sh)}</td><td class="mono">${fmt(x.px)}</td><td class="mono">${money(x.fee)}</td><td class="mono">${money(x.tax)}</td><td class="mono ${cls(x.amt)}">${signed(x.amt)}</td><td>${x.src||"自己下單"}</td></tr>`}).join(""):`<tr><td colspan="9" class="muted" style="text-align:left">還沒有交易。</td></tr>`}
+ $("posT").innerHTML=rows.length?rows.map(([c,p])=>{const s=quote(c),mv=s.p*p.sh,pl=mv-p.cost*p.sh;return `<tr><td>${label(s)}<div class="muted" style="font-size:12px">${catText(s)}</div></td><td class="mono">${money(p.sh)}</td><td class="mono">${p.cost.toFixed(2)}</td><td class="mono">${fmt(s.p)}</td><td class="mono">${money(mv)}</td><td class="mono ${cls(pl)}">${signed(pl)}</td><td class="mono ${cls(pl)}">${pctS(pl/(p.cost*p.sh))}</td><td>${p.src||"自己下單"}</td><td><button class="mini" type="button" data-sellall="${c}">全部賣出</button></td></tr>`}).join(""):`<tr><td colspan="9" class="muted" style="text-align:left">還沒有持股。從上面選一位理專跟單，或自己輸入代號下單。</td></tr>`}
+function renderLog(){$("logT").innerHTML=S.log.length?S.log.map(x=>{const s=quote(x.code);return `<tr><td class="mono">${x.t}</td><td class="${x.side==="buy"?"up":"down"}">${x.side==="buy"?"買進":"賣出"}</td><td>${s?label(s):x.code}</td><td class="mono">${money(x.sh)}</td><td class="mono">${fmt(x.px)}</td><td class="mono">${money(x.fee)}</td><td class="mono">${money(x.tax)}</td><td class="mono ${cls(x.amt)}">${signed(x.amt)}</td><td>${x.src||"自己下單"}</td></tr>`}).join(""):`<tr><td colspan="9" class="muted" style="text-align:left">還沒有交易。</td></tr>`}
 
 function followPlan(){const a=ADVISORS.find(x=>x.key===adv),amt=Math.min(+$("fAmt").value||0,S.cash);
  if(kycStock&&$("fUni").value==="stock")return {a,ps:[],lines:[],amt,blocked:true};
@@ -305,8 +314,14 @@ function renderManual(){const s=resolve($("mCode").value),sh=Math.floor(+$("mSh"
  if(!s){$("mPrev").innerHTML=`<span class="muted">輸入代號後會顯示價格與費用。</span>`;return}
  const amt=s.p*sh,fee=feeOf(amt,sh),tax=Math.round(amt*taxRate(s)),have=S.pos[s.c]?.sh||0;
  $("mPrev").innerHTML=`<table><tr><td>${label(s)}（收盤 ${fmt(s.p)}，${s.chg>=0?"+":""}${s.chg.toFixed(2)}%）</td><td class="mono">持有 ${money(have)} 股</td></tr><tr><td>買進：股款 ${money(amt)} ＋ 手續費 ${money(fee)}</td><td class="mono">${money(amt+fee)} 元</td></tr><tr><td>賣出：股款 − 手續費 − 證交稅 ${money(tax)}</td><td class="mono">${money(amt-fee-tax)} 元</td></tr></table>`}
-const resolve=v=>{v=(v||"").trim();if(!v)return null;return byCode(v.split(" ")[0])||ALL2.find(x=>x.n===v)||ALL2.find(x=>x.n.includes(v))};
-function renderAll(){runDCA();renderSummary();renderPos();renderLog();renderFollow();renderManual();renderPlans()}
+const resolve=v=>{v=(v||"").trim();if(!v)return null;return byCode(v.split(" ")[0])||(S.pos[v.split(" ")[0]]?quote(v.split(" ")[0]):null)||ALL2.find(x=>x.n===v)||ALL2.find(x=>x.n.includes(v))};
+function renderAll(){for(const c in S.pos){const s=quote(c);if(!s.old)Object.assign(S.pos[c],{px:s.p,n:s.n,...(s.t?{t:s.t}:{})})}needFull();runDCA();renderSummary();renderPos();renderLog();renderFollow();renderManual();renderPlans()}
+
+// 有持股不在名單裡才下載全部上市櫃清單，讀完再畫一次
+let fullAsked=false;
+function needFull(){if(fullAsked||!Object.keys(S.pos).some(c=>!byCode(c)))return;fullAsked=true;
+ fetch("data/universe.json").then(r=>r.ok?r.json():Promise.reject(new Error("HTTP "+r.status))).then(u=>{useFullList(u);renderAll()})
+  .catch(()=>{$("fMsg").textContent="有持股查不到最新收盤價，先用上次的價格計算。"})}
 
 let toastT;function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2000)}
 $("advs").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;adv=b.dataset.a;renderFollow()});
@@ -360,6 +375,8 @@ function renderBT(){const runs=kycStock?[]:[backtest("tech"),backtest("mom"),bac
  if(kycStock)$("btSay").innerHTML=`${KYC_NOTE}這裡不做理專選股回測，只比較 0050 和定存。`;
  else{const best=[...runs].sort((a,b)=>b.curve[6]-a.curve[6])[0],bench=all[3],r0=best.curve[6]/START-1,rb=bench.curve[6]/START-1;
   $("btSay").textContent=`這半年表現最好的是${best.name}（${pctS(r0)}），${r0>rb?"贏過":"沒贏過"}${bench.name}（${pctS(rb)}）。只有 6 個月，可能只是運氣。`}
+ {const k=all[R].curve[6]/START-1;$("btPool").textContent=TW.stocks.length;
+  $("btMkt").textContent=`這段期間 0050 ${k>=0?"上漲":"下跌"} ${Math.abs(k*100).toFixed(1)}%。每套規則都有適合和不適合的行情，換一段時間，名次可能完全相反。`}
  $("btLeg").innerHTML=all.map((r,j)=>`<span><i style="background:${colors[j]}"></i>${r.emoji} ${r.name}</span>`).join("");
  $("btT").innerHTML=all.map(r=>{const e=r.curve[6],ret=e/START-1;return `<tr><td>${r.emoji} ${r.name}</td><td class="mono">${money(e)}</td><td class="mono ${cls(ret)}">${pctS(ret)}</td><td class="mono">${(maxDD(r.curve)*100).toFixed(1)}%</td></tr>`}).join("");
  $("btPicks").innerHTML=kycStock?`<tr><td colspan="4" class="muted" style="text-align:left">不提供（保守型）</td></tr>`:M.slice(0,6).map((m,i)=>`<tr><td class="mono">${m}</td>${runs.map(r=>`<td style="text-align:left;white-space:normal">${r.picks[i].join("、")||"空手"}</td>`).join("")}</tr>`).join("")}
@@ -387,7 +404,7 @@ function renderDCA(){const c=$("dEtf").value,amt=+$("dAmt").value||0,h=histOf(c)
   <div class="tbl-box" style="margin-top:0"><table class="tbl" style="min-width:520px"><thead><tr><th>標的</th><th>扣款次數・投入（含手續費）</th><th>累積股數</th><th>期末市值</th><th>報酬率</th></tr></thead><tbody>${row(label(s),r)}${r0?row("0050 元大台灣50",r0):""}</tbody></table></div>
   <p class="note" style="margin:8px 0 0">每月用當月的月收盤價買零股，價格已還原除權息（等於配息再投入），市值還沒扣賣出的手續費與證交稅。只有一年、而且是過去的表現，不代表未來。</p>`}
 function runDCA(){if(!S.dca||!S.dca.length)return;let changed=false;
- S.dca.forEach(p=>{const s=byCode(p.c);if(!s)return;const mo=pxDate(s).slice(0,7);if(p.last&&p.last.slice(0,7)>=mo)return;const sh=zeroSh(Math.min(p.amt,S.cash),s.p);
+ S.dca.forEach(p=>{const s=quote(p.c);if(!s)return;const mo=pxDate(s).slice(0,7);if(p.last&&p.last.slice(0,7)>=mo)return;const sh=zeroSh(Math.min(p.amt,S.cash),s.p);
   if(!sh){if(p.err!==mo){p.err=mo;changed=true}return}
   if(!trade(p.c,"buy",sh,"定期定額")){p.last=pxDate(s);p.err="";changed=true}});if(changed)save()}
 function renderPlans(){const L=S.dca||[];

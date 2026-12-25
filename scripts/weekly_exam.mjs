@@ -69,12 +69,15 @@ function ask(adv, key, st, macro) {
   const d = { ...st, light: macro.light, rate: macro.rate };
   if (macro.pmi != null) d.pmi = macro.pmi;
   const r = adv[key].run(d);
-  return mutate(key, d, { s: r.s, why: [...r.why], entry: r.entry, metrics: { ...r.metrics } });
+  return mutate(key, d, { s: r.s, why: [...r.why], entry: r.entry, metrics: { ...r.metrics }, tb: r.tb });
 }
+// 和首頁「理專選股」同一個規定：槓桿反向與期貨 ETF 分數最高只到 −1、排在同分的最後（CR-065）
+const capETF = (st, r) => st.i === "ETF" && ["槓桿反向", "期貨商品"].includes(st.t) ? { ...r, s: Math.min(r.s, -1), tb: -99 } : r;
 
 // ---------- 考官：自己的公式 ----------
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 const sd = a => { const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2))); };
+export const median = a => { const b = [...a].sort((x, y) => x - y), k = b.length >> 1; return !b.length ? 0 : b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2; };
 const r2 = x => Math.round(x * 100) / 100;
 export function feats(d, peer) {
   const hi = Math.max(...d.m, d.p);
@@ -158,8 +161,8 @@ function validate(key, prev, tw, pool, realF) {
   const picks = prev.advisors?.[key]?.picks, before = prev.prices || {};
   if (!picks?.length) return null;
   const now = Object.fromEntries(pool.map(d => [d.c, d]));
-  const rets = pool.filter(d => before[d.c] > 0).map(d => d.p / before[d.c] - 1).sort((a, b) => a - b);
-  const med = rets.length ? rets[Math.floor(rets.length / 2)] : 0;
+  const rets = pool.filter(d => before[d.c] > 0).map(d => d.p / before[d.c] - 1);
+  const med = median(rets);
   const rows = picks.map(pk => {
     const d = now[pk.c];
     if (!d) return { c: pk.c, n: pk.n, hit: null, detail: "本週沒有資料" };
@@ -296,7 +299,7 @@ export function runExam({ week, tw, prev = null, knowledge = null }) {
       }
     }
     // 第三科：本週前五名推薦（下週驗證）
-    const ranked = pool.map(st => [st, ask(advR, key, st, MACRO)]).sort((a, b) => b[1].s - a[1].s || a[0].c.localeCompare(b[0].c));
+    const ranked = pool.map(st => [st, capETF(st, ask(advR, key, st, MACRO))]).sort((a, b) => b[1].s - a[1].s || b[1].tb - a[1].tb);
     const picks = ranked.slice(0, BP.rules.picks).map(([st, res]) => { const f = realF(st);
       return { c: st.c, n: st.n, s: res.s, label: label(res.s), p: st.p, z: r2(f.z), trend: r2(f.trend), dy: f.dy }; });
     const validation = prev ? validate(key, prev, tw, pool, realF) : null;
