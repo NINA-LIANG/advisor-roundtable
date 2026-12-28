@@ -82,8 +82,11 @@ def test_review_section_lives_outside_the_engine_hash():
     old = subprocess.run(["git", "show", "origin/main:web/index.template.html"], cwd=ROOT, capture_output=True, text=True)
     if old.returncode:
         pytest.skip("沒有 origin/main 可比較")
-    cut = lambda s: (s[s.index("// ---------- 台股資料"):s.index("const TABS=")], s[s.index("const REVIEWER="):s.index("function health(")])
-    assert cut(src) == cut(old.stdout)
+    # CR-067：原本要求規則區和 main 一字不差，那只適用 CR-034 那一次；之後改規則由 core_guard 要求變更單與規格表。
+    # 這裡只保留 CR-034 的主張：輪值審查那一段不在規則區裡，搬動它不會改到規則區。
+    rules = src[src.index("// ---------- 台股資料"):src.index("const TABS=")]
+    assert "// ---------- 輪值審查（CR-034）" not in rules and "function health(" not in rules
+    assert src.index("// ---------- 輪值審查（CR-034）") > src.index("const TABS=")
     assert src.index("function health(") < src.index("// ---------- 輪值審查（CR-034）")
 
 

@@ -59,7 +59,7 @@ def test_two_stock_industry_falls_back_to_market_median():
     r = run_engine(stocks)["2207"]["value"]
     med = basis(r["why"])
     assert med < 50 and "全市場" in " ".join(r["why"])
-    m = re.search(r"參考價(?:為 <b>)? ?([\d.]+)", r["entry"])
+    m = re.search(r"低於 <b>([\d.]+)</b>", r["entry"])  # CR-067：九折門檻
     ref = float(m.group(1))
     assert 0.2 < ref / 530 < 5, r["entry"]
 

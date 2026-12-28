@@ -238,7 +238,7 @@ const {label:MACRO_LABEL,checked:MACRO_CHECKED,...macro}=/*MACRO*/;
 document.getElementById("macroSrc").textContent=`林思遠用的總經條件：${MACRO_LABEL}，${MACRO_CHECKED} 核對。`;
 const view=(a,d)=>{const v={c:d.c,n:d.n};(PROFILES[a.key]?.fields||Object.keys(d)).forEach(k=>v[k]=d[k]);return v};
 function runA(a,d){const r=a.run(view(a,{...d,...macro}));if(!isETF(d)||!["槓桿反向","期貨商品"].includes(d.t))return r;return {...r,s:Math.min(r.s,-1),tb:-99}}
-function picksOf(a,U){return U.map(st=>({st,...runA(a,st)})).sort((x,y)=>y.s-x.s||y.tb-x.tb).slice(0,3).filter(r=>r.s>=0.5)}
+function picksOf(a,U){return U.map(st=>({st,...runA(a,st)})).sort((x,y)=>y.s-x.s||y.tb-x.tb||(x.st.c<y.st.c?-1:x.st.c>y.st.c?1:0)).slice(0,3).filter(r=>r.s>=0.5)}
 // 理專憲章第四條「守風險」：和首頁一樣，風險屬性小測驗結果為保守型的使用者，六位理專不對個股（非 ETF）提出意見。
 // 模擬倉裡理專會對個股給意見的地方有兩處：跟單下單選「個股」、理專選股回測。自己下單是使用者自己的決定，照常可用
 const KYC_BLOCK="保守型";
@@ -351,7 +351,7 @@ function backtest(key){const a=ADVISORS.find(x=>x.key===key),U=TW.stocks.map(st=
   let mv=0;for(const c in hold)mv+=hold[c].sh*hold[c].ser[t];curve.push(cash+mv);if(t===12)break;
   // 當時的資料：前 12 個月（不足補最早值）、現價、近一個月均價近似
   const pk=U.map(({st,s})=>{const past=s.slice(Math.max(0,t-12),t);while(past.length<12)past.unshift(s[0]);
-    const d={...st,p:s[t],m:past,ma:(s[t]+s[t-1])/2};return {st,ser:s,...runA(a,d)}}).sort((x,y)=>y.s-x.s||y.tb-x.tb).slice(0,3).filter(r=>r.s>=0.5);
+    const d={...st,p:s[t],m:past,ma:(s[t]+s[t-1])/2};return {st,ser:s,...runA(a,d)}}).sort((x,y)=>y.s-x.s||y.tb-x.tb||(x.st.c<y.st.c?-1:x.st.c>y.st.c?1:0)).slice(0,3).filter(r=>r.s>=0.5);
   picks.push(pk.map(r=>r.st.n));const want=new Set(pk.map(r=>r.st.c));
   for(const c in hold)if(!want.has(c)){const h=hold[c],amt=h.sh*h.ser[t],fee=feeOf(amt,h.sh),tax=amt*0.003;cash+=amt-fee-tax;costs+=fee+tax;delete hold[c]}
   const buys=pk.filter(r=>!hold[r.st.c]);

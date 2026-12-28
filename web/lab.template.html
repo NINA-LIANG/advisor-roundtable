@@ -323,7 +323,7 @@ const KYC_BLOCK="保守型";
 const kycStock=store.get("kyc",null)===KYC_BLOCK;
 const KYC_NOTE=`🛑 你的風險屬性小測驗結果是保守型。依<a href="charter.html">理專憲章</a>第四條「守風險」，個股（非 ETF）超出保守型的風險上限，六位理專不對個股提出意見。`;
 // 守風險：考場結束
-function top3(a,d){const U=TW.stocks.map(s=>s.c===d.c?d:s);return U.map(st=>({c:st.c,...runA(a,st)})).sort((x,y)=>y.s-x.s||y.tb-x.tb).slice(0,3).map(r=>r.c)}
+function top3(a,d){const U=TW.stocks.map(s=>s.c===d.c?d:s);return U.map(st=>({c:st.c,...runA(a,st)})).sort((x,y)=>y.s-x.s||y.tb-x.tb||(x.c<y.c?-1:x.c>y.c?1:0)).slice(0,3).map(r=>r.c)}
 
 // ---------- 查看工具（人和 Claude 用同一組） ----------
 const IND_MED=c=>{const s=byCode(c);return IND_PE[s.i]};
