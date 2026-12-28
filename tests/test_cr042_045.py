@@ -28,7 +28,7 @@ def test_spec_covers_every_threshold_in_the_rules():
 
 
 V1 = "| 1.0 | 2026-12-28 | 需求者逐條決定 6 處（1A 2A 3A 4A 5A 6A），決定與理由照原文寫入；CR-064 | 梁瑜庭 2026-12-28 |"
-DRAFT = SPEC.replace("\n" + V1, "")
+DRAFT = "\n".join(l for l in SPEC.splitlines() if not re.match(r"\| \d+\.\d+ \| 20\d\d-", l))  # 拿掉 1.0 以後的凍結列
 
 
 def test_spec_frozen_by_requester_cr064():

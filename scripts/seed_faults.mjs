@@ -37,7 +37,7 @@ export const CANDIDATES = [
   ["value", "邊界", "if(rel<0.7){s=2;", "if(rel<=0.7){s=2;", "同業比「小於 0.7」誤為「小於或等於」"],
   ["value", "門檻偏移", "const PE_MIN_PEERS=5;", "const PE_MIN_PEERS=3;", "同業樣本下限 5 檔誤為 3 檔"],
   ["value", "門檻偏移", "else if(rel<1.6){s=-1;", "else if(rel<1.5){s=-1;", "偏貴上限 1.6 誤為 1.5"],
-  ["value", "彙總方式", "med=peer?ip.med:(MKT_PE||d.pe)", "med=peer?mean(TW.stocks.filter(x=>x.i===d.i&&x.pe>0).map(x=>x.pe)):(MKT_PE||d.pe)", "同業中位數誤用收錄股票的平均"],
+  ["value", "彙總方式", "const med=peer?ip.med:MKT_PE,", "const med=peer?mean(TW.stocks.filter(x=>x.i===d.i&&x.pe>0).map(x=>x.pe)):MKT_PE,", "同業中位數誤用收錄股票的平均"],
   ["mom", "欄位或期間", "ret=d.p/d.m[6]-1", "ret=d.p/d.m[5]-1", "六個月報酬誤取七個月前"],
   ["mom", "門檻偏移", "else if(dist<-0.25){s-=1;", "else if(dist<-0.2){s-=1;", "距高點 −25% 誤為 −20%"],
   ["mom", "條件遺漏", "hi=Math.max(...d.m,d.p)", "hi=Math.max(...d.m)", "一年高點漏算今天收盤"],

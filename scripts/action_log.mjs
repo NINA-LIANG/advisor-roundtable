@@ -102,7 +102,7 @@ function main() {
     // 當天個股前三名（和首頁「理專選股」同樣用全部個股、同樣的排序）
     const ranked = tw.stocks.map(s => ({ c: s.c, ...a.run((() => { const d = withMacro(s), v = { c: d.c, n: d.n };
       allowed.forEach(k => { if (k in d) v[k] = d[k]; }); return v; })()) }))
-      .sort((x, y) => y.s - x.s || y.tb - x.tb).slice(0, cfg.top_n).map(x => x.c);
+      .sort((x, y) => y.s - x.s || y.tb - x.tb || (x.c < y.c ? -1 : x.c > y.c ? 1 : 0)).slice(0, cfg.top_n).map(x => x.c);
     const codes = [...new Set([...cfg.watchlist.filter(c => byCode[c]), ...ranked])];
     const items = run(codes);
     const checks = checkAdvisor(a, items, run(codes), cc, { expected: cfg.watchlist });

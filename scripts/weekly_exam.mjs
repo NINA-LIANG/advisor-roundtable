@@ -299,7 +299,7 @@ export function runExam({ week, tw, prev = null, knowledge = null }) {
       }
     }
     // 第三科：本週前五名推薦（下週驗證）
-    const ranked = pool.map(st => [st, capETF(st, ask(advR, key, st, MACRO))]).sort((a, b) => b[1].s - a[1].s || b[1].tb - a[1].tb);
+    const ranked = pool.map(st => [st, capETF(st, ask(advR, key, st, MACRO))]).sort((a, b) => b[1].s - a[1].s || b[1].tb - a[1].tb || (a[0].c < b[0].c ? -1 : a[0].c > b[0].c ? 1 : 0));
     const picks = ranked.slice(0, BP.rules.picks).map(([st, res]) => { const f = realF(st);
       return { c: st.c, n: st.n, s: res.s, label: label(res.s), p: st.p, z: r2(f.z), trend: r2(f.trend), dy: f.dy }; });
     const validation = prev ? validate(key, prev, tw, pool, realF) : null;

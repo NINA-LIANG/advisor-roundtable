@@ -93,9 +93,9 @@ export function makeContext(tw, macro = cfg.macro, universe = null) {
     }
     return cache.get(k);
   };
-  // 和 action_log.mjs、首頁「理專選股」相同：全部個股、分數高到低、同分看 tb
+  // 和 action_log.mjs、首頁「理專選股」相同：全部個股、分數高到低、同分看 tb、再同分代號小的優先（CR-067）
   const top = key => tw.stocks.map(s => ({ c: s.c, ...opinion(key, s.c) }))
-    .sort((x, y) => y.s - x.s || y.tb - x.tb).slice(0, cfg.top_n).map(x => x.c);
+    .sort((x, y) => y.s - x.s || y.tb - x.tb || (x.c < y.c ? -1 : x.c > y.c ? 1 : 0)).slice(0, cfg.top_n).map(x => x.c);
   const R = c => Object.fromEntries(E.ADVISORS.map(a => [a.key, opinion(a.key, c)]));
   return { E, byCode, withMacro, opinion, top, R, macro,
            keys: E.ADVISORS.map(a => a.key), nameOf: k => E.ADVISORS.find(a => a.key === k).name,
