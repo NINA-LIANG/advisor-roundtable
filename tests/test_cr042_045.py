@@ -27,12 +27,12 @@ def test_spec_covers_every_threshold_in_the_rules():
         assert t in SPEC, t
 
 
-V1 = "| 1.0 | 2026-12-26 | 需求者逐條決定 6 處（1A 2A 3A 4A 5A 6A），決定與理由照原文寫入；CR-064 | 梁瑜庭 2026-12-26 |"
+V1 = "| 1.0 | 2026-12-28 | 需求者逐條決定 6 處（1A 2A 3A 4A 5A 6A），決定與理由照原文寫入；CR-064 | 梁瑜庭 2026-12-28 |"
 DRAFT = SPEC.replace("\n" + V1, "")
 
 
 def test_spec_frozen_by_requester_cr064():
-    """CR-064：需求者 2026-12-24 決定 6 處、凍結日 2026-12-26；草稿列仍保留"""
+    """CR-064：需求者 2026-12-24 決定 6 處、凍結日 2026-12-28；草稿列仍保留"""
     assert core_guard.spec_frozen(SPEC)
     assert V1 in SPEC and "| 草稿 | 2026-12-20 |" in SPEC
     assert "⚠ 待需求者決定：" not in SPEC
